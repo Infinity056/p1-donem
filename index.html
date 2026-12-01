@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>P1 Güz Çalışma Masası</title>
+</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: üstte yapışkan sekme çubuğu (Başla · Grammar · Vocabulary · Pratik); her sekme tek sütun çalışma yüzeyi.
+   İki ders hattı syllabus renklerini taşır: P1A (coursebook & grammar) yeşil, P1B (reading & L/S) lavanta. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --sunk:#e9edf3; --ink:#15213a; --muted:#56637d; --line:#d6dce7;
+  --accent:#1f4f8f; --accent-ink:#ffffff; --accent-soft:#e2ebf7;
+  --a-track:#2c7a4b; --a-soft:#e1f3e6; --b-track:#6450b0; --b-soft:#ebe6f8;
+  --mark:#ffe45c; --mark-ink:#15213a;
+  --ok:#1d7a4a; --ok-soft:#e2f4e9; --bad:#b4410f; --bad-soft:#fcebe2; --warn:#9a6a00;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --surface:#161f31; --sunk:#1c2740; --ink:#e6ebf5; --muted:#9aa7c0; --line:#2a3752;
+  --accent:#8ab6f0; --accent-ink:#0f1522; --accent-soft:#1d2e4b;
+  --a-track:#6fcf95; --a-soft:#173226; --b-track:#b3a4ef; --b-soft:#272244;
+  --mark:#6e5f14; --mark-ink:#fff5c4;
+  --ok:#62d39b; --ok-soft:#14321f; --bad:#ff9b6d; --bad-soft:#3a2317; --warn:#e8b84a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --surface:#161f31; --sunk:#1c2740; --ink:#e6ebf5; --muted:#9aa7c0; --line:#2a3752;
+  --accent:#8ab6f0; --accent-ink:#0f1522; --accent-soft:#1d2e4b;
+  --a-track:#6fcf95; --a-soft:#173226; --b-track:#b3a4ef; --b-soft:#272244;
+  --mark:#6e5f14; --mark-ink:#fff5c4;
+  --ok:#62d39b; --ok-soft:#14321f; --bad:#ff9b6d; --bad-soft:#3a2317; --warn:#e8b84a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:900px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-weight:800;font-size:clamp(30px,6vw,46px);letter-spacing:-.01em}
+h2{font-weight:800;font-size:clamp(23px,4.2vw,30px)}
+h3{font-weight:700;font-size:20px}
+h4{font-weight:700;font-size:16px}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+
+/* masthead + tabs */
+.mast{padding-block:30px 14px;display:grid;gap:8px}
+.mast p{color:var(--muted);max-width:62ch}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:15.5px;padding:7px 14px;border-radius:9px}
+nav.tabs a:hover{background:var(--sunk)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+main{padding-top:26px}
+section.view{display:grid;gap:30px}
+.block{display:grid;gap:14px}
+.block-head{display:grid;gap:6px;border-top:3px solid var(--ink);padding-top:12px}
+
+/* chips & tags */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--ink);white-space:nowrap}
+.chip.a{background:var(--a-soft);color:var(--a-track)}
+.chip.b{background:var(--b-soft);color:var(--b-track)}
+.chip.exam{background:var(--mark);color:var(--mark-ink)}
+.chip.skip{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.pos{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500}
+
+/* now panel */
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px;min-width:0}
+.stat b{font-family:var(--display);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+.stat.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat.hot .eyebrow{color:inherit;opacity:.75}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;font-size:19px;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--accent);color:var(--accent-ink)}
+.steps li div{display:grid;gap:3px;min-width:0}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.phase ul{margin:0;padding-left:1.1em;display:grid;gap:3px;font-size:15.5px}
+
+/* timeline */
+.tl{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.wk{display:grid;grid-template-columns:92px 1fr;border-top:1px solid var(--line)}
+.wk:first-child{border-top:0}
+.wk-n{padding:12px;background:var(--sunk);display:grid;align-content:start;gap:2px}
+.wk-n b{font-family:var(--display);font-size:22px;font-weight:800;line-height:1}
+.wk-n small{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk.cur .wk-n{background:var(--ink);color:var(--bg)}
+.wk.cur .wk-n small{color:inherit;opacity:.8}
+.wk.past .wk-n b{opacity:.55}
+.wk-b{padding:12px 14px;display:grid;gap:8px;min-width:0}
+.lane{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;font-size:15.5px}
+.lane .chip{justify-self:start}
+.lane .items{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0}
+.lane .items a{text-decoration:none;border-bottom:1px solid currentColor}
+.lane .items span{color:var(--muted)}
+
+/* day plan */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start;min-width:0}
+.day.today{border:2px solid var(--accent)}
+.day.done{opacity:.6}
+.day h4{display:flex;justify-content:space-between;gap:8px}
+.day h4 small{font-family:var(--body);font-weight:600;color:var(--muted);font-size:13px}
+.day ul{margin:0;padding-left:1.1em;font-size:15px;display:grid;gap:2px}
+
+/* grammar */
+.g-layout{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start}
+.g-index{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);display:grid;gap:12px;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+.g-index h4{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.g-index a{display:block;text-decoration:none;color:var(--ink);font-size:15px;padding:3px 8px;border-radius:6px;line-height:1.3}
+.g-index a:hover{background:var(--sunk)}
+.g-index a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.g-index a .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px;margin-right:5px}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:12px;scroll-margin-top:80px;min-width:0}
+.topic+.topic{margin-top:16px}
+.t-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.t-head h3{flex:1 1 260px}
+.t-src{display:flex;flex-wrap:wrap;gap:6px}
+.topic ul,.topic ol{margin:0;padding-left:1.25em;display:grid;gap:5px}
+.ex{color:var(--muted);font-style:italic}
+.ex b{color:var(--ink);font-style:normal}
+mark{background:linear-gradient(transparent 14%,var(--mark) 14%,var(--mark) 86%,transparent 86%);color:var(--mark-ink);padding:0 3px}
+.trap{background:var(--bad-soft);border-left:4px solid var(--bad);padding:11px 14px;border-radius:0 9px 9px 0;display:grid;gap:5px}
+.trap>.lbl,.tip>.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.trap>.lbl{color:var(--bad)}
+.tip{background:var(--accent-soft);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.tip>.lbl{color:var(--accent)}
+.wrong{color:var(--bad);text-decoration:line-through}
+.right{color:var(--ok);font-weight:700}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+.practice{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+.p-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+
+/* questions */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 14px;font-size:15.5px;font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 10px;font-size:14px}
+ol.qs{list-style:none;margin:0;padding:0;display:grid;gap:9px;counter-reset:q}
+.q{counter-increment:q;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:grid;gap:9px;min-width:0}
+.q.ok{border-color:var(--ok);background:var(--ok-soft)}
+.q.bad{border-color:var(--bad);background:var(--bad-soft)}
+.stem{display:flex;gap:9px;align-items:baseline}
+.stem::before{content:counter(q) ".";font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
+.stem .txt{min-width:0}
+.gap{display:inline-block;min-width:64px;border-bottom:2px solid var(--muted);margin:0 2px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:16px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.pick-ok{background:var(--ok);border-color:var(--ok);color:var(--surface);font-weight:700}
+.opt.pick-bad{background:var(--bad);border-color:var(--bad);color:var(--surface);text-decoration:line-through}
+.opt.show-ok{border:2px solid var(--ok);font-weight:700}
+.opt:disabled{cursor:default}
+.inrow{display:flex;flex-wrap:wrap;gap:7px}
+.inrow input{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.fb{font-size:15px;display:grid;gap:3px}
+.fb .verdict{font-weight:800}
+.q.ok .verdict{color:var(--ok)}.q.bad .verdict{color:var(--bad)}
+.fb .why{color:var(--muted)}
+.fb .ans{font-weight:700}
+
+/* vocab */
+.v-controls{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.v-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v-row label{font-size:13px;font-weight:700;color:var(--muted);display:grid;gap:3px;flex:1 1 150px;min-width:0}
+select,input[type=search]{font:inherit;font-size:15.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);padding:7px 14px;font-weight:700;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.check{display:inline-flex;gap:7px;align-items:center;font-size:15px;font-weight:600}
+.v-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14.5px;color:var(--muted)}
+.v-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;flex:1 1 140px;min-width:100px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+.fc-stage{display:grid;gap:12px;justify-items:center}
+.fc{width:100%;max-width:560px;min-height:300px;perspective:1400px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;min-height:300px;transition:transform .45s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.fc.flip .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:22px 24px;display:grid;align-content:center;gap:10px;text-align:left;overflow:auto}
+.fc-front{background:var(--surface);justify-items:center;text-align:center}
+.fc-front .w{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,42px);line-height:1.1;overflow-wrap:anywhere}
+.fc-back{transform:rotateY(180deg);background:var(--sunk)}
+.fc-back .tr{font-family:var(--display);font-weight:700;font-size:24px}
+.forms{display:flex;flex-wrap:wrap;gap:6px}
+.form{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:14.5px}
+.form em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:5px;text-transform:uppercase}
+.fc-ex{font-style:italic}
+.fc-src{display:flex;flex-wrap:wrap;gap:5px}
+.fc-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fc-count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14.5px}
+.btn.know{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.btn.again{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+.vlist{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.vrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:6px 16px;padding:11px 14px;border-top:1px solid var(--line);align-items:start}
+.vrow:first-child{border-top:0}
+.vrow .hw{display:grid;gap:2px;min-width:0}
+.vrow .hw b{font-size:17px;overflow-wrap:anywhere}
+.vrow .det{display:grid;gap:6px;min-width:0}
+.vrow .tr{font-weight:600}
+.vrow .kn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.vrow .kn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.more{justify-self:center}
+
+/* pratik */
+.p-setup{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.type{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;text-align:left;display:grid;gap:2px}
+.type b{font-size:15.5px}
+.type span{font-size:13.5px;color:var(--muted)}
+.type[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.scorebar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:4;background:var(--bg);padding-block:8px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-bottom:1px solid var(--line)}
+.score{font-family:var(--display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted)}
+footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
+
+@media (max-width:760px){
+  .g-layout{grid-template-columns:1fr}
+  .g-index{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+  .g-index>div{display:contents}
+  .g-index h4{flex:1 1 100%;margin-top:6px}
+  .g-index a{background:var(--surface);border:1px solid var(--line)}
+  .vrow{grid-template-columns:1fr auto}
+  .vrow .det{grid-column:1 / -1}
+  .wk{grid-template-columns:70px 1fr}
+  .lane{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.fc-inner,.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="mast">
+  <span class="eyebrow">Boğaziçi YADYOK · P1 · 2026–2027 Güz</span>
+  <h1>P1 Güz Çalışma Masası</h1>
+  <p>Dönemin tamamı tek yerde: 15 haftalık ders planı, her gramer konusunun anlatımı ve alıştırması, tüm kitaplardaki kelimeler (halleri, Türkçesi, örnek cümlesiyle) ve karışık testler.</p>
+</header>
+
+<nav class="tabs" aria-label="Bölümler">
+  <a href="#basla" data-v="basla">Başla</a>
+  <a href="#gramer" data-v="gramer">Grammar</a>
+  <a href="#kelime" data-v="kelime">Vocabulary</a>
+  <a href="#pratik" data-v="pratik">Pratik</a>
+</nav>
+
+<main>
+<!-- ============ BAŞLA ============ -->
+<section class="view" id="v-basla">
+  <div class="now" id="now"></div>
+
+  <div class="block">
+    <div class="block-head"><span class="eyebrow">Önce bunu oku</span><h2>Bu dönem nasıl çalışılır?</h2></div>
+    <ol class="steps">
+      <li><div><h4>Ders planının sırasını takip et</h4><p class="muted">Konular birbirinin üstüne kuruluyor: be → present simple → continuous → past → comparatives → relative clauses → future → modals → present perfect → gerunds → passive → conditionals. Atlarsan sonraki konu oturmaz. Aşağıdaki haftalık plan bu sırayı gösteriyor.</p></div></li>
+      <li><div><h4>Her konu için aynı döngü: oku → çöz → hatana dön</h4><p class="muted">Grammar sekmesinde konuyu oku, altındaki alıştırmayı hemen çöz. Yanlış yaptığın sorunun açıklamasını oku ve konunun "Tuzaklar" kutusuna geri dön. Bir konuyu 80% doğruyla bitirmeden sonrakine geçme.</p></div></li>
+      <li><div><h4>Kelimeyi haftasıyla birlikte çalış</h4><p class="muted">Vocabulary sekmesinde haftayı seç, kartları çevir. Bildiğine "Biliyorum", bilmediğine "Tekrar" de. Ertesi gün sadece "bilmediklerim"i aç. Her gün 40–60 yeni kelime + dünün tekrarı yeterli.</p></div></li>
+      <li><div><h4>Kelimenin bütün hallerini öğren</h4><p class="muted">Sınavda kelime çoğu zaman başka haliyle çıkıyor (succeed → success → successful). Kartın arkasındaki isim / fiil / sıfat / zarf / kişi hallerini birlikte ezberle; boşluktan önceki kelimeye bakarak türü seç.</p></div></li>
+      <li><div><h4>Haftada bir karışık test</h4><p class="muted">Pratik sekmesinden o haftaya kadarki kelimelerle 20 soruluk test çöz, gramer karmasıyla bitir. Sınava 3 gün kala sadece karışık test ve yanlışlar.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><span class="eyebrow">Önerilen çalışma sırası</span><h2>Üç aşama</h2></div>
+    <div class="phases">
+      <div class="phase"><span class="chip a">1. aşama · hafta 1–5</span><h3>Temel yapılar</h3><ul><li>be, present simple, sıklık zarfları</li><li>çoğullar, a/an, this/that</li><li>there is/are, zamirler, can</li><li>countable/uncountable, quantifiers</li><li>present continuous, past simple</li></ul><p class="muted">Kelime: High Note 1–5, Skillful 1, booklet okumaları</p></div>
+      <div class="phase"><span class="chip a">2. aşama · hafta 6–10</span><h3>Karşılaştırma, cümlecik, gelecek</h3><ul><li>comparatives, superlatives, too/enough</li><li>relative clauses</li><li>will / going to</li><li>must, have to, should, may/might</li><li>present perfect, -ing/-ed sıfatlar</li></ul><p class="muted">Kelime: High Note 6–10, Skillful 2–5, Insight 5, MC2 1–2</p></div>
+      <div class="phase"><span class="chip b">3. aşama · hafta 11–15</span><h3>Yeni dönem konuları</h3><ul><li>gerunds &amp; infinitives</li><li>past simple vs past continuous</li><li>articles 2, indefinite pronouns</li><li>passive voice</li><li>zero &amp; first conditional</li></ul><p class="muted">Kelime: Insight 1, 2, 3, 6 · Skillful 6–8 · MC2 3–6</p></div>
+    </div>
+  </div>
+
+  <div class="block" id="finalplan">
+    <div class="block-head"><span class="eyebrow">Sınava giden yol</span><h2>Final 1'e kadar günlük plan</h2>
+      <p class="muted">Final 1: 15 Aralık. Kapsamı hocalar ayrıca duyuracak; duyuru gelince plandaki son günleri ona göre kaydır. Plan, en eski konudan en yeniye ilerliyor ve son iki günü tekrar ve karışık teste ayırıyor.</p></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><span class="eyebrow">P1A + P1B syllabus</span><h2>15 haftalık ders planı</h2>
+      <p class="muted">Her hafta: P1A coursebook ve grammar konuları, P1B reading ve listening/speaking kaynakları, sınavlar. Konuya tıklayınca anlatımı, kitaba tıklayınca o haftanın kelimeleri açılır.</p></div>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<!-- ============ GRAMMAR ============ -->
+<section class="view" id="v-gramer" hidden>
+  <div class="block-head"><span class="eyebrow">Hafta sırasıyla</span><h2>Grammar konuları</h2>
+    <p class="muted">Her konu: kural, örnek, tuzaklar ve altında alıştırma. Cevapların bu tarayıcıda saklanır.</p></div>
+  <div class="g-layout">
+    <aside class="g-index" id="gindex" aria-label="Konu listesi"></aside>
+    <div id="gtopics"></div>
+  </div>
+</section>
+
+<!-- ============ VOCABULARY ============ -->
+<section class="view" id="v-kelime" hidden>
+  <div class="block-head"><span class="eyebrow">Tüm kitaplar · hafta 1–15</span><h2>Vocabulary</h2>
+    <p class="muted">High Note 1, Insight Pre-Intermediate, Skillful L&amp;S 1, Making Connections 2 ve CC Booklet okuma/dinleme kelimeleri. Her kelimenin türü, Türkçesi, varsa diğer halleri ve bir örnek cümlesi var.</p></div>
+  <div class="v-controls">
+    <div class="v-row">
+      <label for="vq">Ara (İngilizce ya da Türkçe)<input type="search" id="vq" placeholder="ör. decide, karar" autocomplete="off"></label>
+      <label for="vweek">Hafta<select id="vweek"></select></label>
+      <label for="vbook">Kitap<select id="vbook"></select></label>
+    </div>
+    <div class="v-row">
+      <label for="vunit">Ünite / bölüm<select id="vunit"></select></label>
+      <label for="vpos">Tür<select id="vpos">
+        <option value="">Hepsi</option><option value="n">İsim (n)</option><option value="v">Fiil (v)</option><option value="adj">Sıfat (adj)</option><option value="adv">Zarf (adv)</option><option value="phr">Kalıp / phrasal verb</option>
+      </select></label>
+    </div>
+    <div class="v-row" style="justify-content:space-between">
+      <div class="seg" role="group" aria-label="Görünüm"><button type="button" id="mode-card" aria-pressed="true">Kartlar</button><button type="button" id="mode-list" aria-pressed="false">Liste</button></div>
+      <label class="check" style="flex:none"><input type="checkbox" id="vunknown"> Sadece bilmediklerim</label>
+      <label class="check" style="flex:none"><input type="checkbox" id="vskip"> Atlanan bölümleri de göster</label>
+    </div>
+    <div class="v-meta"><span><b id="vcount">0</b> kelime</span><span><b id="vknown">0</b> biliyorum</span><span class="bar" aria-hidden="true"><i id="vbar"></i></span></div>
+  </div>
+  <div id="vcards"></div>
+  <div id="vlist" hidden></div>
+</section>
+
+<!-- ============ PRATİK ============ -->
+<section class="view" id="v-pratik" hidden>
+  <div class="block-head"><span class="eyebrow">Karışık test</span><h2>Pratik</h2>
+    <p class="muted">Kapsamı ve soru tipini seç, 20 soruluk test oluştur. Kelime soruları her seferinde yeniden karışır. Gramer karması tüm konu alıştırmalarından seçer.</p></div>
+  <div class="p-setup">
+    <div class="v-row">
+      <label for="pfrom">Hafta (başlangıç)<select id="pfrom"></select></label>
+      <label for="pto">Hafta (bitiş)<select id="pto"></select></label>
+      <label for="pbook">Kitap<select id="pbook"></select></label>
+    </div>
+    <div class="types" role="group" aria-label="Soru tipi" id="ptypes">
+      <button type="button" class="type" data-t="mix" aria-pressed="true"><b>Karışık kelime</b><span>Aşağıdaki dört tipten rastgele</span></button>
+      <button type="button" class="type" data-t="en" aria-pressed="false"><b>Anlamı ne?</b><span>İngilizce kelime → Türkçe anlam</span></button>
+      <button type="button" class="type" data-t="tr" aria-pressed="false"><b>İngilizcesi ne?</b><span>Türkçe anlam → İngilizce kelime</span></button>
+      <button type="button" class="type" data-t="gap" aria-pressed="false"><b>Boşluk doldur</b><span>Örnek cümlede eksik kelime</span></button>
+      <button type="button" class="type" data-t="form" aria-pressed="false"><b>Kelime hali</b><span>isim / fiil / sıfat / zarf / kişi hali</span></button>
+      <button type="button" class="type" data-t="gram" aria-pressed="false"><b>Gramer karması</b><span>Seçili haftaların konularından</span></button>
+    </div>
+    <div class="v-row"><button type="button" class="btn primary" id="pgo">20 soruluk test oluştur</button><span class="muted" id="pinfo"></span></div>
+  </div>
+  <div id="pquiz"></div>
+</section>
+</main>
+
+<footer>
+  <span>Kaynaklar: 2026–2027 P1A ve P1B Fall Syllabus (hafta 1–15), High Note 1 Word List'leri, Insight Pre-Intermediate (Vocabulary Insight ve Vocabulary Extra sayfaları), Skillful L&amp;S 1 Wordlist'leri, Making Connections 2 Appendix 1, CC Student Booklet 1–2 okuma ve dinleme kelime alıştırmaları, Focus on Grammar 2/4.</span>
+  <span>"Atlandı" etiketli bölümler syllabus'ta skip olarak geçiyor; varsayılan olarak gizli.</span>
+</footer>
+</div>
+
+<script>
+/* ===================== DATA: WEEKS ===================== */
+const WEEKS=[
+ {n:'1–2',s:'2026-09-21',e:'2026-10-02',d:'25 Eyl – 2 Eki',
+  a:{g:['be','pres','plural'],t:'High Note Welcome + Unit 1 · FoG2 Units 1–2, 8–10 · CC: a/an, this/that, be or do, singular–plural'},
+  b:{t:'Life at Three Universities · From Berlin with Love · Mark and Lina’s Campus Life · Big Numbers'},v:{hn:2,bk:2}},
+ {n:'3',s:'2026-10-05',e:'2026-10-09',d:'5–9 Eki',
+  a:{g:['there','pron','can','art1'],t:'High Note Unit 2 · FoG2 Units 11, 12, 13, 26 · CC: Introduction to Can, Articles 1, Pronouns'},
+  b:{t:'Scanning · A Week in the Life of Two University Students · My Weekly Routine · Pizza Night'},v:{hn:3,bk:3}},
+ {n:'4',s:'2026-10-12',e:'2026-10-16',d:'12–16 Eki',
+  a:{g:['quant','prog','sva'],t:'High Note Units 3–4 · FoG2 Units 27, 15–17 · CC: Quantifiers 1, Present Simple & Continuous, SVA 1, Question Formation'},
+  b:{t:'Work and Stress · Skillful Unit 1 Character · Three Interesting Jobs · My Dream Job'},v:{hn:4,sk:4,bk:4}},
+ {n:'5',s:'2026-10-19',e:'2026-10-23',d:'19–23 Eki',
+  a:{g:['past','can'],t:'High Note Unit 5 · FoG2 Units 3, 13 (could), 18–21 · CC: Past Simple, Tense Revision'},
+  b:{t:'Marrakech · Travel Adventure · Heathrow Airport · Favorite Holiday Destination · Bilingualism'},v:{hn:5,bk:5}},
+ {n:'6',s:'2026-10-26',e:'2026-10-30',d:'26–30 Eki',
+  a:{g:['comp'],t:'High Note Unit 6 · FoG2 Units 31, 34 · CC: Comparatives and Superlatives 1'},
+  b:{t:'Finding the Main Idea · Skillful Unit 2 Time'},v:{hn:6,sk:6}},
+ {n:'7',s:'2026-11-02',e:'2026-11-06',d:'2–6 Kas',exam:'Midterm 1 · 4 Kas',
+  a:{g:['too'],t:'High Note Unit 6 (s. 81–87) · CC: Too / Enough / Very'},
+  b:{t:'University Admissions around the World · An Italian Student in New York · Skillful Unit 3 Cities · Minerva University'},v:{sk:7,bk:7}},
+ {n:'8',s:'2026-11-09',e:'2026-11-13',d:'9–13 Kas',
+  a:{g:['rel','fut','manner'],t:'High Note Units 7–8 · FoG2 Units 22–23 · CC: Adjective Clauses 1'},
+  b:{t:'Making Connections 2 Unit 1 (R1–R2) · Skillful Unit 4 Culture · Basketball'},v:{hn:8,mc:8,sk:8,bk:8}},
+ {n:'9',s:'2026-11-16',e:'2026-11-20',d:'16–20 Kas',
+  a:{g:['modal','maymight','manner'],t:'High Note Unit 9 · FoG2 Units 24, 29, 30, 32'},
+  b:{t:'MC2 Unit 1 (R3–R4) · Skillful Unit 5 Food · Portobello Road Market · What is Anime?'},v:{hn:9,mc:9,sk:9,bk:9}},
+ {n:'10',s:'2026-11-23',e:'2026-11-27',d:'23–27 Kas',exam:'Quiz 1 · 25 Kas',
+  a:{g:['pperf','inged'],t:'High Note Unit 10 · Insight Unit 5 · CC: Present Perfect Review, -ing / -ed Adjectives'},
+  b:{t:'MC2 Unit 2 Education · Skillful Unit 5 (devam) · Chocolate · Do & Make · Incredible Human Machine'},v:{hn:10,ins:10,mc:10,bk:10}},
+ {n:'11',s:'2026-11-30',e:'2026-12-04',d:'30 Kas – 4 Ara',
+  a:{g:['simcont','gerund'],t:'Insight Unit 1 · FoG4 Unit 1 · CC: Gerunds and Infinitives 1'},
+  b:{t:'MC2 Unit 3 The World of Business · Skillful Unit 6 Extremes · A Short History of the Changing Family'},v:{ins:11,mc:11,sk:11,bk:11}},
+ {n:'12',s:'2026-12-07',e:'2026-12-11',d:'7–11 Ara',
+  a:{g:['pastcont','art2'],t:'Insight Unit 2 · FoG4 Unit 2 · CC: Articles 2, Past Simple and Past Continuous'},
+  b:{t:'MC2 Unit 4 Population Change (R1–R2) · Skillful Unit 7 Progress · Pera Palace · Media Literacy'},v:{ins:12,mc:12,sk:12,bk:12}},
+ {n:'13',s:'2026-12-14',e:'2026-12-18',d:'14–18 Ara',exam:'Final 1 · 15 Ara · Speaking 16–17 Ara',
+  a:{g:['indef','rel','passive','too'],t:'Insight Unit 3 · FoG2 Units 28, 33 · CC: The Passive Voice 1, Adjective Clauses Revision'},
+  b:{t:'MC2 Unit 4 (R3–R4) · Who Talks More?'},v:{ins:13,mc:12,bk:13}},
+ {n:'14',s:'2026-12-21',e:'2026-12-25',d:'21–25 Ara',exam:'Make-up 21 Ara · BUEPT 24 Ara',
+  a:{g:['indef','passive','too'],t:'Insight Unit 3 (devam) · FoG2 Units 28, 33 (devam)'},
+  b:{t:'MC2 Unit 5 Design in Everyday Life · Skillful Unit 8 Work (opsiyonel) · Colors · Mummification'},v:{mc:14,sk:14,bk:14}},
+ {n:'15',s:'2026-12-28',e:'2026-12-31',d:'28–31 Ara',exam:'Son ders günü · 31 Ara',
+  a:{g:['cond','fut','maymight'],t:'Insight Unit 6 (Unit 4 atlanıyor) · FoG4 Units 20–21 · CC: Conditionals Types Zero & 1'},
+  b:{t:'MC2 Unit 6 The Brain and Behavior · Skillful Unit 8 (devam) · Afraid to Fly? · Sleepy Teens'},v:{ins:15,mc:15,sk:15,bk:15}}
+];
+const EXAMS=[['Midterm 1','2026-11-04'],['Quiz 1','2026-11-25'],['Final 1','2026-12-15'],['Speaking 1','2026-12-16'],['Make-up','2026-12-21'],['BUEPT','2026-12-24'],['Son ders','2026-12-31']];
+const DAYPLAN=[
+ ['2026-12-02','Temeller',['be, present simple, sıklık zarfları','çoğullar, a/an, this/that, there is/are','Kelime: hafta 1–3 kartları'],['be','pres','plural','there']],
+ ['2026-12-03','Hafta 3–4',['zamirler, can/could, articles 1','quantifiers, present continuous','Kelime: hafta 4'],['pron','can','art1','quant','prog']],
+ ['2026-12-04','Hafta 4–5',['özne–fiil uyumu, soru kurma','past simple (was/were, düzensizler)','Kelime: hafta 5'],['sva','past']],
+ ['2026-12-05','Hafta 6–7',['comparatives & superlatives','too / very / enough','Kelime: hafta 6–7'],['comp','too']],
+ ['2026-12-06','Hafta 8',['relative clauses','will / going to / pres. cont.','adverbs of manner','Kelime: hafta 8'],['rel','fut','manner']],
+ ['2026-12-07','Hafta 9',['must, have to, should','may / might','Kelime: hafta 9'],['modal','maymight']],
+ ['2026-12-08','Hafta 10',['present perfect (ever, just, yet, for, since)','-ing / -ed sıfatlar','Kelime: hafta 10'],['pperf','inged']],
+ ['2026-12-09','Hafta 11',['present simple vs continuous','gerunds & infinitives','Kelime: hafta 11'],['simcont','gerund']],
+ ['2026-12-10','Hafta 12',['past simple vs past continuous, when/while','articles 2','Kelime: hafta 12'],['pastcont','art2']],
+ ['2026-12-11','Hafta 13 konuları',['indefinite pronouns','passive voice 1','Kelime: hafta 13'],['indef','passive']],
+ ['2026-12-12','Kelime günü',['"Sadece bilmediklerim" ile hafta 1–13','Pratik: Kelime hali testi ×2'],[]],
+ ['2026-12-13','Karışık test',['Pratik: hafta 1–13 karışık kelime ×2','Gramer karması ×2, yanlış konulara dön'],[]],
+ ['2026-12-14','Son tekrar',['Her konunun Tuzaklar kutusu','Yanlış yaptığın sorular','Erken yat'],[]],
+ ['2026-12-15','Final 1',['Bol şans!'],[]]
+];
+
+/* ===================== DATA: GRAMMAR ===================== */
+const MC=(s,o,a,w)=>({t:'mc',s,o,a,w}), IN=(s,a,w)=>({t:'in',s,a:[].concat(a),w});
+const G='___';
+const TOPICS=[
+{id:'be',t:'be · BE or DO · this / that',w:[1],src:['a:FoG2 U1–2','a:High Note Welcome','a:CC Booklet 1'],h:`
+<p><b>be</b>: I <b>am</b> · he/she/it <b>is</b> · you/we/they <b>are</b>. Olumsuz: isn't / aren't. Soru: be başa gelir.</p>
+<p class="ex"><b>Are</b> you a student? Yes, I am. / <b>Is</b> she from Spain? No, she isn't.</p>
+<div class="tbl"><table><tr><th>Hangisi?</th><th>Ne zaman</th><th>Örnek</th></tr>
+<tr><td><b>be</b></td><td>sıfat, isim, yer, yaş ve -ing ile</td><td class="ex">Are you tired? She is a doctor. Is he at home?</td></tr>
+<tr><td><b>do / does</b></td><td>normal fiille soru ve olumsuz</td><td class="ex">Does he like football? I don't eat meat.</td></tr></table></div>
+<p><b>this / these</b> yakın, <b>that / those</b> uzak. Tekil-çoğul uyumu: <span class="ex">this book, these books, that box, those boxes</span>.</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul>
+<li><span class="wrong">Do you tired?</span> → <span class="right">Are you tired?</span> (sıfat → be)</li>
+<li><span class="wrong">Is he like pizza?</span> → <span class="right">Does he like pizza?</span></li>
+<li><span class="wrong">this books</span> → <span class="right">these books</span></li></ul></div>`,
+qs:[MC(`${G} you tired?`,['Do','Are','Does'],1,'Sıfat → be.'),MC(`${G} your brother like football?`,['Is','Does','Do'],1,'like normal fiil → does.'),MC(`Look at ${G} birds over there!`,['this','these','those'],2,'Uzak + çoğul.'),MC(`${G} is my new phone. Do you like it?`,['This','These','Those'],0),MC(`My parents ${G} at work now.`,['is','am','are'],2),MC(`She ${G} like coffee.`,["isn't","doesn't","don't"],1),MC(`${G} he a teacher?`,['Does','Is','Do'],1),MC(`I ${G} 18 years old.`,['am','have','do'],0,'Yaş → be.')]},
+
+{id:'pres',t:'Present simple · sıklık zarfları · -s yazımı',w:[1],src:['a:FoG2 U8–10','a:High Note U1'],h:`
+<p>Alışkanlık, rutin ve genel gerçek. he/she/it → fiil <b>-s</b>. Olumsuz: don't / doesn't + V1. Soru: Do / Does + özne + V1.</p>
+<p class="ex">Water <b>boils</b> at 100°C. She <b>doesn't</b> eat meat. <b>Does</b> he <b>live</b> here?</p>
+<div class="tbl"><table><tr><th>Kural</th><th>Örnek</th></tr>
+<tr><td>-sh, -ch, -ss, -x, -o → <b>-es</b></td><td>watches, goes, does, fixes</td></tr>
+<tr><td>sessiz + y → <b>-ies</b></td><td>study → studies (ama play → plays)</td></tr>
+<tr><td>have → <b>has</b></td><td>She has a car.</td></tr></table></div>
+<p><b>Sıklık zarfları</b>: always (%100) → usually → often → sometimes → hardly ever → never (%0). Normal fiilin <b>önüne</b>, be'nin <b>arkasına</b>.</p>
+<p class="ex">I <b>usually get</b> up at 7. He <b>is always</b> late. · once a week, twice a month, every day → cümle sonunda.</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul>
+<li>Soruda ve olumsuzda fiil yalın: <span class="wrong">Does he likes</span> → <span class="right">Does he like</span></li>
+<li><span class="wrong">She always is late.</span> → <span class="right">She is always late.</span></li>
+<li>-s okunuşu: /s/ works, /z/ plays, /ɪz/ watches.</li></ul></div>`,
+qs:[MC(`My father ${G} the car every Sunday.`,['washs','washes','washies'],1),MC('Hangisi doğru?',['She is always late.','She always is late.','Always she is late.'],0,'be\'nin arkasına.'),MC('Hangisi doğru?',['I usually get up at 7.','I get usually up at 7.','Usually I get up usually at 7.'],0,'Normal fiilin önüne.'),IN(`Water ${G} (boil) at 100°C.`,['boils'],'Genel gerçek.'),IN(`My father ${G} (not/drink) coffee.`,["doesn't drink",'does not drink']),MC(`${G} your sister speak French?`,['Is','Does','Do'],1),MC(`He ${G} to the gym twice a week.`,['go','goes','going'],1),MC(`They ${G} live in Ankara. They live in Izmir.`,["doesn't","don't","aren't"],1)]},
+
+{id:'plural',t:'Çoğullar · a / an · sayılabilen isimler',w:[1],src:['a:CC Booklet 1','a:High Note Welcome'],h:`
+<div class="tbl"><table><tr><th>Kural</th><th>Örnek</th></tr>
+<tr><td>Genelde <b>-s</b></td><td>dog → dogs, desk → desks</td></tr>
+<tr><td>-sh, -ch, -ss, -x, -o → <b>-es</b></td><td>dishes, matches, classes, boxes, tomatoes · <i>ama</i> photos, radios, pianos</td></tr>
+<tr><td>sessiz + y → <b>-ies</b></td><td>baby → babies, city → cities</td></tr>
+<tr><td>sesli + y → <b>-s</b></td><td>toy → toys, key → keys</td></tr>
+<tr><td>-f / -fe → <b>-ves</b></td><td>leaf → leaves, knife → knives, wife → wives · <i>ama</i> roofs, beliefs</td></tr>
+<tr><td>Düzensiz</td><td>man → men, woman → women, child → children, person → people, tooth → teeth, foot → feet, mouse → mice</td></tr>
+<tr><td>Değişmeyen</td><td>fish, sheep, deer, series, species</td></tr></table></div>
+<p><b>a / an</b> okunuşa göre: <span class="ex">a university, a European city · an hour, an honest man, an umbrella</span>.</p>`,
+qs:[MC(`There are three ${G} in the kitchen.`,['knifes','knives','knive'],1),MC(`Two ${G} are playing in the garden.`,['childs','children','childrens'],1),MC(`I bought some ${G}.`,['tomatos','tomatoes','tomatoies'],1),MC(`We visited three ${G}.`,['citys','cities','cityes'],1),MC(`The ${G} are eating grass.`,['sheep','sheeps','sheepes'],0),MC(`I waited for ${G} hour.`,['a','an'],1,'h okunmuyor.'),MC(`She studies at ${G} university in Canada.`,['a','an'],0,'/ju:/ sesi → a.'),MC(`Brush your ${G} twice a day.`,['tooths','teeth','teeths'],1)]},
+
+{id:'there',t:'There is / there are · yer edatları',w:[3],src:['a:FoG2 U11','a:High Note U2'],h:`
+<p><b>There is</b> + tekil / sayılamayan · <b>There are</b> + çoğul. Geçmişte <b>there was / there were</b>. Soru: Is there…? Are there…?</p>
+<p class="ex">There <b>is</b> a café opposite the bank. There <b>are</b> some eggs in the fridge. There <b>was</b> a fire last night.</p>
+<p><b>Yer edatları</b>: in, on, under, next to, between, behind, in front of, opposite, above, near.</p>
+<div class="trap"><span class="lbl">Tuzak</span><p>Çok kalabalık bir isim grubu da olsa fiil ilk isme uyar: <span class="ex">There <b>is</b> a sofa and two chairs.</span> / <span class="ex">There <b>are</b> two chairs and a sofa.</span></p></div>`,
+qs:[MC(`There ${G} a lot of people at the concert last night.`,['was','were','is'],1),MC(`${G} there any eggs in the fridge?`,['Is','Are','Do'],1),MC(`There ${G} some milk in the bottle.`,['is','are'],0),MC(`The bank is ${G} the café and the library.`,['between','opposite','under'],0),MC(`There ${G} a problem with my phone yesterday.`,['was','were','is'],0),MC(`The bank is ${G} the post office. You can see it across the street.`,['opposite','between','under'],0)]},
+
+{id:'pron',t:'Zamirler · iyelik · whose',w:[3],src:['a:FoG2 U12','a:CC Booklet 1'],h:`
+<div class="tbl"><table><tr><th>Özne</th><th>Nesne</th><th>İyelik sıfatı (+isim)</th><th>İyelik zamiri</th></tr>
+<tr><td>I</td><td>me</td><td>my</td><td>mine</td></tr><tr><td>you</td><td>you</td><td>your</td><td>yours</td></tr>
+<tr><td>he / she / it</td><td>him / her / it</td><td>his / her / its</td><td>his / hers / –</td></tr>
+<tr><td>we</td><td>us</td><td>our</td><td>ours</td></tr><tr><td>they</td><td>them</td><td>their</td><td>theirs</td></tr></table></div>
+<p><b>'s</b> tekil sahiplik (Tom's bag), <b>s'</b> -s ile biten çoğul (my parents' car), <b>'s</b> düzensiz çoğul (the children's toys).</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li><b>Whose</b> (kimin) ≠ <b>Who's</b> (who is) · <b>its</b> ≠ <b>it's</b> · <b>their</b> ≠ <b>there</b> ≠ <b>they're</b></li><li><span class="wrong">her's, your's</span> diye bir şey yok.</li></ul></div>`,
+qs:[MC(`This isn't my pen. It's ${G}.`,['her','hers','she'],1),MC(`${G} car is that? It's Mehmet's.`,['Who','Whose',"Who's"],1),MC(`Our teacher gave ${G} a lot of homework.`,['we','us','our'],1),MC(`The children love ${G} new school.`,['there','their',"they're"],1),MC(`Is this bag ${G}?`,['your','yours','you'],1),MC(`The dog is wagging ${G} tail.`,["it's",'its','his'],1),MC(`This is my ${G} house.`,["parents'","parent's","parents"],0,'İki ebeveyn → s\'.')]},
+
+{id:'can',t:'Can / could (yetenek, izin, rica)',w:[3,5],src:['a:FoG2 U13','a:High Note U2, U5','a:CC Booklet 1'],h:`
+<p><b>can / could + V1</b>: to yok, -s yok. Geçmiş yetenek → <b>could / couldn't</b>.</p>
+<p class="ex">She <b>can swim</b>. I <b>could read</b> when I was four. <b>Can</b> I open the window? <b>Could</b> you help me?</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li><span class="wrong">She cans swim / can to swim</span> → <span class="right">She can swim.</span></li><li>(can/not/study) geçmişte → <b>couldn't study</b></li></ul></div>`,
+qs:[MC(`Can a penguin fly? No, it ${G}.`,["can't","couldn't","doesn't"],0),MC(`${G} you swim when you were five?`,['Can','Could','Did'],1),IN(`When I was five, I ${G} (can/swim).`,['could swim']),MC(`She ${G} speak three languages.`,['cans','can','can to'],1),IN(`I was ill, so I ${G} (can/not/study) last night.`,["couldn't study","could not study"])]},
+
+{id:'art1',t:'Articles 1: a / an / the / Ø',w:[3],src:['a:FoG2 U26','a:CC Articles 1'],h:`
+<div class="tbl"><table><tr><th>Article</th><th>Ne zaman</th><th>Örnek</th></tr>
+<tr><td><b>a / an</b></td><td>Tekil sayılabilen, ilk kez bahsedilen; meslekler</td><td class="ex">She's an engineer. I saw a cat.</td></tr>
+<tr><td><b>the</b></td><td>Daha önce geçen, tek olan, superlative, sıra sayısı, müzik aleti, çoğul/birleşik ülke, deniz/nehir/okyanus</td><td class="ex">the sun, the best, the first, play the guitar, the USA, the Black Sea</td></tr>
+<tr><td><b>Ø</b></td><td>Genel anlamda çoğul ve sayılamayan; şehir, tekil ülke, dil, öğün; kalıplar</td><td class="ex">Milk is healthy. in Istanbul, have dinner, go to bed, at school</td></tr></table></div>
+<p><b>some</b> olumlu + teklif/rica, <b>any</b> olumsuz + soru.</p>`,
+qs:[MC(`My sister is ${G} engineer.`,['a','an','the','Ø'],1),MC(`${G} sun rises in the east.`,['A','An','The','Ø'],2),MC(`I usually have ${G} breakfast at 8.`,['a','an','the','Ø'],3),MC(`Can you play ${G} guitar?`,['a','an','the','Ø'],2),MC(`They live in ${G} Netherlands.`,['a','an','the','Ø'],2),MC(`${G} milk is good for your bones.`,['A','An','The','Ø'],3),MC(`I bought a jacket and a hat. ${G} jacket was cheap.`,['A','An','The','Ø'],2),MC(`We visited ${G} Italy last summer.`,['a','an','the','Ø'],3),MC(`He goes to ${G} bed at 11.`,['a','an','the','Ø'],3),MC(`Many tourists swim in ${G} Black Sea.`,['a','an','the','Ø'],2)]},
+
+{id:'quant',t:'Quantifiers · countable / uncountable',w:[4],src:['a:FoG2 U26–27','a:High Note U3','a:CC Quantifiers 1'],h:`
+<div class="tbl"><table><tr><th></th><th>Sayılabilen (çoğul)</th><th>Sayılamayan</th></tr>
+<tr><td>çok</td><td>many, a lot of</td><td>much, a lot of</td></tr><tr><td>biraz / birkaç</td><td>a few</td><td>a little</td></tr>
+<tr><td>fazla</td><td>too many</td><td>too much</td></tr><tr><td>az (olumsuz anlam)</td><td>few, not many</td><td>little, not much</td></tr>
+<tr><td>soru</td><td>How many…?</td><td>How much…?</td></tr></table></div>
+<p><b>no</b> = not any, fiil olumlu kalır: <span class="ex">There is <b>no</b> milk.</span> Olumlu cümlede much yerine <b>a lot of</b>. Kısa cevap: <b>A lot.</b> / <b>Not much.</b></p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li>Sayılamayanlar çoğul olmaz: <span class="wrong">equipments, informations, advices, homeworks, furnitures</span></li><li>Saymak için: a glass of, a piece of, a bottle of, a cup of → two glasses of water</li></ul></div>`,
+qs:[MC(`How ${G} money do you have?`,['much','many','a few'],0),MC(`There aren't ${G} students in the classroom.`,['some','any','much'],1),MC(`I have ${G} friends in Ankara, so I'm not lonely.`,['a few','a little','much'],0),MC(`Could I have ${G} water, please?`,['any','some','many'],1),MC(`There is ${G} milk in the fridge. We need to buy some.`,['no','any','a few'],0),MC(`There are ${G} cars in the centre. The traffic is terrible.`,['too much','too many','enough'],1),MC(`Add ${G} sugar, just one spoon.`,['a few','a little','many'],1),MC(`The lab needs some new ${G}.`,['equipments','equipment','an equipment'],1),MC(`A: How much money is left? B: ${G}`,['Not many.','Not much.','A few.'],1),MC(`I drank two ${G} of water.`,['glass','glasses','glassies'],1)]},
+
+{id:'prog',t:'Present continuous · stative verbs',w:[4],src:['a:FoG2 U15–17','a:High Note U4','a:CC Booklet 1'],h:`
+<p><b>am/is/are + V-ing</b>: şu an, bu sıralar, ayarlanmış gelecek planı. İpuçları: now, right now, at the moment, Look!, Listen!, this week, nowadays.</p>
+<p><b>-ing yazımı</b>: make → making · run → running, swim → swimming · lie → lying.</p>
+<p><b>Stative (durum) fiiller -ing almaz</b>: want, need, prefer, like, love, hate, know, understand, believe, remember, own, seem, mean.</p>
+<div class="tbl"><table><tr><th>Fiil</th><th>Durum (-ing yok)</th><th>Eylem (-ing olur)</th></tr>
+<tr><td>think</td><td class="ex">I think it's great. (fikir)</td><td class="ex">I'm thinking about my plans.</td></tr>
+<tr><td>have</td><td class="ex">I have a car. (sahiplik)</td><td class="ex">She's having a shower / lunch.</td></tr>
+<tr><td>look</td><td class="ex">It looks expensive. (görünmek)</td><td class="ex">He's looking at the map.</td></tr>
+<tr><td>smell / taste</td><td class="ex">The soup smells good.</td><td class="ex">He's smelling the flowers.</td></tr></table></div>`,
+qs:[IN(`Listen! Someone ${G} (knock) on the door.`,['is knocking',"'s knocking"]),IN(`I ${G} (think) about my summer plans right now.`,["am thinking","'m thinking"],'Eylem anlamı.'),IN(`I ${G} (think) this book is boring.`,['think'],'Fikir → -ing yok.'),IN(`${G} (you/know) the answer?`,['do you know'],'know stative.'),IN(`She can't come to the phone. She ${G} (have) a shower.`,["is having","'s having"]),IN(`This soup ${G} (smell) delicious.`,['smells']),MC(`She is ${G} in the pool right now.`,['swiming','swimming','swimmming'],1),MC(`Look! It ${G}.`,['snows','is snowing','snow'],1)]},
+
+{id:'sva',t:'Özne–fiil uyumu · soru kurma',w:[4],src:['a:CC SVA 1','a:CC Question Formation'],h:`
+<ol><li>Tek kişi/şey → tekil fiil; iki ve fazlası → çoğul. <span class="ex">My parents <b>drive</b>.</span></li>
+<li>Düzensiz çoğullar (people, children) → çoğul fiil. <span class="ex">People <b>are</b> friendly.</span></li>
+<li><b>and</b> → çoğul. <span class="ex">Tom and Jack <b>play</b> basketball.</span></li>
+<li>İki fiil varsa ikisi de uyar. <span class="ex">He <b>plays</b> football and <b>watches</b> TV.</span></li>
+<li><b>One of</b> … → tekil. <span class="ex">One of my friends <b>has</b> a bike.</span></li>
+<li>in/of/at ile uzayan özne → ana isme bak. <span class="ex">The plates in the kitchen <b>are</b> dirty.</span></li>
+<li>every-, some-, any-, no- zamirleri → tekil. <span class="ex">Everybody <b>seems</b> happy.</span></li></ol>
+<p><b>Soru kalıbı</b>: (Wh-) + yardımcı fiil + özne + fiil. Özneyi soruyorsan yardımcı fiil yok: <span class="ex"><b>Who lives</b> next door?</span> / <span class="ex"><b>Who did you call</b>?</span></p>`,
+qs:[MC(`My brother ${G} football and watches TV after school.`,['play','plays','playing'],1),MC(`The plates in the kitchen ${G} dirty.`,['is','are','be'],1),MC(`Nobody ${G} the answer.`,['know','knows','are knowing'],1),MC(`People in this city ${G} many languages.`,['speaks','speak','is speaking'],1),MC(`He trains two hours a day. → ${G} does he train a day?`,['How long','How often','How much'],0),MC(`${G} next door? A young couple lives there.`,['Who lives','Who does live','Who do live'],0),IN(`One of my friends ${G} (live) in Germany.`,['lives']),IN(`Everyone in my class ${G} (need) a dictionary.`,['needs'])]},
+
+{id:'past',t:'Past simple · was / were · düzensiz fiiller',w:[5],src:['a:FoG2 U3, U18–21','a:High Note U5','a:CC Past Simple'],h:`
+<p>Geçmişte bitmiş olay. İpuçları: yesterday, last week, ago, in 2020, when I was a child.</p>
+<p><b>was / were</b>: I/he/she/it was · you/we/they were. Olumsuz: didn't + V1. Soru: Did + özne + V1?</p>
+<p><b>-ed yazımı</b>: live → lived · study → studied · stop → stopped · plan → planned. Okunuş: /t/ worked · /d/ played · /ɪd/ wanted, needed.</p>
+<p><b>Mutlaka bil</b>: wake–woke, leave–left, fall–fell, feel–felt, take–took, think–thought, buy–bought, find–found, begin–began, come–came, get–got, make–made, sit–sat, swim–swam.</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li><b>found</b> (kurmak) düzenli: <span class="right">founded</span>. find'ın geçmişi found.</li><li><span class="wrong">Did you went?</span> → <span class="right">Did you go?</span></li><li>upset, cost, put, cut, hit → geçmişte aynı.</li></ul></div>`,
+qs:[IN(`Yesterday I ${G} (wake) up late.`,['woke']),IN(`We ${G} (be) at home last night.`,['were']),IN(`${G} (you/go) to the cinema last weekend?`,['did you go']),IN(`She ${G} (not/come) to class yesterday.`,["didn't come",'did not come']),IN(`Atatürk ${G} (found) the Republic in 1923.`,['founded']),IN(`I ${G} (leave) the house at 8.`,['left']),IN(`${G} (where/you/buy) that jacket?`,['where did you buy']),IN(`I ${G} (feel) terrible yesterday.`,['felt']),MC(`He ${G} English at university last year.`,['studyed','studied','studdied'],1)]},
+
+{id:'comp',t:'Comparatives & superlatives · as … as',w:[6,13],src:['a:FoG2 U31, 34, 33','a:High Note U6','a:CC Comp. & Sup. 1'],h:`
+<div class="tbl"><table><tr><th>Sıfat</th><th>Comparative (+than)</th><th>Superlative (the …)</th></tr>
+<tr><td>Tek heceli</td><td>cheaper, bigger</td><td>the cheapest, the biggest</td></tr>
+<tr><td>-y ile biten</td><td>easier, funnier</td><td>the easiest</td></tr>
+<tr><td>2+ hece</td><td>more popular</td><td>the most popular</td></tr>
+<tr><td>Düzensiz</td><td>better, worse, farther/further</td><td>the best, the worst, the farthest</td></tr></table></div>
+<ul><li>-ly zarf: <b>more carefully than</b>. İstisna: faster, harder, earlier.</li>
+<li>Farkı büyüt: <b>much</b> bigger. Ters yön: <b>less</b> expensive, <b>the least</b> expensive.</li>
+<li><b>one of the</b> + superlative + çoğul isim · the tallest <b>in</b> the world · the best <b>of</b> all</li>
+<li><b>as + sıfat + as</b> (eşit): <span class="ex">Ali is <b>as tall as</b> his father. This test isn't <b>as hard as</b> the last one.</span></li></ul>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li><span class="wrong">more cheaper, the most smallest</span></li><li>Aynı şeyi karşılaştır: <span class="ex">My car is older than <b>my sister's</b>.</span></li></ul></div>`,
+qs:[IN(`This test is ${G} (easy) than the last one.`,['easier']),IN(`Istanbul is ${G} (crowded) city in Türkiye.`,['the most crowded']),IN(`My brother drives ${G} (carefully) than me.`,['more carefully']),IN(`Today is ${G} (bad) day of my life!`,['the worst']),IN(`This is one of ${G} (good) restaurants in the city.`,['the best']),IN(`Ayşe gets up ${G} (early) than everyone.`,['earlier']),MC(`Istanbul is ${G} larger than Ankara.`,['much','very','more'],0),MC(`It's the tallest building ${G} the world.`,['in','of','than'],0),MC(`This phone is ${G} expensive as that one.`,['as','so','more'],0),MC(`My car is older than ${G}.`,["my sister's",'my sister','my sister car'],0)]},
+
+{id:'too',t:'Too / very / enough · too much / too many',w:[7,13],src:['a:CC Too/Enough/Very','a:FoG2 U28, U33','a:High Note U6'],h:`
+<ul><li><b>very</b> + sıfat: vurgu, yapılabiliyor. <span class="ex">It was very expensive, but we bought it.</span></li>
+<li><b>too</b> + sıfat (+ to V1): fazla, yapılamıyor. <span class="ex">The coffee is too hot to drink.</span></li>
+<li>sıfat + <b>enough</b>: <span class="ex">He isn't old enough to drive.</span> · <b>enough</b> + isim: <span class="ex">We don't have enough chairs.</span></li>
+<li><b>too many</b> + sayılabilen · <b>too much</b> + sayılamayan: <span class="ex">too many cars, too much traffic</span></li></ul>
+<div class="tip"><span class="lbl">Karar kuralı</span><p>İkinci cümlede olumsuz sonuç (yapamıyorum, kısar mısın) varsa <b>too</b>. Olumlu sonuç (ama yaptık, çok beğendim) varsa <b>very</b>.</p></div>`,
+qs:[MC(`The tea is ${G} hot. I can't drink it.`,['very','too','enough'],1),MC(`The exam was ${G} difficult, but I passed it.`,['too','very','enough'],1),MC(`He isn't old ${G} to drive.`,['too','very','enough'],2),MC(`We don't have ${G} chairs for everyone.`,['enough','too','very'],0),MC(`The music is ${G} loud. Could you turn it down?`,['very','too','enough'],1),MC(`There is ${G} traffic in the city.`,['too many','too much','enough of'],1),MC(`I ate ${G} biscuits. Now I feel sick.`,['too much','too many','very'],1),MC(`The room is big ${G} for four people.`,['too','very','enough'],2)]},
+
+{id:'rel',t:'Relative (adjective) clauses',w:[8,13],src:['a:CC Adjective Clauses 1 + Revision','b:Insight 3D'],h:`
+<ul><li><b>who</b> → insan · <b>which</b> → eşya/hayvan · <b>that</b> → ikisi · <b>whose</b> + isim → kimin · <b>where</b> → yer · <b>when</b> → zaman</li></ul>
+<div class="tbl"><table><tr><th>Durum</th><th>Nasıl anlarım?</th><th>Zamir atılır mı?</th></tr>
+<tr><td>Subject</td><td>who/which/that'ten hemen sonra fiil: <span class="ex">The girl who <b>sits</b> next to me…</span></td><td class="wrong">Hayır</td></tr>
+<tr><td>Object</td><td>Sonra yeni özne + fiil: <span class="ex">The film (that) <b>we watched</b>…</span></td><td class="right">Evet (Ø)</td></tr></table></div>
+<p><b>Birleştirme</b>: ikinci cümledeki he/she/it/him/them'i sil, yerine zamiri koy, ismin hemen arkasına yerleştir. <span class="ex">The man works here. You met <b>him</b>. → The man (who) you met works here.</span></p>
+<p class="ex">This is the place <b>where</b> I was born. 1995 was the year <b>when</b> he moved. I met a woman <b>whose</b> job is unusual.</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li>Fazladan zamir: <span class="wrong">The shoes I bought them</span></li><li>İnsan için which yok.</li><li>Clause içindeki fiil nitelenen isme uyar: <span class="ex">a friend who <b>lives</b> · two sons who <b>love</b></span></li><li>Ana fiil ilk isme uyar: <span class="ex">The students who passed <b>were</b> happy.</span></li></ul></div>`,
+qs:[MC(`The doctor ${G} helped my father was kind.`,['who','which','whose'],0),MC(`I lost the keys ${G} you gave me.`,['who','which','what'],1),MC(`The book ${G} is on the table is mine.`,['who','which','Ø'],1,'Arkasından fiil: özne, atılamaz.'),MC(`Is this the phone ${G} you bought?`,['what','Ø','who'],1),MC(`My uncle has two daughters who ${G} in London.`,['live','lives','living'],0),MC('Hangisi doğru?',['The cake that I made it was delicious.','The cake that I made was delicious.','The cake which I made them was delicious.'],1),MC(`This is the café ${G} we first met.`,['which','where','when'],1),MC(`I met a woman ${G} son is a pilot.`,['who','whose','which'],1),MC(`2020 was the year ${G} I started school.`,['when','where','which'],0),MC(`The students who passed the exam ${G} happy.`,['was','were','is'],1)]},
+
+{id:'fut',t:'Future: will · be going to · present continuous',w:[8,15],src:['a:FoG2 U22–23','a:High Note U7–8','b:Insight 6B'],h:`
+<div class="tbl"><table><tr><th>Yapı</th><th>Ne için</th><th>Örnek</th></tr>
+<tr><td><b>be going to</b></td><td>Önceden verilmiş karar, plan · kanıta dayalı tahmin</td><td class="ex">I'm going to study medicine. Look at the clouds! It's going to rain.</td></tr>
+<tr><td><b>will</b></td><td>Anlık karar, teklif, söz, kanıtsız tahmin (I think, probably)</td><td class="ex">I'll help you. I promise I'll call. People will live on Mars.</td></tr>
+<tr><td><b>won't</b></td><td>Reddetme, çalışmama</td><td class="ex">The car won't start.</td></tr>
+<tr><td><b>present continuous</b></td><td>Zamanı ayarlanmış randevu</td><td class="ex">We're flying to Paris tomorrow.</td></tr></table></div>
+<p><b>probably</b>: will'den sonra, won't'tan önce: <span class="ex">will probably go / probably won't go</span>. Kısa cevapta kısaltma yok: <span class="ex">Yes, I will.</span></p>`,
+qs:[MC(`I've decided. I ${G} study medicine.`,['will','am going to','am studying'],1),MC(`Those bags look heavy. I ${G} help you.`,["'m going to","'ll","'m helping"],1),MC(`I think people ${G} live on Mars one day.`,['will','are living','are going'],0),MC(`We ${G} a party on Saturday. We've invited 20 people.`,['are having','will have','have'],0),MC(`I promise I ${G} tell anyone.`,["won't","am not going to","am not telling"],0),MC(`Look at those clouds! It ${G} rain.`,['will','is going to','rains'],1),MC(`A: The phone's ringing. B: OK, I ${G} answer it.`,["'ll","'m going to","answer"],0),MC('Hangisi doğru?',['I will probably go.','I probably will go not.','I will go probably not.'],0)]},
+
+{id:'manner',t:'Adverbs of manner (-ly zarflar)',w:[8,9],src:['a:FoG2 U32','a:High Note U8'],h:`
+<ul><li>Sıfat + <b>-ly</b>: quick → quickly, careful → carefully, polite → politely</li>
+<li>-y → <b>-ily</b>: happy → happily, easy → easily · -le → -ly: gentle → gently</li>
+<li>Düzensiz: good → <b>well</b>, fast → fast, hard → hard, early → early, late → late</li>
+<li>Yeri: fiil (+ nesne) arkası: <span class="ex">She speaks English <b>fluently</b>.</span></li>
+<li>be, look, feel, seem, sound, taste + <b>sıfat</b>: <span class="ex">You look <b>happy</b>. It tastes <b>good</b>.</span></li></ul>
+<div class="trap"><span class="lbl">Tuzak</span><p><b>hardly</b> = neredeyse hiç. <span class="wrong">fastly, goodly</span> yok.</p></div>`,
+qs:[MC(`She sings very ${G}.`,['good','well','goodly'],1),MC(`He drives very ${G}.`,['careful','carefully','carefuly'],1),MC(`They worked ${G} all day.`,['hard','hardly','hardy'],0),MC(`Please speak ${G}. The baby is sleeping.`,['quiet','quietly','quietely'],1),MC(`This cake tastes ${G}.`,['delicious','deliciously'],0,'taste + sıfat.'),MC(`She answered the question ${G}.`,['confident','confidently'],1)]},
+
+{id:'modal',t:'Must · have to · should (zorunluluk ve tavsiye)',w:[9],src:['a:FoG2 U29–30','a:High Note U9'],h:`
+<div class="tbl"><table><tr><th>Yapı</th><th>Anlam</th><th>Örnek</th></tr>
+<tr><td><b>must</b></td><td>Kural, konuşanın kendi zorunluluğu</td><td class="ex">You must wear a helmet. I must study tonight.</td></tr>
+<tr><td><b>have to / has to</b></td><td>Dışarıdan gelen zorunluluk</td><td class="ex">She has to wear a uniform at work.</td></tr>
+<tr><td><b>mustn't</b></td><td>Yasak</td><td class="ex">You mustn't use your phone in the exam.</td></tr>
+<tr><td><b>don't have to</b></td><td>Gerek yok (isteğe bağlı)</td><td class="ex">You don't have to come. It's optional.</td></tr>
+<tr><td><b>should / shouldn't</b></td><td>Tavsiye</td><td class="ex">You should see a doctor. You shouldn't eat so much sugar.</td></tr>
+<tr><td><b>ought to · had better</b></td><td>Tavsiye (had better daha güçlü, uyarı)</td><td class="ex">You'd better hurry or you'll miss the bus.</td></tr></table></div>
+<p>Geçmiş: must ve have to → <b>had to</b>. <span class="ex">I had to wait an hour.</span></p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li><b>mustn't</b> (yasak) ≠ <b>don't have to</b> (gerek yok)</li><li>Modal + V1: <span class="wrong">should to go, musts</span></li><li>Soru: <span class="ex">Do I have to…? Should I…?</span></li></ul></div>`,
+qs:[MC(`You ${G} use your phone during the exam. It's against the rules.`,["mustn't","don't have to","shouldn't to"],0),MC(`Tomorrow is a holiday, so we ${G} get up early.`,["mustn't","don't have to","must"],1),MC(`You look ill. You ${G} see a doctor.`,['should','mustn\'t','don\'t have to'],0),MC(`Nurses ${G} work at night sometimes.`,['have to','has to','must to'],0),MC(`My sister ${G} wear a uniform at school.`,['have to','has to','must to'],1),MC(`Yesterday I ${G} wait two hours for the bus.`,['must','had to','have to'],1),MC(`${G} I bring my passport?`,['Do I have to','Must I to','Have I to'],0),MC(`You ${G} hurry, or you'll miss the train.`,["'d better","'d better to","better"],0)]},
+
+{id:'maymight',t:'May / might · olasılık bildirmek',w:[9,15],src:['a:FoG2 U24','b:Insight 6D'],h:`
+<p><b>may / might + V1</b>: şu an veya gelecekte olası (emin değilim). Olumsuz: may not / might not (kısaltma: mightn't nadir).</p>
+<p class="ex">Take an umbrella. It <b>might</b> rain. · I <b>may not</b> come to the party.</p>
+<div class="tbl"><table><tr><th>Olasılık</th><th>Yapı</th></tr>
+<tr><td>%100</td><td>will definitely / certainly · It's certain that…</td></tr>
+<tr><td>yüksek</td><td>will probably · It's likely that…</td></tr>
+<tr><td>%50</td><td>may / might · perhaps / maybe + will · It's possible that…</td></tr>
+<tr><td>düşük</td><td>probably won't · It's unlikely that…</td></tr>
+<tr><td>%0</td><td>definitely / certainly won't</td></tr></table></div>
+<p><b>Yer</b>: probably / definitely / certainly → will'den sonra, won't'tan önce. perhaps / maybe → cümle başında.</p>`,
+qs:[MC(`Take a jacket. It ${G} be cold tonight.`,['might','must','should to'],0),MC(`I ${G} go to the party. I'm not sure yet.`,['may','will definitely','must'],0),MC('Hangisi doğru?',['I will definitely go.','I definitely will go not.','Definitely I won\'t go will.'],0),MC('Hangisi doğru?',["I probably won't come.","I won't probably come.","I won't come probably not."],0),MC(`${G} I'll become a doctor.`,['Perhaps','Probably will','Might'],0),MC(`It's ${G} that it will snow. The sky is clear.`,['unlikely','likely','certain'],0)]},
+
+{id:'pperf',t:'Present perfect · ever/never · just/yet/already · for/since',w:[10],src:['a:High Note U10','b:Insight 5B, 5D','a:CC Present Perfect Review'],h:`
+<p><b>have / has + V3</b>. Zamanı belli olmayan geçmiş deneyim, etkisi şimdiye uzanan olay ve hâlâ süren durum.</p>
+<p class="ex">I <b>have been</b> to Paris. She <b>has lost</b> her keys. We <b>have lived</b> here for ten years.</p>
+<div class="tbl"><table><tr><th>Kelime</th><th>Kullanım</th><th>Örnek</th></tr>
+<tr><td><b>ever</b></td><td>Soruda: hiç</td><td class="ex">Have you ever tried sushi?</td></tr>
+<tr><td><b>never</b></td><td>Olumlu cümlede: hiç (…me)</td><td class="ex">I've never seen snow.</td></tr>
+<tr><td><b>just</b></td><td>Az önce · have ile V3 arası</td><td class="ex">I've just finished.</td></tr>
+<tr><td><b>already</b></td><td>Çoktan · have ile V3 arası</td><td class="ex">She's already left.</td></tr>
+<tr><td><b>yet</b></td><td>Olumsuz ve soruda · cümle sonu</td><td class="ex">Have you finished yet? I haven't eaten yet.</td></tr>
+<tr><td><b>for</b></td><td>Süre</td><td class="ex">for two years, for a long time</td></tr>
+<tr><td><b>since</b></td><td>Başlangıç noktası</td><td class="ex">since 2020, since Monday, since I was a child</td></tr></table></div>
+<p><b>Present perfect vs past simple</b>: zaman belliyse (yesterday, last year, in 2009, ago) → <b>past simple</b>. <span class="ex">I went to Europe in 2009.</span> <span class="wrong">I've gone to Europe in 2009.</span></p>
+<p><b>How long</b> have you…? → süre sorusu. <b>been to</b> (gidip döndü) ≠ <b>gone to</b> (gitti, hâlâ orada).</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li>Olumlu cümlede ever yok: <span class="wrong">I have ever been</span></li><li>Düzensiz V3: be–been, go–gone, see–seen, eat–eaten, write–written, take–taken, buy–bought, fly–flown</li><li>he/she/it → <b>has</b></li></ul></div>`,
+qs:[MC(`Have you ever ${G} sushi?`,['ate','eaten','eat'],1),MC(`I've ${G} finished my homework. Can I go out now?`,['just','yet','ever'],0),MC(`Have you finished ${G}?`,['already','yet','just'],1),MC(`We have lived here ${G} 2015.`,['for','since','ago'],1),MC(`She has worked here ${G} six years.`,['for','since','ago'],0),MC(`I ${G} to London last summer.`,['have gone','went','have been'],1,'last summer → past simple.'),MC('Hangisi doğru?',['I have ever been to Rome.','I have never been to Rome.','I never have been to Rome yet.'],1),IN(`She ${G} (not/eat) anything yet.`,["hasn't eaten","has not eaten"]),IN(`${G} (you/ever/meet) a famous person?`,['have you ever met']),MC(`Tom isn't here. He has ${G} to the bank.`,['been','gone','went'],1,'Gitti, hâlâ orada → gone.')]},
+
+{id:'inged',t:'-ing / -ed sıfatlar',w:[10],src:['a:CC -ing and -ed Adjectives','b:Insight 5A'],h:`
+<p><b>-ed</b> → kişinin hissi · <b>-ing</b> → hissi yaratan şey/kişi.</p>
+<p class="ex">I'm <b>bored</b> because the film is <b>boring</b>. She was <b>surprised</b>; the news was <b>surprising</b>.</p>
+<p>Sık çıkanlar: amazed/amazing, bored/boring, confused/confusing, disappointed/disappointing, embarrassed/embarrassing, excited/exciting, exhausted/exhausting, frightened/frightening, interested/interesting, relaxed/relaxing, surprised/surprising, terrified/terrifying, tired/tiring, worried/worrying.</p>
+<div class="trap"><span class="lbl">Tuzak</span><p><span class="wrong">I'm boring.</span> = Ben sıkıcı biriyim. Sıkıldım demek için <span class="right">I'm bored.</span></p></div>`,
+qs:[MC(`The film was so ${G} that I fell asleep.`,['bored','boring'],1),MC(`I was ${G} when I fell in front of everyone.`,['embarrassed','embarrassing'],0),MC(`The children were ${G} during the storm.`,['terrified','terrifying'],0),MC(`What an ${G} idea!`,['interested','interesting'],1),IN(`I'm ${G} (tire) because I studied all night.`,['tired']),IN(`The roller coaster ride was ${G} (thrill)!`,['thrilling']),MC(`Are you ${G} in history?`,['interested','interesting'],0),MC(`The results were very ${G}. We expected more.`,['disappointed','disappointing'],1)]},
+
+{id:'simcont',t:'Present simple vs present continuous (tekrar, FoG4)',w:[11],src:['a:FoG4 U1','b:Insight 1B'],h:`
+<p><b>Present simple</b>: rutin, genel gerçek, durum fiilleri. <b>Present continuous</b>: şu an, geçici durum, değişen durum, ayarlanmış gelecek planı.</p>
+<p class="ex">Dean usually <b>works</b> in the mornings, but today he <b>is learning</b> Nepali. · The world <b>is getting</b> warmer. · We <b>are meeting</b> at 6 tomorrow.</p>
+<div class="tip"><span class="lbl">İpucu kelimeler</span><p>always, usually, every day, on Fridays → simple · now, at the moment, this week, these days, Look!, tomorrow (plan) → continuous</p></div>`,
+qs:[IN(`Every year, many young people ${G} (take) time out to travel.`,['take']),IN(`At the moment, he ${G} (teach) English in Chile.`,["is teaching","'s teaching"]),IN(`I ${G} (fly) home at the end of this week.`,["am flying","'m flying"],'Ayarlanmış plan.'),MC(`Water ${G} at 0°C.`,['freezes','is freezing'],0),MC(`Shh! The baby ${G}.`,['sleeps','is sleeping'],1),MC(`I ${G} what you mean.`,['understand','am understanding'],0),MC(`These days, more people ${G} online.`,['shop','are shopping'],1,'Değişen durum.')]},
+
+{id:'gerund',t:'Gerunds & infinitives 1',w:[11],src:['a:CC Gerunds and Infinitives 1'],h:`
+<p><b>Gerund (V-ing)</b> isim gibi kullanılır: özne olur, bazı fiillerden ve <b>her edattan</b> sonra gelir.</p>
+<p class="ex"><b>Swimming</b> is good for you. I'm good <b>at drawing</b>. Before <b>going</b> to bed, I read.</p>
+<div class="tbl"><table><tr><th>Arkasından</th><th>Fiiller</th></tr>
+<tr><td><b>V-ing</b></td><td>avoid, can't help, consider, delay, deny, discuss, dislike, enjoy, finish, imagine, keep, mention, mind, miss, postpone, practise, quit, recommend, resist, risk, suggest</td></tr>
+<tr><td><b>to V1</b></td><td>afford, agree, appear, arrange, ask, choose, decide, deserve, expect, fail, hope, intend, learn, manage, need, offer, plan, prepare, pretend, promise, refuse, seem, want, would like</td></tr>
+<tr><td><b>kişi + to V1</b></td><td>advise, allow, ask, encourage, expect, force, invite, persuade, remind, tell, want, warn</td></tr>
+<tr><td><b>ikisi de (aynı anlam)</b></td><td>like, love, hate, prefer, start, begin, continue</td></tr></table></div>
+<p><b>Edat + V-ing</b>: afraid of, excited about, good at, interested in, keen on, responsible for, worried about · apologize for, believe in, complain about, insist on, succeed in, think of/about · <b>go + V-ing</b>: go shopping, go swimming.</p>
+<p><b>to</b> edat olunca V-ing: look forward to <b>seeing</b>, be/get used to <b>living</b>. Olumsuz infinitive: <b>not to</b> + V1.</p>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li><span class="wrong">I enjoy to read.</span> → <span class="right">I enjoy reading.</span></li><li><span class="wrong">She decided going.</span> → <span class="right">She decided to go.</span></li><li><span class="wrong">I'm interested in learn.</span> → <span class="right">interested in learning</span></li></ul></div>`,
+qs:[MC(`I enjoy ${G} books in my free time.`,['read','to read','reading'],2),MC(`She decided ${G} abroad.`,['study','to study','studying'],1),MC(`He is good at ${G} the guitar.`,['play','to play','playing'],2),MC(`My parents want me ${G} medicine.`,['study','to study','studying'],1),MC(`Let's avoid ${G} about work at dinner.`,['talking','to talk','talk'],0),MC(`We can't afford ${G} a new car.`,['buying','to buy','buy'],1),MC(`I'm looking forward to ${G} you.`,['see','seeing','to see'],1,'to burada edat.'),IN(`The teacher reminded us ${G} (not/be) late.`,['not to be']),IN(`${G} (smoke) is bad for your health.`,['smoking']),MC(`Would you mind ${G} the window?`,['open','to open','opening'],2)]},
+
+{id:'pastcont',t:'Past simple vs past continuous · when / while / as',w:[12],src:['a:FoG4 U2','b:Insight 2B, 2D','a:CC Past Simple & Continuous'],h:`
+<p><b>Past continuous</b> (was/were + V-ing): geçmişte belli bir anda süren eylem, arka plan.</p>
+<p class="ex">At 8 p.m. I <b>was watching</b> TV. It <b>was raining</b> and people <b>were waiting</b> for the train.</p>
+<ul><li>Uzun eylem + kısa eylem: <span class="ex">I <b>was walking</b> home <b>when</b> I <b>saw</b> him.</span></li>
+<li>İki uzun eylem aynı anda: <span class="ex"><b>While</b> I <b>was cooking</b>, he <b>was cleaning</b>.</span></li>
+<li>Arka arkaya kısa eylemler → past simple: <span class="ex">He <b>opened</b> the door and <b>walked</b> in.</span></li></ul>
+<p><b>while / as</b> → genelde uzun eylemin başına (past continuous). <b>when</b> → kısa, araya giren eylemin başına (past simple). Cümle başında ya da ortada olabilir; başta ise virgül.</p>`,
+qs:[IN(`I ${G} (walk) down the street when I saw an old friend.`,['was walking']),IN(`While we ${G} (have) dinner, the lights went out.`,['were having']),IN(`He was talking on the phone when I ${G} (see) him.`,['saw']),MC(`${G} I was waiting for the bus, it started to rain.`,['While','When','During'],0),MC(`I was having a shower ${G} the phone rang.`,['while','when','as'],1),MC(`What ${G} at 9 o'clock last night?`,['did you do','were you doing','you were doing'],1),MC(`She ${G} the door, walked in and sat down.`,['opened','was opening'],0,'Arka arkaya kısa eylemler.'),IN(`It ${G} (rain) heavily when we left the house.`,['was raining'])]},
+
+{id:'art2',t:'Articles 2: soyut ve genel isimler',w:[12],src:['a:CC Articles 2'],h:`
+<p><b>Soyut isimler</b> (love, education, happiness, advice, information, knowledge, work, fun) genel anlamda <b>the almaz</b>.</p>
+<p class="ex"><b>Education</b> is important. <b>Love</b> is blind. · Ama belirli olunca: <b>The education</b> I got at that school was excellent.</p>
+<ul><li>Genel çoğul ve sayılamayan: Ø · <span class="ex">Dogs are loyal. Coffee is expensive.</span></li>
+<li>Belirli olan: the · <span class="ex">The coffee in this café is good.</span></li>
+<li>Kalıplar: in the morning, at night, at home, go to work, by bus, the police, the internet, the news, the environment</li></ul>`,
+qs:[MC(`${G} education is the key to success.`,['The','An','Ø'],2),MC(`${G} happiness is more important than money.`,['The','A','Ø'],2),MC(`${G} information you gave me was wrong.`,['The','An','Ø'],0,'Belirli: sen verdin.'),MC(`Call ${G} police!`,['a','the','Ø'],1),MC(`I usually read ${G} news on my phone.`,['a','the','Ø'],1),MC(`${G} dogs are very loyal animals.`,['The','A','Ø'],2,'Genel çoğul.'),MC(`We must protect ${G} environment.`,['an','the','Ø'],1)]},
+
+{id:'indef',t:'Indefinite pronouns: some- / any- / no- / every-',w:[13],src:['b:Insight 3C'],h:`
+<div class="tbl"><table><tr><th></th><th>-one / -body (kişi)</th><th>-thing (şey)</th><th>-where (yer)</th></tr>
+<tr><td><b>some-</b> olumlu, teklif</td><td>someone</td><td>something</td><td>somewhere</td></tr>
+<tr><td><b>any-</b> olumsuz, soru; "herhangi"</td><td>anyone</td><td>anything</td><td>anywhere</td></tr>
+<tr><td><b>no-</b> olumlu fiille "hiç"</td><td>no one / nobody</td><td>nothing</td><td>nowhere</td></tr>
+<tr><td><b>every-</b> hepsi</td><td>everyone</td><td>everything</td><td>everywhere</td></tr></table></div>
+<p>Hepsi <b>tekil fiil</b> alır: <span class="ex">Everyone <b>is</b> here. Nobody <b>knows</b>.</span></p>
+<div class="trap"><span class="lbl">Tuzak</span><p>Çift olumsuz yok: <span class="wrong">I didn't see nobody.</span> → <span class="right">I didn't see anybody. / I saw nobody.</span></p></div>`,
+qs:[MC(`${G} ordered pizza and no one wanted salad.`,['Everyone','Anyone'],0),MC(`There's ${G} in the fridge. Who ate all the food?`,['nothing','anything'],0),MC(`There must be a café ${G} around here.`,['anywhere','somewhere'],1),MC(`Do you want ${G} to drink?`,['nothing','anything'],1),MC(`Can ${G} help me with my homework?`,['anyone','no one'],0),MC(`You can find good coffee ${G} in this city.`,['nowhere','everywhere'],1),MC(`I didn't buy ${G} at the market.`,['nothing','anything'],1),MC(`Everybody ${G} happy today.`,['seem','seems'],1)]},
+
+{id:'passive',t:'The passive voice 1',w:[13,14],src:['a:CC The Passive Voice 1'],h:`
+<p><b>be + V3</b>. Odak, eylemi yapan değil eylemden etkilenen. Present: <b>am/is/are + V3</b> · Past: <b>was/were + V3</b>.</p>
+<p class="ex">Millions of people read the magazine. → The magazine <b>is read</b> by millions of people.<br>Ed Bly wrote the article. → The article <b>was written</b> by Ed Bly.</p>
+<ul><li>Yapan bilinmiyor, önemsiz veya belliyse passive: <span class="ex">The magazine was started in 1888. Rice is grown in Asia.</span></li>
+<li><b>by + kişi</b> sadece önemli bilgiyse.</li>
+<li>Olumsuz/soru: <span class="ex">It <b>wasn't made</b> in China. <b>Is</b> English <b>spoken</b> here? When <b>was</b> it <b>built</b>?</span></li></ul>
+<div class="trap"><span class="lbl">Tuzaklar</span><ul><li>Nesnesiz (intransitive) fiiller passive olmaz: <span class="wrong">It was arrived.</span> → <span class="right">It arrived.</span> (arrive, happen, die, sleep, come, go)</li><li>be özneye uyar: <span class="ex">The cars <b>are</b> made… / The car <b>is</b> made…</span></li></ul></div>`,
+qs:[IN(`English ${G} (speak) all over the world.`,['is spoken']),IN(`This bridge ${G} (build) in 1973.`,['was built']),IN(`The first cameras ${G} (invent) in the 1800s.`,['were invented']),MC(`The accident ${G} last night.`,['happened','was happened'],0,'happen nesnesiz.'),MC(`Rice ${G} in many Asian countries.`,['grows','is grown','is growing by'],1),MC(`The letters ${G} yesterday.`,['was sent','were sent','sent'],1),IN(`${G} (when/the museum/open)? In 1990.`,['when was the museum opened']),MC(`Mistakes ${G} in the report, but I won't say who made them.`,['were made','made','was made'],0)]},
+
+{id:'cond',t:'Zero & first conditional',w:[15],src:['a:FoG4 U20–21','a:CC Conditionals Zero & 1','b:Insight 6B, 6C'],h:`
+<div class="tbl"><table><tr><th>Tip</th><th>If cümlesi</th><th>Ana cümle</th><th>Ne için</th></tr>
+<tr><td><b>Zero</b></td><td>If + present simple</td><td>present simple</td><td>Her zaman doğru, genel gerçek. <span class="ex">If you heat water to 100°C, it boils.</span></td></tr>
+<tr><td><b>First</b></td><td>If + present simple</td><td>will / may / might / can / emir</td><td>Gerçek, olası gelecek. <span class="ex">If it rains, we'll stay at home.</span></td></tr></table></div>
+<ul><li>If cümlesinde <b>will kullanılmaz</b>: <span class="wrong">If it will rain</span> → <span class="right">If it rains</span></li>
+<li>If başta → virgül. Ortada → virgül yok: <span class="ex">We'll stay at home if it rains.</span></li>
+<li>Zero'da <b>if</b> yerine <b>when</b> de olur: <span class="ex">When children play games, their brains develop.</span></li>
+<li><b>unless</b> = if not: <span class="ex">You'll miss the bus unless you hurry.</span></li></ul>`,
+qs:[MC(`If it ${G} tomorrow, we'll stay at home.`,['rains','will rain','rained'],0),MC(`If you heat ice, it ${G}.`,['melts','will melt','melted'],0,'Genel gerçek → zero.'),IN(`If you ${G} (not/study), you won't pass the exam.`,["don't study","do not study"]),IN(`If she saves enough money, she ${G} (buy) a car.`,['will buy',"'ll buy"]),MC(`Please call me if you ${G} any help.`,['need','will need','needed'],0),MC(`You'll miss the train ${G} you hurry.`,['if','unless','when'],1),MC('Hangisinde virgül gerekir?',['If you see her tell her to call me.','Tell her to call me if you see her.'],0,'If başta → virgül.'),MC(`When people don't sleep enough, they ${G} tired.`,['feel','will felt','felt'],0)]}
+];
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const store={get(k,d){try{const v=localStorage.getItem('p1donem:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('p1donem:'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+const D=s=>{const d=new Date(s+'T00:00:00');return d};
+const TRK=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const fmt=d=>d.getDate()+' '+TRK[d.getMonth()];
+const BOOKNAME={hn:'High Note 1',ins:'Insight Pre-Int.',sk:'Skillful L&S 1',mc:'Making Connections 2',bk:'CC Booklet',ek:'Hoca ek materyali'};
+const TRACK={hn:'a',ins:'a',ek:'a',sk:'b',mc:'b',bk:''};
+const topicById=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const weekIdx=(()=>{for(let i=0;i<WEEKS.length;i++){if(TODAY<=D(WEEKS[i].e)) return TODAY>=D(WEEKS[i].s)?i:Math.max(0,i)}return WEEKS.length-1})();
+const weekNum=s=>parseInt(String(s).split('–').pop());
+
+/* ===================== ROUTER ===================== */
+const VIEWS=['basla','gramer','kelime','pratik'];
+function route(){
+  let h=(location.hash||'').slice(1); let v=h, sub=null;
+  if(h.startsWith('g-')){v='gramer';sub=h}
+  if(!VIEWS.includes(v)) v='basla';
+  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
+  $$('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  if(v==='kelime') ensureVocab();
+  if(v==='pratik') ensureVocab();
+  if(sub){const el=document.getElementById(sub); if(el) requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+  else window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ===================== BAŞLA ===================== */
+function renderStart(){
+  const next=EXAMS.find(([n,d])=>D(d)>=TODAY);
+  const days=next?Math.round((D(next[1])-TODAY)/864e5):0;
+  const w=WEEKS[weekIdx];
+  $('#now').innerHTML=`
+   <div class="stat hot"><span class="eyebrow">Bu hafta</span><b>Hafta ${w.n}</b><span>${w.d}</span></div>
+   <div class="stat"><span class="eyebrow">Sıradaki sınav</span><b>${next?(days===0?'Bugün':days+' gün'):'–'}</b><span>${next?esc(next[0])+' · '+fmt(D(next[1])):'Dönem bitti'}</span></div>
+   <div class="stat"><span class="eyebrow">Bu haftanın grammar'ı</span><span style="display:grid;gap:2px">${w.a.g.map(id=>`<a href="#g-${id}">${esc(topicById[id].t)}</a>`).join('')}</span></div>`;
+  // day plan
+  $('#days').innerHTML=DAYPLAN.map(([d,title,items,links])=>{
+    const dd=D(d), cls=+dd===+TODAY?'today':(dd<TODAY?'done':'');
+    const wd=dd.toLocaleDateString('tr-TR',{weekday:'short'});
+    return `<div class="day ${cls}"><h4>${esc(title)}<small>${fmt(dd)} ${wd}</small></h4><ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${links.length?`<div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px">${links.map(id=>`<a href="#g-${id}">${esc(topicById[id].t.split(' · ')[0])}</a>`).join('')}</div>`:''}</div>`}).join('');
+  // timeline
+  $('#tl').innerHTML=WEEKS.map((w,i)=>{
+    const cls=i===weekIdx?'cur':(i<weekIdx?'past':'');
+    const vb=Object.entries(w.v).map(([b,wk])=>`<a href="#kelime" data-vb="${b}" data-vw="${wk}">${esc(BOOKNAME[b])}</a>`).join('');
+    return `<div class="wk ${cls}"><div class="wk-n"><span class="eyebrow" style="color:inherit;opacity:.7">Hafta</span><b>${w.n}</b><small>${esc(w.d)}</small></div>
+    <div class="wk-b">${w.exam?`<span class="chip exam">${esc(w.exam)}</span>`:''}
+      <div class="lane"><span class="chip a">P1A</span><div class="items">${w.a.g.map(id=>`<a href="#g-${id}">${esc(topicById[id].t.split(' · ')[0])}</a>`).join('')}<span>${esc(w.a.t)}</span></div></div>
+      <div class="lane"><span class="chip b">P1B</span><div class="items"><span>${esc(w.b.t)}</span></div></div>
+      <div class="lane"><span class="chip">Kelime</span><div class="items">${vb}</div></div></div></div>`}).join('');
+  $('#tl').addEventListener('click',e=>{const a=e.target.closest('a[data-vb]');if(!a)return;
+    pendingFilter={book:a.dataset.vb,week:a.dataset.vw};});
+}
+
+/* ===================== GRAMMAR ===================== */
+let gstate=store.get('gram',{});
+function qHTML(q,qid,i){
+  const stem=esc(q.s).split(G).join('<span class="gap"></span>');
+  let b=`<div class="stem"><span class="txt">${stem}</span></div>`;
+  if(q.t==='mc') b+=`<div class="opts">${q.o.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+  else b+=`<form class="inrow"><input id="in-${qid}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cevap ${i+1}"><button class="btn primary" type="submit">Kontrol</button></form>`;
+  return b+`<div class="fb" hidden></div>`;
+}
+function wireQ(li,q,saved,onAnswer){
+  const fb=li.querySelector('.fb');
+  const show=(ok,ans)=>{li.classList.toggle('ok',ok);li.classList.toggle('bad',!ok);fb.hidden=false;
+    fb.innerHTML=`<span class="verdict">${ok?'Doğru':'Yanlış'}</span>`+(!ok?`<span>Cevap: <span class="ans">${esc(ans)}</span></span>`:'')+(q.w?`<span class="why">${esc(q.w)}</span>`:'');};
+  if(q.t==='mc'){
+    const btns=[...li.querySelectorAll('.opt')];
+    const apply=k=>{btns.forEach(b=>b.disabled=true);const ok=k===q.a;btns[k].classList.add(ok?'pick-ok':'pick-bad');if(!ok)btns[q.a].classList.add('show-ok');show(ok,q.o[q.a])};
+    btns.forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;apply(k);onAnswer&&onAnswer({k},k===q.a)}));
+    if(saved&&typeof saved.k==='number') apply(saved.k);
+  }else{
+    const f=li.querySelector('form'),inp=li.querySelector('input');
+    const apply=v=>{const ok=q.a.some(x=>norm(x)===norm(v));show(ok,q.a.join(' / '));return ok};
+    f.addEventListener('submit',e=>{e.preventDefault();if(!inp.value.trim())return;const ok=apply(inp.value);onAnswer&&onAnswer({v:inp.value},ok)});
+    if(saved&&saved.v!=null){inp.value=saved.v;apply(saved.v)}
+  }
+}
+function renderGrammar(){
+  // index grouped by phase
+  const groups=[['Hafta 1–5',1,5],['Hafta 6–10',6,10],['Hafta 11–15',11,15]];
+  $('#gindex').innerHTML=groups.map(([lbl,a,b])=>`<div><h4>${lbl}</h4>${TOPICS.filter(t=>t.w[0]>=a&&t.w[0]<=b).map(t=>`<a href="#g-${t.id}" data-id="${t.id}"><span class="n">${t.w.join(', ')}</span>${esc(t.t.split(' · ')[0])}</a>`).join('')}</div>`).join('');
+  const box=$('#gtopics'); box.innerHTML='';
+  TOPICS.forEach(t=>{
+    const el=document.createElement('article');el.className='topic';el.id='g-'+t.id;
+    const src=t.src.map(s=>{const [tr,txt]=s.split(':');return `<span class="chip ${tr}">${esc(txt)}</span>`}).join('');
+    el.innerHTML=`<div class="t-head"><h3>${esc(t.t)}</h3><span class="chip">Hafta ${t.w.join(', ')}</span></div><div class="t-src">${src}</div>${t.h}
+    <div class="practice"><div class="p-head"><h4>Alıştırma · ${t.qs.length} soru</h4><span class="muted" style="font-size:14.5px" data-sc></span><button type="button" class="btn sm ghost" data-reset>Sıfırla</button></div><ol class="qs"></ol></div>`;
+    const ol=el.querySelector('ol'), sc=el.querySelector('[data-sc]');
+    const upd=()=>{const ok=el.querySelectorAll('.q.ok').length,done=el.querySelectorAll('.q.ok,.q.bad').length;sc.textContent=done?`${ok}/${t.qs.length} doğru`:''};
+    t.qs.forEach((q,i)=>{const qid=t.id+'-'+i;const li=document.createElement('li');li.className='q';li.innerHTML=qHTML(q,qid,i);ol.appendChild(li);
+      wireQ(li,q,gstate[qid],(val)=>{gstate[qid]=val;store.set('gram',gstate);upd()})});
+    upd();
+    el.querySelector('[data-reset]').addEventListener('click',()=>{t.qs.forEach((q,i)=>delete gstate[t.id+'-'+i]);store.set('gram',gstate);
+      ol.innerHTML='';t.qs.forEach((q,i)=>{const qid=t.id+'-'+i;const li=document.createElement('li');li.className='q';li.innerHTML=qHTML(q,qid,i);ol.appendChild(li);wireQ(li,q,null,(val)=>{gstate[qid]=val;store.set('gram',gstate);upd()})});upd()});
+    box.appendChild(el);
+  });
+  // highlight current topic in index
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){$$('#gindex a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id.slice(2)))}})},{rootMargin:'-20% 0px -70% 0px'});
+  $$('.topic').forEach(t=>io.observe(t));
+}
+
+/* ===================== VOCAB ===================== */
+let V=null, vLoading=null, pendingFilter=null;
+let known=new Set(store.get('known',[]));
+const FL={n:'isim',n2:'isim',v:'fiil',adj:'sıfat',adj2:'sıfat',adv:'zarf',p:'kişi',conj:'bağlaç'};
+function parseForms(f){if(!f) return [];return f.split(';').map(x=>{const i=x.indexOf(':');return i<0?null:[x.slice(0,i).trim(),x.slice(i+1).trim()]}).filter(Boolean)}
+function cardKey(c){return c.w.toLowerCase()}
+function ensureVocab(){
+  if(V){applyPending();return Promise.resolve()}
+  if(vLoading) return vLoading;
+  $('#vcards').innerHTML=`<div class="empty">Kelimeler yükleniyor…</div>`;
+  vLoading=fetch('kelimeler.json').then(r=>{if(!r.ok) throw new Error(r.status);return r.json()}).then(d=>{
+    V=d; V.cards.forEach((c,i)=>{c.i=i;c.F=parseForms(c.f);c.key=cardKey(c);
+      c.o.forEach(o=>{if(o[3]===1)o[3]=2});c.k=Math.max(c.k,2);c.books=[...new Set(c.o.map(o=>o[0]))];c.allSkip=c.o.every(o=>o[4]);
+      c.s=(c.w+' '+c.t+' '+c.f+' '+(c.a||[]).join(' ')).toLowerCase()});
+    initVocabUI(); initPractice(); applyPending();
+  }).catch(err=>{$('#vcards').innerHTML=`<div class="empty">Kelime listesi yüklenemedi (${esc(err.message)}). Sayfayı yenilemeyi dene.</div>`;vLoading=null});
+  return vLoading;
+}
+function weekOptions(sel,withAll){sel.innerHTML=(withAll?'<option value="">Tüm haftalar</option>':'')+WEEKS.map(w=>{const n=weekNum(w.n);return `<option value="${n}">Hafta ${w.n}</option>`}).join('')}
+function bookOptions(sel){sel.innerHTML='<option value="">Tüm kitaplar</option>'+Object.entries(BOOKNAME).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
+let vf=store.get('vf',{q:'',week:'',book:'',unit:'',pos:'',unk:false,skip:false,mode:'card'});
+let fcList=[],fcPos=0;
+function initVocabUI(){
+  weekOptions($('#vweek'),true); bookOptions($('#vbook'));
+  $('#vq').value=vf.q; $('#vweek').value=vf.week; $('#vbook').value=vf.book; $('#vpos').value=vf.pos; $('#vunknown').checked=vf.unk; $('#vskip').checked=vf.skip;
+  fillUnits();
+  const on=()=>{vf={q:$('#vq').value,week:$('#vweek').value,book:$('#vbook').value,unit:$('#vunit').value,pos:$('#vpos').value,unk:$('#vunknown').checked,skip:$('#vskip').checked,mode:vf.mode};store.set('vf',vf);fcPos=0;renderVocab()};
+  let t;$('#vq').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(on,180)});
+  ['#vweek','#vpos','#vunit','#vunknown','#vskip'].forEach(s=>$(s).addEventListener('change',on));
+  $('#vbook').addEventListener('change',()=>{fillUnits();$('#vunit').value='';on()});
+  $('#mode-card').addEventListener('click',()=>{vf.mode='card';store.set('vf',vf);renderVocab()});
+  $('#mode-list').addEventListener('click',()=>{vf.mode='list';store.set('vf',vf);renderVocab()});
+  renderVocab();
+}
+function fillUnits(){
+  const b=$('#vbook').value, sel=$('#vunit');
+  const set=new Map();
+  V.cards.forEach(c=>c.o.forEach(o=>{if(!b||o[0]===b){const k=o[0]+'|'+o[1];if(!set.has(k)) set.set(k,{b:o[0],u:V.units[o[1]],w:o[3]})}}));
+  const arr=[...set.entries()].sort((x,y)=>x[1].w-y[1].w||x[1].u.localeCompare(y[1].u));
+  sel.innerHTML='<option value="">Hepsi</option>'+arr.map(([k,v])=>`<option value="${k}">${b?'':esc(BOOKNAME[v.b])+' · '}${esc(v.u)}</option>`).join('');
+  if(vf.unit&&set.has(vf.unit)) sel.value=vf.unit;
+}
+function applyPending(){if(!pendingFilter||!V) return;vf.book=pendingFilter.book;vf.week=pendingFilter.week;vf.unit='';vf.q='';pendingFilter=null;
+  $('#vbook').value=vf.book;fillUnits();$('#vweek').value=vf.week;$('#vunit').value='';$('#vq').value='';store.set('vf',vf);fcPos=0;renderVocab()}
+function posMatch(c,p){if(!p) return true;const cp=c.p.toLowerCase();if(p==='phr') return /phr|idiom/.test(cp);return cp.split(/[\/ ]/).includes(p)}
+function filtered(){
+  const q=vf.q.trim().toLowerCase(), wk=vf.week?+vf.week:null;
+  let ub=null,ui=null; if(vf.unit){const [b,u]=vf.unit.split('|');ub=b;ui=+u}
+  return V.cards.filter(c=>{
+    const occ=c.o.filter(o=>(vf.skip||!o[4])&&(!vf.book||o[0]===vf.book)&&(wk==null||o[3]===wk)&&(ui==null||(o[0]===ub&&o[1]===ui)));
+    if(!occ.length) return false;
+    if(!posMatch(c,vf.pos)) return false;
+    if(q&&!c.s.includes(q)) return false;
+    if(vf.unk&&known.has(c.key)) return false;
+    return true});
+}
+function srcChips(c){const seen=new Set();return c.o.filter(o=>vf.skip||!o[4]||c.allSkip).map(o=>{const k=o[0]+o[1];if(seen.has(k))return '';seen.add(k);
+  return `<span class="chip ${TRACK[o[0]]} ${o[4]?'skip':''}" title="${esc(V.secs[o[2]])}">${esc(BOOKNAME[o[0]])} · ${esc(V.units[o[1]].replace(/^(P1[AB]) /,'$1 '))} · H${o[3]}${o[4]?' · atlandı':''}</span>`}).join('')}
+function formsHTML(c){if(!c.F.length) return '';return `<div class="forms">${c.F.map(([l,w])=>`<span class="form"><em>${FL[l]||l}</em>${esc(w)}</span>`).join('')}</div>`}
+function updMeta(list){$('#vcount').textContent=list.length;const k=list.filter(c=>known.has(c.key)).length;$('#vknown').textContent=k;$('#vbar').style.width=(list.length?k/list.length*100:0)+'%'}
+function renderVocab(){
+  $('#mode-card').setAttribute('aria-pressed',vf.mode==='card');$('#mode-list').setAttribute('aria-pressed',vf.mode==='list');
+  const list=filtered(); updMeta(list);
+  $('#vcards').hidden=vf.mode!=='card'; $('#vlist').hidden=vf.mode!=='list';
+  if(vf.mode==='card') renderCards(list); else renderList(list);
+}
+function renderCards(list){
+  fcList=list; if(fcPos>=list.length) fcPos=0;
+  const box=$('#vcards');
+  if(!list.length){box.innerHTML=`<div class="empty">${vf.unk?'Bu filtrede bilmediğin kelime kalmadı. Harika! "Sadece bilmediklerim"i kapatabilir ya da başka hafta seçebilirsin.':'Bu filtreyle eşleşen kelime yok.'}</div>`;return}
+  const c=list[fcPos];
+  box.innerHTML=`<div class="fc-stage">
+   <button type="button" class="fc" id="fc" aria-label="Kartı çevir">
+    <div class="fc-inner">
+     <div class="fc-face fc-front"><span class="pos">${esc(c.p)}</span><span class="w">${esc(c.w)}</span><span class="muted" style="font-size:14px">Anlamı ve halleri için dokun</span></div>
+     <div class="fc-face fc-back"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:19px">${esc(c.w)}</b><span class="pos">${esc(c.p)}</span></div>
+      <span class="tr">${esc(c.t)}</span>${formsHTML(c)}<p class="fc-ex">${esc(c.e)}</p><div class="fc-src">${srcChips(c)}</div></div>
+    </div></button>
+   <div class="fc-nav"><button type="button" class="btn" id="fprev">← Önceki</button><button type="button" class="btn again" id="fagain">Tekrar</button><button type="button" class="btn know" id="fknow">${known.has(c.key)?'Biliyorum ✓':'Biliyorum'}</button><button type="button" class="btn" id="fnext">Sonraki →</button><button type="button" class="btn ghost" id="fshuf">Karıştır</button></div>
+   <span class="fc-count">${fcPos+1} / ${list.length} · Boşluk: çevir · ← →: gez</span></div>`;
+  const fc=$('#fc'); fc.addEventListener('click',()=>fc.classList.toggle('flip'));
+  const go=d=>{fcPos=(fcPos+d+fcList.length)%fcList.length;renderCards(fcList)};
+  $('#fprev').onclick=()=>go(-1); $('#fnext').onclick=()=>go(1);
+  $('#fknow').onclick=()=>{known.add(c.key);store.set('known',[...known]);if(vf.unk){fcList=filtered();updMeta(filtered());renderCards(fcList)}else{updMeta(fcList);go(1)}};
+  $('#fagain').onclick=()=>{known.delete(c.key);store.set('known',[...known]);updMeta(fcList);go(1)};
+  $('#fshuf').onclick=()=>{fcList=shuffle(fcList);fcPos=0;renderCards(fcList)};
+}
+document.addEventListener('keydown',e=>{if($('#v-kelime').hidden||vf.mode!=='card'||!fcList.length) return;if(e.target.matches('input,select,textarea')) return;
+  if(e.key==='ArrowRight'){$('#fnext')?.click()}else if(e.key==='ArrowLeft'){$('#fprev')?.click()}else if(e.key===' '){e.preventDefault();$('#fc')?.classList.toggle('flip')}});
+let listShown=100;
+function renderList(list){
+  const box=$('#vlist');
+  if(!list.length){box.innerHTML='<div class="empty">Bu filtreyle eşleşen kelime yok.</div>';return}
+  const part=list.slice(0,listShown);
+  box.innerHTML=`<div class="vlist">${part.map(c=>`<div class="vrow"><div class="hw"><b>${esc(c.w)}</b><span class="pos">${esc(c.p)}</span></div>
+   <button type="button" class="kn" data-k="${esc(c.key)}" aria-pressed="${known.has(c.key)}">${known.has(c.key)?'Biliyorum ✓':'Biliyorum'}</button>
+   <div class="det"><span class="tr">${esc(c.t)}</span>${formsHTML(c)}<span class="ex">${esc(c.e)}</span><div class="fc-src">${srcChips(c)}</div></div></div>`).join('')}</div>
+   ${list.length>listShown?`<div style="display:grid;margin-top:12px"><button type="button" class="btn more" id="vmore">${list.length-listShown} kelime daha göster</button></div>`:''}`;
+  box.querySelectorAll('.kn').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(known.has(k))known.delete(k);else known.add(k);store.set('known',[...known]);b.setAttribute('aria-pressed',known.has(k));b.textContent=known.has(k)?'Biliyorum ✓':'Biliyorum';updMeta(list)}));
+  $('#vmore')?.addEventListener('click',()=>{listShown+=150;renderList(list)});
+}
+
+/* ===================== PRATİK ===================== */
+let ptype='mix';
+function initPractice(){
+  weekOptions($('#pfrom'),false);weekOptions($('#pto'),false);bookOptions($('#pbook'));
+  $('#pfrom').value='2';$('#pto').value=String(weekNum(WEEKS[weekIdx].n));
+  $$('#ptypes .type').forEach(b=>b.addEventListener('click',()=>{ptype=b.dataset.t;$$('#ptypes .type').forEach(x=>x.setAttribute('aria-pressed',x===b));pinfo()}));
+  ['#pfrom','#pto','#pbook'].forEach(s=>$(s).addEventListener('change',pinfo));
+  $('#pgo').addEventListener('click',buildQuiz); pinfo();
+}
+function pool(){const a=+$('#pfrom').value,b=+$('#pto').value,bk=$('#pbook').value;const lo=Math.min(a,b),hi=Math.max(a,b);
+  return V.cards.filter(c=>c.o.some(o=>!o[4]&&o[3]>=lo&&o[3]<=hi&&(!bk||o[0]===bk)))}
+function pinfo(){if(!V) return;if(ptype==='gram'){const a=+$('#pfrom').value,b=+$('#pto').value,lo=Math.min(a,b),hi=Math.max(a,b);const n=TOPICS.filter(t=>t.w.some(w=>w>=lo&&w<=hi)).reduce((s,t)=>s+t.qs.length,0);$('#pinfo').textContent=`${n} gramer sorusu arasından seçilecek`;return}
+  $('#pinfo').textContent=`${pool().length} kelime arasından seçilecek`}
+const firstTr=t=>t.split(/[;,]/)[0].trim();
+function blankIn(c){
+  const ex=c.e; if(!ex) return null;
+  const base=c.w.replace(/\s*\(.*?\)\s*/g,' ').split('/')[0].trim();
+  if(base.split(' ').length>3) return null;
+  const cands=[base].concat(c.F.flatMap(([l,w])=>w.split(',').map(x=>x.replace(/\(.*?\)/g,'').trim()))).filter(x=>x&&x.length>2);
+  const words=base.split(' ');
+  // try exact phrase / form, then stem match on single word
+  for(const cand of cands.sort((x,y)=>y.length-x.length)){
+    const re=new RegExp('\\b('+cand.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(s|es|ed|d|ing)?\\b','i');
+    const m=ex.match(re); if(m) return {s:ex.replace(m[0],G),a:m[0]};
+  }
+  if(words.length===1&&base.length>3){const stem=base.replace(/(e|y)$/,'');const re=new RegExp('\\b'+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z]*\\b','i');const m=ex.match(re);if(m) return {s:ex.replace(m[0],G),a:m[0]}}
+  return null;
+}
+function distract(c,P,n,fn){const same=P.filter(x=>x!==c&&x.p.split('/')[0]===c.p.split('/')[0]);const src=same.length>=n?same:P.filter(x=>x!==c);
+  const out=[];const seen=new Set([fn(c)]);for(const x of shuffle(src)){const v=fn(x);if(!v||seen.has(v))continue;seen.add(v);out.push(v);if(out.length>=n)break}return out}
+function makeQ(c,type,P){
+  if(type==='en'){const a=firstTr(c.t);const o=shuffle([a,...distract(c,P,3,x=>firstTr(x.t))]);return MC(`"${c.w}" ne demek?`,o,o.indexOf(a),c.e)}
+  if(type==='tr'){const o=shuffle([c.w,...distract(c,P,3,x=>x.w)]);return MC(`"${c.t}" İngilizcesi hangisi?`,o,o.indexOf(c.w),c.e)}
+  if(type==='gap'){const b=blankIn(c);if(!b) return null;const up=/^[A-Z]/.test(b.a)&&b.s.startsWith(G);
+    const cs=w=>up?w.charAt(0).toUpperCase()+w.slice(1):(/^[A-Z][a-z]/.test(w)&&!/^[A-Z][a-z]+ [A-Z]/.test(w)?w.charAt(0).toLowerCase()+w.slice(1):w);
+    const o=shuffle([b.a,...distract(c,P,3,x=>{const bb=blankIn(x);return cs(bb?bb.a:x.w.split(' ')[0])})]);return MC(b.s,o,o.indexOf(b.a),`${c.w}: ${c.t}`)}
+  if(type==='form'){const fs=c.F.filter(([l,w])=>FL[l]&&w);const labels=[...new Set(fs.map(f=>FL[f[0]]))];if(labels.length<2) return null;
+    const target=shuffle(fs)[0];const lab=FL[target[0]];const ans=target[1].split(',')[0].trim();
+    const others=fs.filter(f=>FL[f[0]]!==lab).map(f=>f[1].split(',')[0].trim());
+    const opts=[...new Set([ans,...others])].slice(0,4);if(opts.length<2) return null;const o=shuffle(opts);
+    return MC(`"${c.w}" kelimesinin ${lab} hali hangisi?`,o,o.indexOf(ans),`${c.t} · `+fs.map(([l,w])=>`${FL[l]}: ${w}`).join(' · '))}
+  return null;
+}
+function buildQuiz(){
+  const box=$('#pquiz'); let qs=[];
+  if(ptype==='gram'){const a=+$('#pfrom').value,b=+$('#pto').value,lo=Math.min(a,b),hi=Math.max(a,b);
+    const all=TOPICS.filter(t=>t.w.some(w=>w>=lo&&w<=hi)).flatMap(t=>t.qs.map(q=>Object.assign({},q,{topic:t})));qs=shuffle(all).slice(0,20)}
+  else{const P=pool();if(P.length<5){box.innerHTML='<div class="empty">Bu kapsamda yeterli kelime yok. Hafta aralığını genişlet.</div>';return}
+    for(const c of shuffle(P)){const types=ptype==='mix'?shuffle(['en','tr','gap','form']):[ptype];let q=null;for(const t of types){q=makeQ(c,t,P);if(q)break}if(q)qs.push(q);if(qs.length>=20)break}}
+  if(!qs.length){box.innerHTML='<div class="empty">Bu tipte soru üretilemedi. Başka tip ya da daha geniş kapsam seç.</div>';return}
+  box.innerHTML=`<div class="scorebar"><span class="score" id="pscore">0 / ${qs.length}</span><span class="bar"><i id="pbar"></i></span><button type="button" class="btn sm" id="pagain">Yeni test</button></div><ol class="qs" id="pqs" style="margin-top:12px"></ol>`;
+  const ol=$('#pqs');let ok=0,done=0;
+  qs.forEach((q,i)=>{const li=document.createElement('li');li.className='q';li.innerHTML=qHTML(q,'p'+i,i)+(q.topic?`<a href="#g-${q.topic.id}" style="font-size:14px">Konu: ${esc(q.topic.t)}</a>`:'');ol.appendChild(li);
+    wireQ(li,q,null,(v,good)=>{done++;if(good)ok++;$('#pscore').textContent=`${ok} / ${qs.length}`+(done===qs.length?` · ${Math.round(ok/qs.length*100)}%`:'');$('#pbar').style.width=(ok/qs.length*100)+'%'})});
+  $('#pagain').onclick=()=>{buildQuiz();box.scrollIntoView({block:'start'})};
+  box.scrollIntoView({block:'start'});
+}
+
+/* ===================== BOOT ===================== */
+renderStart(); renderGrammar(); route();
+</script>
+
+</body></html>
