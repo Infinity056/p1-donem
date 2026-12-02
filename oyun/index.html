@@ -71,7 +71,7 @@ select{font:inherit;font-size:17px;font-weight:700;padding:11px 12px;border-radi
 .url{font-weight:800;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);padding:8px 14px;border-radius:12px}
 .count{display:flex;align-items:baseline;gap:10px}
 .count b{font-family:var(--display);font-size:44px;font-variant-numeric:tabular-nums}
-.players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1180px;min-height:60px}
+.players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;align-content:flex-start;max-width:1180px;min-height:60px}
 .pl{background:var(--surface-solid);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:800;font-size:19px;
   animation:chip .45s var(--ease-out) both}
 .pl.off{opacity:.35}
@@ -86,7 +86,7 @@ select{font:inherit;font-size:17px;font-weight:700;padding:11px 12px;border-radi
 
 /* soru (yönetici) */
 .qhost{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto auto;gap:22px;padding-block:24px;width:min(100%,1240px);margin:0 auto}
-.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-right:58px}
 .chipk{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;font-size:15px;color:var(--muted)}
 .chipk b{color:var(--ink)}
 .qcenter{display:grid;grid-template-columns:120px minmax(0,1fr) 120px;align-items:center;gap:18px}
