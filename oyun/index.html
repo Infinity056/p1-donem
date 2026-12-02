@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>P1 Kelime Arenası</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: tek ekran oyun. Yönetici ekranı projeksiyona, oyuncu ekranı telefona göre. Dört şık = dört renk + şekil (renk körleri için). */
+:root{
+  --bg:#101a33; --panel:#18264a; --panel2:#213260; --ink:#f2f5fc; --muted:#a9b4d0; --line:#2e4176;
+  --c0:#e2483d; --c1:#2f7fd8; --c2:#e0a91b; --c3:#2f9e5b; --ok:#3ccf7f; --bad:#ff7a63; --mark:#ffe45c;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+[hidden]{display:none!important}
+.screen{min-height:100%;display:grid;align-content:center;justify-items:center;gap:22px;padding-block:24px;text-align:center}
+.eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,64px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:grid;gap:14px;width:min(100%,560px)}
+.btn{border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:18px;background:var(--panel2)}
+.btn.go{background:var(--mark);color:#14203a}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+input[type=text]{font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;text-align:center}
+select{font:inherit;font-size:17px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--muted);text-align:left}
+.muted{color:var(--muted)}
+/* lobby */
+.lobby{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;width:min(100%,1100px)}
+.qrbox{background:#fff;padding:16px;border-radius:16px;display:grid;justify-items:center;gap:8px}
+.qrbox small{color:#14203a;font-weight:700;font-size:13px}
+.pin{font-family:var(--display);font-weight:800;font-size:clamp(44px,8vw,86px);letter-spacing:.06em;font-variant-numeric:tabular-nums;line-height:1}
+.players{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:38vh;overflow:auto}
+.pl{background:var(--panel2);border-radius:999px;padding:6px 14px;font-weight:700;animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* question host */
+.qtop{display:flex;justify-content:space-between;align-items:center;width:min(100%,1100px);gap:12px}
+.timer{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:34px;background:conic-gradient(var(--mark) var(--p,100%),var(--panel2) 0)}
+.timer span{width:66px;height:66px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.qtext{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.6vw,50px);max-width:1100px}
+.kind{background:var(--panel2);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;color:var(--muted)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,1100px)}
+.opt{border:0;border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;text-align:left;font-weight:800;font-size:clamp(19px,2.8vw,30px);min-height:84px;color:#fff;position:relative}
+.opt .sh{flex:none;width:34px;height:34px;display:grid;place-items:center}
+.opt .cnt{margin-left:auto;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.25);border-radius:999px;padding:2px 12px;font-size:.8em}
+.o0{background:var(--c0)}.o1{background:var(--c1)}.o2{background:var(--c2)}.o3{background:var(--c3)}
+.opt.dim{opacity:.28}
+.opt.right{outline:5px solid #fff;outline-offset:-5px}
+.answered{font-size:15px;color:var(--muted)}
+/* scoreboard */
+.board{display:grid;gap:8px;width:min(100%,640px)}
+.brow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 16px;font-weight:700;font-size:20px;text-align:left}
+.brow b{font-family:var(--display);font-size:24px;color:var(--muted)}
+.brow .pts{font-variant-numeric:tabular-nums}
+.brow .up{color:var(--ok);font-size:15px;margin-left:8px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;width:min(100%,760px)}
+.pod{background:var(--panel2);border-radius:14px 14px 0 0;display:grid;align-content:start;gap:4px;padding:14px 8px;min-width:0}
+.pod .nm{font-weight:800;font-size:clamp(17px,2.4vw,24px);overflow-wrap:anywhere}
+.pod .rk{font-family:var(--display);font-weight:800;font-size:42px;color:var(--mark)}
+.p1{height:260px;order:2}.p2{height:200px;order:1}.p3{height:160px;order:3}
+/* player */
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.pbtns .opt{min-height:120px;font-size:20px;justify-content:center;flex-direction:column;text-align:center;gap:8px}
+.verdict{font-family:var(--display);font-weight:800;font-size:46px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw}
+.corner{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));font-size:14px;color:var(--muted)}
+@media (max-width:760px){.lobby{grid-template-columns:1fr;justify-items:center}.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pl{animation:none}}
+</style>
+</head><body>
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ============ SORULAR · Hafta 11 · P1B: Making Connections 2 Unit 3 + Skillful L&S 1 Unit 6 ============ */
+const SETS={
+ h11:{title:'Hafta 11 · P1B',sub:'Making Connections 2 Unit 3 · Skillful L&S 1 Unit 6',qs:[
+  {k:'Anlamı',q:'"drought" ne demek?',o:['kuraklık','sel','hasat','iklim'],a:0},
+  {k:'Boşluk',q:'There was no rain for two years. The ___ destroyed the crops.',o:['flood','drought','fuel','trend'],a:1},
+  {k:'Boşluk',q:'After three days of heavy rain, there was a ___ in the town.',o:['drought','crop','flood','resource'],a:2},
+  {k:'Boşluk',q:'Cars and factories ___ harmful gases into the air.',o:['emit','hire','retire','distribute'],a:0},
+  {k:'Boşluk',q:'Solar and wind power are ___ sources of energy.',o:['single','renewable','constant','approximate'],a:1},
+  {k:'Boşluk',q:'The company is going to ___ 50 new workers next year.',o:['retire','emit','hire','blame'],a:2},
+  {k:'Boşluk',q:'My grandfather stopped working at 65. He ___ last year.',o:['retired','hired','reduced','promoted'],a:0},
+  {k:'İngilizcesi',q:'"iş gücü" İngilizcesi hangisi?',o:['workforce','manufacturing','prosperity','resource'],a:0},
+  {k:'Boşluk',q:'Smartphones were a big ___ in communication technology.',o:['drought','innovation','workforce','crop'],a:1},
+  {k:'Kelime hali',q:'The company wants to reduce its gas ___. (EMIT)',o:['emit','emitting','emission','emitted'],a:2},
+  {k:'Kelime hali',q:'Online banking is a very ___ idea. (INNOVATION)',o:['innovate','innovative','innovator','innovatively'],a:1},
+  {k:'Boşluk',q:'Many companies ___ their products on social media.',o:['promote','restrict','emit','retire'],a:0},
+  {k:'İngilizcesi',q:'"yenilenebilir" İngilizcesi hangisi?',o:['reusable','renewable','recyclable','reliable'],a:1},
+  {k:'Boşluk',q:'We\'ve ___ milk. Can you buy some on your way home?',o:['run out of','used','emitted','taken seriously'],a:0},
+  {k:'Boşluk',q:'Working from home gives employees more ___ hours.',o:['flexible','tropical','solar','single'],a:0},
+  {k:'Boşluk',q:'Rice is the main ___ in many Asian countries.',o:['fuel','crop','flood','task'],a:1},
+  {k:'Kelime hali',q:'There was a lot of ___ in the meeting. Everyone spoke. (PARTICIPATE)',o:['participate','participant','participation','participated'],a:2},
+  {k:'Anlamı',q:'"prosperity" ne demek?',o:['yoksulluk','refah','verimlilik','öncelik'],a:1},
+  {k:'Strong adjective',q:'very cold = ?',o:['boiling','freezing','tiny','gorgeous'],a:1},
+  {k:'Strong adjective',q:'very hot = ?',o:['boiling','huge','terrible','freezing'],a:0},
+  {k:'Strong adjective',q:'very big = ?',o:['tiny','fascinating','huge','gorgeous'],a:2},
+  {k:'Strong adjective',q:'very small = ?',o:['huge','tiny','freezing','terrible'],a:1},
+  {k:'Strong adjective',q:'very beautiful = ?',o:['gorgeous','boiling','terrible','fantastic'],a:0},
+  {k:'Strong adjective',q:'very interesting = ?',o:['terrible','tiny','fascinating','freezing'],a:2},
+  {k:'Gramer',q:'It\'s ___ freezing outside! Wear your coat.',o:['very','absolutely','a little','more'],a:1},
+  {k:'Boşluk',q:'The blue whale ___ about 190,000 kilograms.',o:['weighs','weights','measures of','is weight'],a:0},
+  {k:'Anlamı',q:'A group of animals or plants of the same type is a ___.',o:['category','species','system','technique'],a:1},
+  {k:'Deyim',q:'"the man in the street" ne demek?',o:['evsiz adam','sıradan insan','sokak satıcısı','polis'],a:1},
+  {k:'Anlamı',q:'"accurate" ne demek?',o:['doğru, kesin','ortalama','karmaşık','yaklaşık'],a:0},
+  {k:'Boşluk',q:'___ to the report, the company made a big profit this year.',o:['According','Because','Instead','Thanks'],a:0}
+ ]}
+};
+const SHAPES=['<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 3 22 20H2z" fill="#fff"/></svg>','<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2 22 12 12 22 2 12z" fill="#fff"/></svg>','<svg viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="#fff"/></svg>','<svg viewBox="0 0 24 24" width="28" height="28"><rect x="3" y="3" width="18" height="18" rx="2" fill="#fff"/></svg>'];
+const PREFIX='p1arena-';
+const ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const params=new URLSearchParams(location.search);
+const joinPin=params.get('pin');
+
+/* =================== YÖNETİCİ =================== */
+const H={peer:null,pin:null,players:new Map(),qs:[],i:-1,phase:'setup',time:20,t0:0,timer:null,answers:new Map()};
+function hostSetup(){
+  const s=SETS.h11;
+  app.innerHTML=`<div class="screen"><span class="eyebrow">Yönetici ekranı · projeksiyona yansıt</span><h1 class="big">P1 Kelime Arenası</h1>
+   <div class="card"><h3>${esc(s.title)}</h3><p class="muted">${esc(s.sub)} · ${s.qs.length} soru hazır</p>
+    <div class="row"><label class="f">Soru sayısı<select id="hn">${[10,15,20,25,30].map(n=>`<option ${n===15?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="f">Süre (saniye)<select id="ht">${[10,15,20,30].map(n=>`<option ${n===20?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="f">Sıra<select id="hs"><option value="1">Karışık</option><option value="0">Sabit</option></select></label></div>
+    <button class="btn go" id="hopen">Oyunu aç</button></div>
+   <p class="muted" style="max-width:52ch;font-size:15px">Oyuncular telefonlarıyla QR kodu okutup katılır. Bu sekme oyunun merkezi: oyun bitene kadar kapatma ve bilgisayarı uyutma.</p>
+   <a class="muted" href="?pin=" style="font-size:15px" id="asplayer">Oyuncu olarak katılmak için buraya</a></div>`;
+  $('#asplayer').onclick=e=>{e.preventDefault();playerJoin('')};
+  $('#hopen').onclick=()=>{const n=+$('#hn').value;H.time=+$('#ht').value;H.qs=($('#hs').value==='1'?shuffle(s.qs):s.qs).slice(0,n).map(q=>{
+      const idx=shuffle([0,1,2,3]);return {k:q.k,q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});openRoom()};
+}
+function openRoom(tries=0){
+  H.pin=String(Math.floor(100000+Math.random()*900000));
+  app.innerHTML=`<div class="screen"><p class="muted">Oda açılıyor…</p></div>`;
+  const p=new Peer(PREFIX+H.pin,ICE);H.peer=p;
+  p.on('open',()=>{lobby()});
+  p.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){p.destroy();openRoom(tries+1);return}
+    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){toast('Sunucu bağlantısı koptu, yeniden deneniyor…');setTimeout(()=>{try{p.reconnect()}catch(_){}},1500);return}
+    if(e.type!=='peer-unavailable') toast('Bağlantı hatası: '+e.type)});
+  p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(_){}},1500)});
+  p.on('connection',conn=>{
+    conn.on('data',m=>hostMsg(conn,m));
+    conn.on('close',()=>{for(const [id,pl] of H.players) if(pl.conn===conn){pl.online=false} if(H.phase==='lobby') renderPlayers()});
+  });
+  window.addEventListener('beforeunload',e=>{if(H.phase!=='setup'&&H.phase!=='end'){e.preventDefault();e.returnValue=''}});
+}
+function joinURL(){const u=new URL(location.href);u.search='?pin='+H.pin;u.hash='';return u.toString()}
+function lobby(){
+  H.phase='lobby';
+  app.innerHTML=`<div class="screen"><div class="lobby">
+   <div class="qrbox"><div id="qr"></div><small>Kamerayla okut</small></div>
+   <div style="display:grid;gap:14px;justify-items:center">
+    <span class="eyebrow">Ya da adrese git ve PIN gir</span>
+    <span style="font-weight:700;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere">${esc(new URL(location.href).host+new URL(location.href).pathname)}</span>
+    <span class="pin">${H.pin.slice(0,3)} ${H.pin.slice(3)}</span>
+    <span class="muted" id="pc">Henüz kimse yok</span>
+    <button class="btn go" id="hstart" disabled>Başlat</button></div></div>
+   <div class="players" id="pls"></div></div>`;
+  new QRCode($('#qr'),{text:joinURL(),width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+  $('#hstart').onclick=()=>{nextQ()};
+  renderPlayers();
+}
+function renderPlayers(){
+  const box=$('#pls');if(!box) return;
+  const on=[...H.players.values()];
+  box.innerHTML=on.map(p=>`<span class="pl" style="${p.online?'':'opacity:.4'}">${esc(p.name)}</span>`).join('');
+  $('#pc').textContent=on.length?`${on.length} oyuncu katıldı`:'Henüz kimse yok';
+  $('#hstart').disabled=!on.length;
+}
+function send(pl,m){try{if(pl.online&&pl.conn&&pl.conn.open) pl.conn.send(m)}catch(_){}}
+function broadcast(fn){for(const pl of H.players.values()) send(pl,typeof fn==='function'?fn(pl):fn)}
+function hostMsg(conn,m){
+  if(!m||typeof m!=='object') return;
+  if(m.type==='join'){
+    let name=String(m.name||'').trim().slice(0,18)||'Oyuncu';
+    const pid=String(m.pid||'').slice(0,40);
+    let pl=H.players.get(pid);
+    if(pl){pl.conn=conn;pl.online=true}
+    else{
+      if(H.phase!=='lobby'&&H.phase!=='setup'){ /* geç katılan da oynayabilir */ }
+      const taken=new Set([...H.players.values()].map(p=>p.name.toLowerCase()));let base=name,n=2;while(taken.has(name.toLowerCase())) name=base+' '+(n++);
+      pl={pid,name,score:0,streak:0,last:0,conn,online:true};H.players.set(pid,pl);
+    }
+    send(pl,{type:'welcome',name:pl.name});
+    if(H.phase==='question') send(pl,qMsg(pl)); else send(pl,{type:'wait',msg:H.phase==='lobby'?'Yönetici oyunu başlatacak':'Sıradaki soruyu bekle'});
+    if(H.phase==='lobby') renderPlayers();
+    return;
+  }
+  if(m.type==='ans'&&H.phase==='question'&&m.i===H.i){
+    const pl=[...H.players.values()].find(p=>p.conn===conn);if(!pl||H.answers.has(pl.pid)) return;
+    const k=+m.k;if(!(k>=0&&k<4)) return;
+    H.answers.set(pl.pid,{k,ms:Date.now()-H.t0});
+    send(pl,{type:'got'});
+    const el=$('#ansn');if(el) el.textContent=`${H.answers.size} / ${onlineCount()} cevapladı`;
+    if(H.answers.size>=onlineCount()) setTimeout(reveal,400);
+  }
+}
+const onlineCount=()=>[...H.players.values()].filter(p=>p.online).length||1;
+function qMsg(pl){const q=H.qs[H.i];const left=Math.max(0,H.time*1000-(Date.now()-H.t0));
+  return {type:'q',i:H.i,n:H.qs.length,k:q.k,q:q.q,o:q.o,left,answered:H.answers.has(pl.pid)}}
+function nextQ(){
+  H.i++;if(H.i>=H.qs.length) return podium();
+  H.phase='question';H.answers=new Map();H.t0=Date.now();
+  const q=H.qs[H.i];
+  app.innerHTML=`<div class="screen" style="align-content:start;padding-top:28px">
+   <div class="qtop"><span class="kind">Soru ${H.i+1} / ${H.qs.length} · ${esc(q.k)}</span><div class="timer" id="tm"><span id="tmn">${H.time}</span></div><button class="btn" id="skip">Süreyi bitir</button></div>
+   <div class="qtext">${esc(q.q)}</div>
+   <div class="opts">${q.o.map((o,k)=>`<div class="opt o${k}"><span class="sh">${SHAPES[k]}</span>${esc(o)}</div>`).join('')}</div>
+   <span class="answered" id="ansn">0 / ${onlineCount()} cevapladı</span></div>`;
+  $('#skip').onclick=reveal;
+  broadcast(pl=>qMsg(pl));
+  clearInterval(H.timer);
+  H.timer=setInterval(()=>{const left=H.time*1000-(Date.now()-H.t0);const s=Math.max(0,Math.ceil(left/1000));
+    const n=$('#tmn');if(n){n.textContent=s;$('#tm').style.setProperty('--p',Math.max(0,left/(H.time*10))+'%')}
+    if(left<=0) reveal()},200);
+}
+function reveal(){
+  if(H.phase!=='question') return;
+  clearInterval(H.timer);H.phase='reveal';
+  const q=H.qs[H.i];const counts=[0,0,0,0];
+  for(const pl of H.players.values()){
+    const a=H.answers.get(pl.pid);pl.last=0;
+    if(a){counts[a.k]++;if(a.k===q.a){pl.streak++;pl.last=Math.round(1000*(1-a.ms/(H.time*1000)/2))+Math.min(pl.streak-1,5)*100;pl.score+=pl.last}else pl.streak=0}
+    else pl.streak=0;
+  }
+  const ranked=[...H.players.values()].sort((x,y)=>y.score-x.score);
+  ranked.forEach((pl,r)=>{const a=H.answers.get(pl.pid);send(pl,{type:'res',ok:!!a&&a.k===q.a,none:!a,gained:pl.last,score:pl.score,rank:r+1,total:ranked.length,streak:pl.streak,correct:q.o[q.a]})});
+  app.innerHTML=`<div class="screen" style="align-content:start;padding-top:28px">
+   <div class="qtop"><span class="kind">Soru ${H.i+1} / ${H.qs.length}</span><span></span><button class="btn go" id="tob">Puan tablosu</button></div>
+   <div class="qtext">${esc(q.q)}</div>
+   <div class="opts">${q.o.map((o,k)=>`<div class="opt o${k} ${k===q.a?'right':'dim'}"><span class="sh">${SHAPES[k]}</span>${esc(o)}<span class="cnt">${counts[k]}</span></div>`).join('')}</div></div>`;
+  $('#tob').onclick=board;
+}
+function board(){
+  H.phase='board';
+  const ranked=[...H.players.values()].sort((x,y)=>y.score-x.score).slice(0,6);
+  const last=H.i===H.qs.length-1;
+  app.innerHTML=`<div class="screen"><span class="eyebrow">Puan tablosu</span><h2 class="big" style="font-size:clamp(28px,5vw,46px)">${last?'Son soru bitti':'İlk '+ranked.length}</h2>
+   <div class="board">${ranked.map((p,r)=>`<div class="brow"><b>${r+1}</b><span>${esc(p.name)}${p.last?`<span class="up">+${p.last}</span>`:''}</span><span class="pts">${p.score}</span></div>`).join('')}</div>
+   <button class="btn go" id="nx">${last?'Kazananları göster':'Sonraki soru'}</button></div>`;
+  broadcast({type:'wait',msg:last?'Sonuçlar geliyor…':'Sıradaki soruyu bekle'});
+  $('#nx').onclick=nextQ;
+}
+function podium(){
+  H.phase='end';
+  const ranked=[...H.players.values()].sort((x,y)=>y.score-x.score);
+  ranked.forEach((pl,r)=>send(pl,{type:'end',rank:r+1,total:ranked.length,score:pl.score}));
+  const top=ranked.slice(0,3);
+  app.innerHTML=`<div class="screen"><span class="eyebrow">Oyun bitti</span><h1 class="big">Kazananlar</h1>
+   <div class="podium">${top.map((p,r)=>`<div class="pod p${r+1}"><span class="rk">${r+1}</span><span class="nm">${esc(p.name)}</span><span class="muted">${p.score} puan</span></div>`).join('')}</div>
+   <div class="board" style="max-height:30vh;overflow:auto">${ranked.slice(3).map((p,r)=>`<div class="brow"><b>${r+4}</b><span>${esc(p.name)}</span><span class="pts">${p.score}</span></div>`).join('')}</div>
+   <div class="row"><button class="btn go" id="again">Aynı oyuncularla yeniden oyna</button><button class="btn" id="newg">Yeni oyun</button></div></div>`;
+  $('#again').onclick=()=>{for(const p of H.players.values()){p.score=0;p.streak=0;p.last=0}H.qs=shuffle(H.qs).map(q=>{const idx=shuffle([0,1,2,3]);return {k:q.k,q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});H.i=-1;lobby();broadcast({type:'wait',msg:'Yeni oyun başlıyor'})};
+  $('#newg').onclick=()=>{try{H.peer.destroy()}catch(_){}location.href=location.pathname};
+}
+
+/* =================== OYUNCU =================== */
+const P={peer:null,conn:null,pin:null,name:'',pid:null,qi:-1,tries:0};
+function getPid(){try{let v=sessionStorage.getItem('p1arena-pid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('p1arena-pid',v)}return v}catch(_){return P.pid||(P.pid=Math.random().toString(36).slice(2))}}
+function playerJoin(pin){
+  let saved='';try{saved=sessionStorage.getItem('p1arena-name')||''}catch(_){}
+  app.innerHTML=`<div class="screen"><h1 class="big" style="font-size:clamp(30px,8vw,46px)">P1 Kelime Arenası</h1>
+   <form class="card" id="jf"><label class="f" for="jpin">Oyun PIN'i<input type="text" id="jpin" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(pin)}" placeholder="123 456"></label>
+   <label class="f" for="jname">Adın<input type="text" id="jname" maxlength="18" autocomplete="off" value="${esc(saved)}" placeholder="ör. Deniz"></label>
+   <button class="btn go" type="submit">Katıl</button><span class="muted" id="jmsg" style="font-size:15px"></span></form></div>`;
+  if(pin) $('#jname').focus();
+  $('#jf').onsubmit=e=>{e.preventDefault();const p=$('#jpin').value.replace(/\D/g,''),n=$('#jname').value.trim();
+    if(p.length!==6){$('#jmsg').textContent='PIN 6 haneli olmalı.';return} if(!n){$('#jmsg').textContent='Bir ad yaz.';return}
+    try{sessionStorage.setItem('p1arena-name',n)}catch(_){}
+    P.pin=p;P.name=n;P.pid=getPid();connect()};
+}
+function pscreen(html){app.innerHTML=`<div class="corner">${esc(P.name)}</div><div class="screen">${html}</div>`}
+function connect(){
+  pscreen(`<p class="muted">Bağlanıyor…</p>`);
+  if(!P.peer||P.peer.destroyed){P.peer=new Peer(ICE);
+    P.peer.on('error',e=>{if(e.type==='peer-unavailable'){pscreen(`<h2>Oyun bulunamadı</h2><p class="muted">PIN'i kontrol et ya da yöneticinin oyunu açtığından emin ol.</p><button class="btn go" id="back">Geri</button>`);$('#back').onclick=()=>playerJoin(P.pin);return}
+      retry()});
+    P.peer.on('disconnected',()=>{try{P.peer.reconnect()}catch(_){}})}
+  const go=()=>{const c=P.peer.connect(PREFIX+P.pin,{reliable:true});P.conn=c;
+    const to=setTimeout(()=>{if(!c.open) retry()},12000);
+    c.on('open',()=>{clearTimeout(to);P.tries=0;c.send({type:'join',name:P.name,pid:P.pid})});
+    c.on('data',playerMsg);
+    c.on('close',()=>retry());};
+  if(P.peer.open) go(); else P.peer.on('open',go);
+}
+let retryT;function retry(){clearTimeout(retryT);P.tries++;
+  if(P.tries>6){pscreen(`<h2>Bağlantı kurulamadı</h2><p class="muted">Yöneticiyle aynı Wi-Fi ağına bağlanıp tekrar dene. Mobil veride bazı operatörler bu bağlantıyı engelleyebiliyor.</p><button class="btn go" id="rt">Tekrar dene</button>`);$('#rt').onclick=()=>{P.tries=0;connect()};return}
+  pscreen(`<p class="muted">Bağlantı koptu, yeniden bağlanıyor… (${P.tries})</p>`);retryT=setTimeout(connect,1500)}
+let qTimer;
+function playerMsg(m){
+  if(!m) return;
+  if(m.type==='welcome'){P.name=m.name}
+  if(m.type==='wait'){clearInterval(qTimer);pscreen(`<span class="eyebrow">Hazır ol</span><h2 class="big" style="font-size:clamp(28px,7vw,42px)">${esc(m.msg)}</h2><p class="muted">Ekrana bak.</p>`)}
+  if(m.type==='q'){
+    P.qi=m.i;
+    if(m.answered){pscreen(`<h2>Cevabın alındı</h2><p class="muted">Diğerleri bekleniyor…</p>`);return}
+    pscreen(`<span class="eyebrow">Soru ${m.i+1} / ${m.n} · <span id="pt">${Math.ceil(m.left/1000)}</span> sn</span><p style="font-weight:700;font-size:19px;max-width:560px">${esc(m.q)}</p>
+     <div class="pbtns">${m.o.map((o,k)=>`<button class="opt o${k}" data-k="${k}"><span class="sh">${SHAPES[k]}</span>${esc(o)}</button>`).join('')}</div>`);
+    const end=Date.now()+m.left;clearInterval(qTimer);qTimer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));const el=$('#pt');if(el)el.textContent=s;if(s<=0)clearInterval(qTimer)},250);
+    document.querySelectorAll('.pbtns .opt').forEach(b=>b.onclick=()=>{try{P.conn.send({type:'ans',i:m.i,k:+b.dataset.k})}catch(_){}
+      document.querySelectorAll('.pbtns .opt').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')})});
+  }
+  if(m.type==='got'){clearInterval(qTimer);pscreen(`<h2>Cevabın alındı</h2><p class="muted">Diğerleri bekleniyor…</p>`)}
+  if(m.type==='res'){clearInterval(qTimer);
+    pscreen(`<span class="verdict ${m.ok?'ok':'bad'}">${m.ok?'Doğru!':(m.none?'Süre doldu':'Yanlış')}</span>
+     ${m.ok?`<p class="big" style="font-size:40px">+${m.gained}</p>${m.streak>1?`<p class="muted">${m.streak} soru üst üste doğru</p>`:''}`:`<p>Doğru cevap: <b>${esc(m.correct)}</b></p>`}
+     <div class="card" style="width:min(100%,360px)"><span class="muted">Sıralaman</span><span class="big" style="font-size:44px">${m.rank}. / ${m.total}</span><span class="muted">${m.score} puan</span></div>`)}
+  if(m.type==='end'){clearInterval(qTimer);
+    pscreen(`<span class="eyebrow">Oyun bitti</span><span class="big">${m.rank}.</span><p>${m.total} oyuncu arasında · ${m.score} puan</p>${m.rank<=3?'<p class="verdict ok" style="font-size:30px">Podyumdasın!</p>':''}`)}
+}
+
+/* =================== BAŞLANGIÇ =================== */
+if(joinPin!==null) playerJoin(joinPin.replace(/\D/g,'')); else hostSetup();
+</script>
+</body></html>
