@@ -77,7 +77,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--muted);t
 <div id="app"></div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ============ SORULAR · Hafta 11 · P1B: Making Connections 2 Unit 3 + Skillful L&S 1 Unit 6 ============ */
@@ -116,8 +116,6 @@ const SETS={
  ]}
 };
 const SHAPES=['<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 3 22 20H2z" fill="#fff"/></svg>','<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2 22 12 12 22 2 12z" fill="#fff"/></svg>','<svg viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="#fff"/></svg>','<svg viewBox="0 0 24 24" width="28" height="28"><rect x="3" y="3" width="18" height="18" rx="2" fill="#fff"/></svg>'];
-const PREFIX='p1arena-';
-const ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -127,8 +125,21 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const params=new URLSearchParams(location.search);
 const joinPin=params.get('pin');
 
+/* =================== BAĞLANTI (MQTT, wss:443) =================== */
+const BROKERS=[{url:'wss://public.cloud.shiftr.io',opt:{username:'public',password:'public'}},{url:'wss://broker.hivemq.com:8884/mqtt',opt:{}}];
+const ROOT='p1arena/v2/';
+function mq(bi,onMsg,onUp,onDown){
+  const B=BROKERS[bi];
+  const c=mqtt.connect(B.url,Object.assign({clientId:'p1a_'+Math.random().toString(36).slice(2,10),keepalive:20,reconnectPeriod:2000,connectTimeout:7000,clean:true},B.opt));
+  c.on('connect',()=>onUp&&onUp());
+  c.on('offline',()=>onDown&&onDown());c.on('close',()=>onDown&&onDown());
+  c.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(_){return}onMsg(t,m)});
+  return c;
+}
+const pub=(c,t,m,q)=>{try{c.publish(ROOT+t,JSON.stringify(m),{qos:q||0})}catch(_){}};
+
 /* =================== YÖNETİCİ =================== */
-const H={peer:null,pin:null,players:new Map(),qs:[],i:-1,phase:'setup',time:20,t0:0,timer:null,answers:new Map()};
+const H={c:null,bi:0,pin:null,players:new Map(),qs:[],i:-1,phase:'setup',time:20,t0:0,timer:null,answers:new Map(),ready:false};
 function hostSetup(){
   const s=SETS.h11;
   app.innerHTML=`<div class="screen"><span class="eyebrow">Yönetici ekranı · projeksiyona yansıt</span><h1 class="big">P1 Kelime Arenası</h1>
@@ -137,28 +148,23 @@ function hostSetup(){
     <label class="f">Süre (saniye)<select id="ht">${[10,15,20,30].map(n=>`<option ${n===20?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="f">Sıra<select id="hs"><option value="1">Karışık</option><option value="0">Sabit</option></select></label></div>
     <button class="btn go" id="hopen">Oyunu aç</button></div>
-   <p class="muted" style="max-width:52ch;font-size:15px">Oyuncular telefonlarıyla QR kodu okutup katılır. Bu sekme oyunun merkezi: oyun bitene kadar kapatma ve bilgisayarı uyutma.</p>
+   <p class="muted" style="max-width:52ch;font-size:15px">Oyuncular telefonlarıyla QR kodu okutup katılır; Wi-Fi ya da mobil veri fark etmez. Bu sekme oyunun merkezi: oyun bitene kadar kapatma.</p>
    <a class="muted" href="?pin=" style="font-size:15px" id="asplayer">Oyuncu olarak katılmak için buraya</a></div>`;
   $('#asplayer').onclick=e=>{e.preventDefault();playerJoin('')};
   $('#hopen').onclick=()=>{const n=+$('#hn').value;H.time=+$('#ht').value;H.qs=($('#hs').value==='1'?shuffle(s.qs):s.qs).slice(0,n).map(q=>{
-      const idx=shuffle([0,1,2,3]);return {k:q.k,q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});openRoom()};
+      const idx=shuffle([0,1,2,3]);return {k:q.k,q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});openRoom(0)};
 }
-function openRoom(tries=0){
-  H.pin=String(Math.floor(100000+Math.random()*900000));
+function openRoom(bi){
+  H.pin=H.pin||String(Math.floor(100000+Math.random()*900000));H.bi=bi;
   app.innerHTML=`<div class="screen"><p class="muted">Oda açılıyor…</p></div>`;
-  const p=new Peer(PREFIX+H.pin,ICE);H.peer=p;
-  p.on('open',()=>{lobby()});
-  p.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){p.destroy();openRoom(tries+1);return}
-    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){toast('Sunucu bağlantısı koptu, yeniden deneniyor…');setTimeout(()=>{try{p.reconnect()}catch(_){}},1500);return}
-    if(e.type!=='peer-unavailable') toast('Bağlantı hatası: '+e.type)});
-  p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(_){}},1500)});
-  p.on('connection',conn=>{
-    conn.on('data',m=>hostMsg(conn,m));
-    conn.on('close',()=>{for(const [id,pl] of H.players) if(pl.conn===conn){pl.online=false} if(H.phase==='lobby') renderPlayers()});
-  });
+  let opened=false;
+  const c=mq(bi,hostRecv,()=>{c.subscribe(ROOT+H.pin+'/up',{qos:1});H.ready=true;if(!opened){opened=true;lobby()}else toast('Bağlantı geri geldi')},()=>{if(opened)toast('Sunucu bağlantısı koptu, yeniden bağlanıyor…')});
+  H.c=c;
+  setTimeout(()=>{if(!opened){try{c.end(true)}catch(_){}if(bi+1<BROKERS.length)openRoom(bi+1);else app.innerHTML=`<div class="screen"><h2>Sunucuya bağlanılamadı</h2><p class="muted">İnternet bağlantını kontrol edip sayfayı yenile.</p></div>`}},8000);
+  setInterval(()=>{const now=Date.now();let ch=false;for(const p of H.players.values()){const on=now-p.seen<15000;if(on!==p.online){p.online=on;ch=true}}if(ch&&H.phase==='lobby')renderPlayers()},3000);
   window.addEventListener('beforeunload',e=>{if(H.phase!=='setup'&&H.phase!=='end'){e.preventDefault();e.returnValue=''}});
 }
-function joinURL(){const u=new URL(location.href);u.search='?pin='+H.pin;u.hash='';return u.toString()}
+function joinURL(){const u=new URL(location.href);u.search='?pin='+H.pin+(H.bi?'&b='+H.bi:'');u.hash='';return u.toString()}
 function lobby(){
   H.phase='lobby';
   app.innerHTML=`<div class="screen"><div class="lobby">
@@ -181,29 +187,30 @@ function renderPlayers(){
   $('#pc').textContent=on.length?`${on.length} oyuncu katıldı`:'Henüz kimse yok';
   $('#hstart').disabled=!on.length;
 }
-function send(pl,m){try{if(pl.online&&pl.conn&&pl.conn.open) pl.conn.send(m)}catch(_){}}
+function send(pl,m){pub(H.c,H.pin+'/d/'+pl.pid,m,1)}
 function broadcast(fn){for(const pl of H.players.values()) send(pl,typeof fn==='function'?fn(pl):fn)}
-function hostMsg(conn,m){
+function hostRecv(topic,m){
   if(!m||typeof m!=='object') return;
+  const pid=String(m.pid||'').slice(0,40);if(!pid) return;
+  let pl=H.players.get(pid);
   if(m.type==='join'){
     let name=String(m.name||'').trim().slice(0,18)||'Oyuncu';
-    const pid=String(m.pid||'').slice(0,40);
-    let pl=H.players.get(pid);
-    if(pl){pl.conn=conn;pl.online=true}
+    if(pl){pl.online=true;pl.seen=Date.now()}
     else{
-      if(H.phase!=='lobby'&&H.phase!=='setup'){ /* geç katılan da oynayabilir */ }
       const taken=new Set([...H.players.values()].map(p=>p.name.toLowerCase()));let base=name,n=2;while(taken.has(name.toLowerCase())) name=base+' '+(n++);
-      pl={pid,name,score:0,streak:0,last:0,conn,online:true};H.players.set(pid,pl);
+      pl={pid,name,score:0,streak:0,last:0,online:true,seen:Date.now()};H.players.set(pid,pl);
     }
     send(pl,{type:'welcome',name:pl.name});
-    if(H.phase==='question') send(pl,qMsg(pl)); else send(pl,{type:'wait',msg:H.phase==='lobby'?'Yönetici oyunu başlatacak':'Sıradaki soruyu bekle'});
+    if(H.phase==='question') send(pl,qMsg(pl)); else if(H.phase==='end'){const r=[...H.players.values()].sort((x,y)=>y.score-x.score);send(pl,{type:'end',rank:r.indexOf(pl)+1,total:r.length,score:pl.score})} else send(pl,{type:'wait',msg:H.phase==='lobby'?'Yönetici oyunu başlatacak':'Sıradaki soruyu bekle'});
     if(H.phase==='lobby') renderPlayers();
     return;
   }
+  if(!pl) return;
+  pl.seen=Date.now();if(!pl.online){pl.online=true;if(H.phase==='lobby')renderPlayers()}
   if(m.type==='ans'&&H.phase==='question'&&m.i===H.i){
-    const pl=[...H.players.values()].find(p=>p.conn===conn);if(!pl||H.answers.has(pl.pid)) return;
+    if(H.answers.has(pl.pid)) return;
     const k=+m.k;if(!(k>=0&&k<4)) return;
-    H.answers.set(pl.pid,{k,ms:Date.now()-H.t0});
+    H.answers.set(pl.pid,{k,ms:Math.max(0,Date.now()-H.t0-250)});
     send(pl,{type:'got'});
     const el=$('#ansn');if(el) el.textContent=`${H.answers.size} / ${onlineCount()} cevapladı`;
     if(H.answers.size>=onlineCount()) setTimeout(reveal,400);
@@ -265,11 +272,11 @@ function podium(){
    <div class="board" style="max-height:30vh;overflow:auto">${ranked.slice(3).map((p,r)=>`<div class="brow"><b>${r+4}</b><span>${esc(p.name)}</span><span class="pts">${p.score}</span></div>`).join('')}</div>
    <div class="row"><button class="btn go" id="again">Aynı oyuncularla yeniden oyna</button><button class="btn" id="newg">Yeni oyun</button></div></div>`;
   $('#again').onclick=()=>{for(const p of H.players.values()){p.score=0;p.streak=0;p.last=0}H.qs=shuffle(H.qs).map(q=>{const idx=shuffle([0,1,2,3]);return {k:q.k,q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});H.i=-1;lobby();broadcast({type:'wait',msg:'Yeni oyun başlıyor'})};
-  $('#newg').onclick=()=>{try{H.peer.destroy()}catch(_){}location.href=location.pathname};
+  $('#newg').onclick=()=>{try{H.c.end(true)}catch(_){}location.href=location.pathname};
 }
 
 /* =================== OYUNCU =================== */
-const P={peer:null,conn:null,pin:null,name:'',pid:null,qi:-1,tries:0};
+const P={c:null,bi:0,pin:null,name:'',pid:null,qi:-1,welcomed:false};
 function getPid(){try{let v=sessionStorage.getItem('p1arena-pid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('p1arena-pid',v)}return v}catch(_){return P.pid||(P.pid=Math.random().toString(36).slice(2))}}
 function playerJoin(pin){
   let saved='';try{saved=sessionStorage.getItem('p1arena-name')||''}catch(_){}
@@ -281,37 +288,36 @@ function playerJoin(pin){
   $('#jf').onsubmit=e=>{e.preventDefault();const p=$('#jpin').value.replace(/\D/g,''),n=$('#jname').value.trim();
     if(p.length!==6){$('#jmsg').textContent='PIN 6 haneli olmalı.';return} if(!n){$('#jmsg').textContent='Bir ad yaz.';return}
     try{sessionStorage.setItem('p1arena-name',n)}catch(_){}
-    P.pin=p;P.name=n;P.pid=getPid();connect()};
+    P.pin=p;P.name=n;P.pid=getPid();P.bi=+(params.get('b')||0)||0;connect(true)};
 }
 function pscreen(html){app.innerHTML=`<div class="corner">${esc(P.name)}</div><div class="screen">${html}</div>`}
-function connect(){
+let hb,joinT;
+function connect(first){
   pscreen(`<p class="muted">Bağlanıyor…</p>`);
-  if(!P.peer||P.peer.destroyed){P.peer=new Peer(ICE);
-    P.peer.on('error',e=>{if(e.type==='peer-unavailable'){pscreen(`<h2>Oyun bulunamadı</h2><p class="muted">PIN'i kontrol et ya da yöneticinin oyunu açtığından emin ol.</p><button class="btn go" id="back">Geri</button>`);$('#back').onclick=()=>playerJoin(P.pin);return}
-      retry()});
-    P.peer.on('disconnected',()=>{try{P.peer.reconnect()}catch(_){}})}
-  const go=()=>{const c=P.peer.connect(PREFIX+P.pin,{reliable:true});P.conn=c;
-    const to=setTimeout(()=>{if(!c.open) retry()},12000);
-    c.on('open',()=>{clearTimeout(to);P.tries=0;c.send({type:'join',name:P.name,pid:P.pid})});
-    c.on('data',playerMsg);
-    c.on('close',()=>retry());};
-  if(P.peer.open) go(); else P.peer.on('open',go);
+  try{P.c&&P.c.end(true)}catch(_){}
+  P.welcomed=false;
+  const sendJoin=()=>pub(P.c,P.pin+'/up',{type:'join',name:P.name,pid:P.pid},1);
+  P.c=mq(P.bi,(t,m)=>playerMsg(m),()=>{P.c.subscribe(ROOT+P.pin+'/d/'+P.pid,{qos:1},()=>sendJoin());},()=>{if(P.welcomed)pscreen(`<p class="muted">Bağlantı koptu, yeniden bağlanıyor…</p>`)});
+  clearInterval(hb);hb=setInterval(()=>{if(P.c&&P.c.connected)pub(P.c,P.pin+'/up',{type:'ping',pid:P.pid})},5000);
+  clearTimeout(joinT);joinT=setTimeout(()=>{if(P.welcomed)return;
+    if(first&&P.bi+1<BROKERS.length&&!params.get('b')){P.bi++;connect(false);return}
+    pscreen(`<h2>Oyun bulunamadı</h2><p class="muted">PIN'i kontrol et ya da yöneticinin oyunu açtığından emin ol.</p><button class="btn go" id="back">Geri</button> <button class="btn" id="rt">Tekrar dene</button>`);
+    $('#back').onclick=()=>playerJoin(P.pin);$('#rt').onclick=()=>{P.bi=+(params.get('b')||0)||0;connect(true)}},9000);
 }
-let retryT;function retry(){clearTimeout(retryT);P.tries++;
-  if(P.tries>6){pscreen(`<h2>Bağlantı kurulamadı</h2><p class="muted">Yöneticiyle aynı Wi-Fi ağına bağlanıp tekrar dene. Mobil veride bazı operatörler bu bağlantıyı engelleyebiliyor.</p><button class="btn go" id="rt">Tekrar dene</button>`);$('#rt').onclick=()=>{P.tries=0;connect()};return}
-  pscreen(`<p class="muted">Bağlantı koptu, yeniden bağlanıyor… (${P.tries})</p>`);retryT=setTimeout(connect,1500)}
 let qTimer;
 function playerMsg(m){
   if(!m) return;
-  if(m.type==='welcome'){P.name=m.name}
+  if(m.type==='welcome'){P.welcomed=true;P.name=m.name;return}
+  P.welcomed=true;
   if(m.type==='wait'){clearInterval(qTimer);pscreen(`<span class="eyebrow">Hazır ol</span><h2 class="big" style="font-size:clamp(28px,7vw,42px)">${esc(m.msg)}</h2><p class="muted">Ekrana bak.</p>`)}
   if(m.type==='q'){
+    if(m.i===P.qi&&document.querySelector('.pbtns')) return;
     P.qi=m.i;
     if(m.answered){pscreen(`<h2>Cevabın alındı</h2><p class="muted">Diğerleri bekleniyor…</p>`);return}
     pscreen(`<span class="eyebrow">Soru ${m.i+1} / ${m.n} · <span id="pt">${Math.ceil(m.left/1000)}</span> sn</span><p style="font-weight:700;font-size:19px;max-width:560px">${esc(m.q)}</p>
      <div class="pbtns">${m.o.map((o,k)=>`<button class="opt o${k}" data-k="${k}"><span class="sh">${SHAPES[k]}</span>${esc(o)}</button>`).join('')}</div>`);
     const end=Date.now()+m.left;clearInterval(qTimer);qTimer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));const el=$('#pt');if(el)el.textContent=s;if(s<=0)clearInterval(qTimer)},250);
-    document.querySelectorAll('.pbtns .opt').forEach(b=>b.onclick=()=>{try{P.conn.send({type:'ans',i:m.i,k:+b.dataset.k})}catch(_){}
+    document.querySelectorAll('.pbtns .opt').forEach(b=>b.onclick=()=>{pub(P.c,P.pin+'/up',{type:'ans',pid:P.pid,i:m.i,k:+b.dataset.k},1);
       document.querySelectorAll('.pbtns .opt').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')})});
   }
   if(m.type==='got'){clearInterval(qTimer);pscreen(`<h2>Cevabın alındı</h2><p class="muted">Diğerleri bekleniyor…</p>`)}
