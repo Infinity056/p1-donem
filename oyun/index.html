@@ -343,6 +343,40 @@ const params=new URLSearchParams(location.search);
 const joinPin=params.get('pin');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+/* === BİL BAKALIM SETİ (geri almak için bu blok ile seçiciyi silmek yeter) === */
+SETS.bil={title:'Bil Bakalım',sub:'Genel kültür · tarih, bilim, coğrafya, sanat, doğa',qs:[
+  {"k":"Coğrafya","q":"Dünyanın en büyük çölü hangisidir?","o":["Antarktika","Sahra","Gobi","Arap Çölü"],"a":0},
+  {"k":"Bilim","q":"Bir günü, kendi yılından daha uzun süren gezegen hangisidir?","o":["Venüs","Merkür","Mars","Neptün"],"a":0},
+  {"k":"Tarih","q":"Galata Kulesi'nden kanat takıp Üsküdar'a uçtuğu anlatılan kişi kimdir?","o":["Hezarfen Ahmed Çelebi","Lagari Hasan Çelebi","Evliya Çelebi","Piri Reis"],"a":0},
+  {"k":"Dil","q":"\"Ayasofya\" adındaki \"Sofya\" ne anlama gelir?","o":["Bilgelik","Bir imparatoriçenin adı","Bulgaristan'daki şehir","Kutsal ışık"],"a":0},
+  {"k":"Doğa","q":"Bir ahtapotun kaç kalbi vardır?","o":["3","1","2","8"],"a":0},
+  {"k":"Bilim","q":"Dünya'ya en yakın yıldız hangisidir?","o":["Güneş","Proxima Centauri","Sirius","Kutup Yıldızı"],"a":0},
+  {"k":"Tarih","q":"Fatih Sultan Mehmet İstanbul'u fethettiğinde kaç yaşındaydı?","o":["21","17","25","30"],"a":0},
+  {"k":"Sanat","q":"Mimar Sinan'ın \"çıraklık eserim\" dediği cami hangisidir?","o":["Şehzade Camii","Süleymaniye Camii","Selimiye Camii","Mihrimah Sultan Camii"],"a":0},
+  {"k":"Doğa","q":"Botanik tanıma göre hangisi gerçek bir \"üzümsü meyve\" (berry) sayılır?","o":["Muz","Çilek","Ahududu","Böğürtlen"],"a":0},
+  {"k":"Tarih","q":"Türkiye'de kadınlara milletvekili seçme ve seçilme hakkı hangi yıl tanındı?","o":["1934","1930","1923","1946"],"a":0},
+  {"k":"Bilim","q":"İnsan vücudundaki en küçük kemik nerededir?","o":["Kulakta","Burunda","Serçe parmağın ucunda","El bileğinde"],"a":0},
+  {"k":"Coğrafya","q":"Tamamı Türkiye sınırları içinde kalan en uzun nehir hangisidir?","o":["Kızılırmak","Sakarya","Yeşilırmak","Fırat"],"a":0},
+  {"k":"Sanat","q":"Leonardo da Vinci'nin \"Son Akşam Yemeği\" freski hangi şehirdedir?","o":["Milano","Floransa","Roma","Venedik"],"a":0},
+  {"k":"Doğa","q":"Uyurken beyninin yalnızca yarısını dinlendirip bir gözünü açık tutabilen hayvan hangisidir?","o":["Yunus","Baykuş","Kedi","Zürafa"],"a":0},
+  {"k":"Bilim","q":"Periyodik tabloda simgesi \"K\" olan element hangisidir?","o":["Potasyum","Kalsiyum","Kripton","Karbon"],"a":0},
+  {"k":"Edebiyat","q":"\"Kürk Mantolu Madonna\" kimin romanıdır?","o":["Sabahattin Ali","Ahmet Hamdi Tanpınar","Yusuf Atılgan","Oğuz Atay"],"a":0},
+  {"k":"Bilim","q":"Eyfel Kulesi yaz aylarında neden birkaç santim uzar?","o":["Metal ısınınca genleştiği için","Rüzgâr kuleyi esnettiği için","Her yıl yeni boya katı eklendiği için","Zemin yazın yükseldiği için"],"a":0},
+  {"k":"Coğrafya","q":"Kahvenin anavatanı olarak kabul edilen ülke hangisidir?","o":["Etiyopya","Yemen","Brezilya","Kolombiya"],"a":0},
+  {"k":"Spor","q":"İlk modern Olimpiyat Oyunları 1896'da nerede yapıldı?","o":["Atina","Paris","Londra","Olympia"],"a":0},
+  {"k":"Bilim","q":"Güneş'ten çıkan ışığın Dünya'ya ulaşması yaklaşık ne kadar sürer?","o":["8 dakika","8 saniye","1 saat","1 gün"],"a":0},
+  {"k":"Tarih","q":"Dünyanın ilk kadın savaş pilotu olarak bilinen Türk kimdir?","o":["Sabiha Gökçen","Halide Edib Adıvar","Afet İnan","Nene Hatun"],"a":0},
+  {"k":"Coğrafya","q":"Türkiye'nin en yüksek ikinci zirvesi hangisidir?","o":["Uludoruk (Cilo Dağı)","Süphan Dağı","Erciyes Dağı","Kaçkar Dağı"],"a":0},
+  {"k":"Bilim","q":"Vücudun hangi organı, bir kısmı alınsa bile kendini yeniden büyütebilir?","o":["Karaciğer","Kalp","Böbrek","Dalak"],"a":0},
+  {"k":"Coğrafya","q":"Hangi ülkenin bayrağı kare biçimindedir?","o":["İsviçre","Danimarka","Japonya","Nepal"],"a":0},
+  {"k":"Tarih","q":"Türkiye'den Nobel ödülü alan ilk kişi kimdir?","o":["Orhan Pamuk","Aziz Sancar","Yaşar Kemal","Nazım Hikmet"],"a":0},
+  {"k":"Doğa","q":"Çoğu deniz kaplumbağasında yavrunun dişi mi erkek mi olacağını ne belirler?","o":["Kumun sıcaklığı","Annenin yaşı","Ay'ın evresi","Yumurtanın büyüklüğü"],"a":0},
+  {"k":"Dil","q":"Ana dili olarak en çok konuşulan dil hangisidir?","o":["Çince (Mandarin)","İngilizce","İspanyolca","Hintçe"],"a":0},
+  {"k":"Doğa","q":"Bal arıları yiyecek kaynağının yerini birbirine nasıl anlatır?","o":["Özel bir dansla","Vızıltının tonunu değiştirerek","Peteğe şekil çizerek","Kanatlarının rengini değiştirerek"],"a":0},
+  {"k":"Tarih","q":"Piri Reis'in 1513 tarihli haritasında hangi kıtanın kıyıları ayrıntılı çizilmiştir?","o":["Güney Amerika","Avustralya","Hindistan","Japonya"],"a":0},
+  {"k":"Doğa","q":"Domates Avrupa'ya ilk olarak hangi kıtadan getirildi?","o":["Amerika","Asya","Afrika","Avustralya"],"a":0}
+]};
+/* === BİL BAKALIM SETİ SONU === */
 /* ============ SAYI SAYMA ============ */
 function countUp(el,from,to,ms=900){if(RM||from===to){el.textContent=to;return}
   const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -415,17 +449,19 @@ const pub=(c,t,m,q)=>{try{c.publish(ROOT+t,JSON.stringify(m),{qos:q||0})}catch(_
 /* =================== YÖNETİCİ =================== */
 const H={c:null,bi:0,pin:null,players:new Map(),qs:[],i:-1,phase:'setup',time:20,t0:0,timer:null,answers:new Map(),prevRank:new Map()};
 const LOGO=`<div class="logo"><div class="tiles"><i style="background:var(--a0)"></i><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i></div><h1>P1 Kelime<br>Arenası</h1></div>`;
-function hostSetup(){
-  const s=SETS.h9;
+function hostSetup(key){
+  key=SETS[key]?key:'h9';const s=SETS[key];
+  const pick=Object.keys(SETS).length>1?`<label class="seg-l" style="grid-column:1/-1">Set<select id="hset">${Object.entries(SETS).map(([k,v])=>`<option value="${k}" ${k===key?'selected':''}>${esc(v.title)}</option>`).join('')}</select></label>`:'';
   app.innerHTML=`<div class="screen">${LOGO}
    <div class="setup glass"><div style="display:grid;gap:4px"><span class="eyebrow">${esc(s.title)}</span><h3>${esc(s.sub)}</h3><span class="muted" style="font-size:15px">${s.qs.length} soru hazır</span></div>
-    <div class="fields"><label class="seg-l">Soru<select id="hn">${[10,15,20,30,50].map(n=>`<option value="${n}" ${n===20?'selected':''}>${n}</option>`).join('')+`<option value="999">Hepsi (${s.qs.length})</option>`}</select></label>
+    <div class="fields">${pick}<label class="seg-l">Soru<select id="hn">${[10,15,20,30,50].map(n=>`<option value="${n}" ${n===20?'selected':''}>${n}</option>`).join('')+`<option value="999">Hepsi (${s.qs.length})</option>`}</select></label>
     <label class="seg-l">Süre<select id="ht">${[10,15,20,30].map(n=>`<option value="${n}" ${n===20?'selected':''}>${n} sn</option>`).join('')}</select></label>
     <label class="seg-l">Sıra<select id="hs"><option value="1">Karışık</option><option value="0">Sabit</option></select></label></div>
     <button class="btn go" id="hopen" style="font-size:20px;padding:16px">Oyunu aç</button></div>
    <p class="muted" style="max-width:54ch;font-size:15px">Bu ekranı projeksiyona yansıt. Oyuncular telefonla QR kodu okutup katılır; Wi-Fi ya da mobil veri fark etmez. Oyun bitene kadar bu sekmeyi kapatma.</p>
    <button class="btn sm" id="asplayer">Oyuncu olarak katıl</button></div>`;
   $('#asplayer').onclick=()=>playerJoin('');
+  if($('#hset'))$('#hset').onchange=e=>hostSetup(e.target.value);
   $('#hopen').onclick=()=>{snd.unlock();const n=+$('#hn').value;H.time=+$('#ht').value;H.qs=($('#hs').value==='1'?shuffle(s.qs):s.qs).slice(0,n).map(mix);openRoom(0)};
 }
 const mix=q=>{const idx=shuffle([0,1,2,3]);return {k:q.k,q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}};
