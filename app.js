@@ -82,7 +82,31 @@ const snd={ctx:null,
   combo(){[659,784,988,1318].forEach((f,i)=>this.t(f,i*.07,.16,'triangle',.09))},
   win(){[523,659,784,1046,784,1046].forEach((f,i)=>this.t(f,i*.11,.22,'triangle',.1))}
 };
-function say(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=slow?.55:S.rate;const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+/* telaffuz: tek kelimede gerçek ses kaydı (dictionaryapi.dev, önce UK), yoksa cihazın İNGİLİZCE sesi.
+   Ses listesi geç yüklenir; Türkçe sese düşmesin diye İngilizce ses açıkça seçilir. */
+let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(_){}};
+if('speechSynthesis' in window){loadV();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',loadV)}
+function enVoice(){const en=VOICES.filter(v=>/^en[-_]/i.test(v.lang));if(!en.length)return null;
+  for(const r of [/Google UK English/i,/\b(Daniel|Kate|Serena|Arthur|Martha|Stephanie)\b/i,/Natural/i,/Google US English/i,/\b(Samantha|Alex|Karen|Moira)\b/i]){const v=en.find(v=>r.test(v.name));if(v)return v}
+  return en.find(v=>/GB/i.test(v.lang)&&v.localService)||en.find(v=>/GB/i.test(v.lang))||en.find(v=>/US/i.test(v.lang))||en[0]}
+const spoken=x=>String(x||'').replace(/\([^)]*\)/g,' ').replace(/\bsb\b/gi,'somebody').replace(/\bsth\b/gi,'something').replace(/\bsw\b/gi,'somewhere').replace(/\s*\/\s*/g,', ').replace(/\.{2,}|…/g,' ').replace(/\s+/g,' ').trim();
+const AUD={};let TEL={};
+fetch('data/telaffuz.json?v=2').then(r=>r.ok?r.json():{}).then(j=>{TEL=j||{};for(const k in TEL){if(!(k in AUD)||typeof AUD[k]!=='string')AUD[k]=TEL[k]&&TEL[k].a?TEL[k].a:null}}).catch(()=>{});
+const ipa=w=>{const x=TEL[spoken(w).toLowerCase()];return x&&x.i?`<span class="ipa" lang="en">${esc(x.i)}</span>`:''};
+function dictAudio(w){w=spoken(w).toLowerCase();if(!/^[a-z][a-z' -]*$/.test(w)||w.split(' ').length>3)return Promise.resolve(null);if(w in AUD)return Promise.resolve(AUD[w]);
+  AUD[w]=fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)).then(r=>r.ok?r.json():[]).then(j=>{const ph=(Array.isArray(j)?j:[]).flatMap(e=>e.phonetics||[]).filter(p=>p.audio);const pk=ph.find(p=>/-uk\.mp3$/.test(p.audio))||ph.find(p=>/-(us|au)\.mp3$/.test(p.audio))||ph[0];return AUD[w]=pk?pk.audio.replace(/^\/\//,'https://'):null}).catch(()=>AUD[w]=null);
+  return AUD[w]}
+const prefetch=ws=>ws.slice(0,40).forEach(w=>w&&dictAudio(w));
+let curAudio=null;
+function say(text,slow){const s=spoken(text);if(!s)return;const key=s.toLowerCase();
+  try{curAudio&&curAudio.pause()}catch(_){}
+  if(typeof AUD[key]==='string'){const a=new Audio(AUD[key]);curAudio=a;a.playbackRate=slow?.7:1;a.play().catch(()=>tts(s,slow));return}
+  if(!(key in AUD))dictAudio(s);tts(s,slow)}
+function tts(s,slow){if(!('speechSynthesis' in window))return;
+  const go=()=>{try{const u=new SpeechSynthesisUtterance(s);const v=enVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=slow?.6:S.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}};
+  if(!VOICES.length)loadV();
+  if(VOICES.length)return go();
+  let done=false;const f=()=>{if(done)return;done=true;loadV();go()};speechSynthesis.addEventListener('voiceschanged',f,{once:true});setTimeout(f,600)}
 const canSpeak='speechSynthesis' in window;
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 
@@ -308,8 +332,8 @@ function vWords(view){
   $('#wfc').onclick=()=>flashcards(list.slice(0,200),'Kelime kartları');
   $('#wls').onclick=()=>startVocab(list,null,'Seçili kelimeler');
   const more=$('#wmore');if(more)more.onclick=()=>{wShown+=60;const y=scrollY;vWords(view);scrollTo(0,y)};
-  $('#wl').onclick=e=>{const r=e.target.closest('.wrow');if(r){const nx=r.nextElementSibling;if(nx&&nx.classList.contains('wdet')){nx.remove();r.classList.remove('open');return}$$('.wdet',$('#wl')).forEach(x=>{x.previousElementSibling?.classList.remove('open');x.remove()});r.classList.add('open');const c=D.cards[+r.dataset.c];
-      r.insertAdjacentHTML('afterend',`<div class="wdet">${canSpeak?`<button class="spk" data-say="${esc(c.w)}" aria-label="Dinle">${I.spk}</button>`:''}${c.F.length?`<div class="forms">${c.F.map(([l,w])=>`<span><b>${esc(M.FL[l]||l)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex">${esc(c.e)}</span>`:''}<small class="mute">${esc(c.o.filter(o=>!o[4]).map(o=>M.BOOK[o[0]]+' · hafta '+o[3]).join(' / '))}</small></div>`);return}
+  $('#wl').onclick=e=>{const r=e.target.closest('.wrow');if(r){const nx=r.nextElementSibling;if(nx&&nx.classList.contains('wdet')){nx.remove();r.classList.remove('open');return}$$('.wdet',$('#wl')).forEach(x=>{x.previousElementSibling?.classList.remove('open');x.remove()});r.classList.add('open');const c=D.cards[+r.dataset.c];dictAudio(c.w);
+      r.insertAdjacentHTML('afterend',`<div class="wdet">${ipa(c.w)}${canSpeak?`<button class="spk" data-say="${esc(c.w)}" aria-label="Dinle">${I.spk}</button>`:''}${c.F.length?`<div class="forms">${c.F.map(([l,w])=>`<span><b>${esc(M.FL[l]||l)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex">${esc(c.e)}</span>`:''}<small class="mute">${esc(c.o.filter(o=>!o[4]).map(o=>M.BOOK[o[0]]+' · hafta '+o[3]).join(' / '))}</small></div>`);return}
     const s=e.target.closest('[data-say]');if(s)say(s.dataset.say)};
 }
 
@@ -377,11 +401,11 @@ function chestFx(t,s){const l=$('#layer');l.innerHTML=`<div class="modal"><div c
 
 /* ---------- kartlar ---------- */
 function flashcards(cards,title){
-  let list=M.shuffle(cards).slice(0,60),i=0,ok=0,drawn=false;const l=$('#layer');
+  let list=M.shuffle(cards).slice(0,60),i=0,ok=0,drawn=false;const l=$('#layer');prefetch(list.map(c=>c.w));
   const draw=()=>{if(i>=list.length){l.innerHTML=`<div class="lesson still"><div></div><div class="lbody"><div class="fin">${simit('cheer',140)}<h1>Kartlar bitti</h1><p class="mute">${ok} / ${list.length} kelimeyi bildin. Bilmediklerin tekrar listene eklendi.</p><button class="b3 full" data-x>Tamam</button></div></div><div></div></div>`;$('[data-x]',l).onclick=()=>{l.innerHTML='';render()};return}
     const c=list[i];
     l.innerHTML=`<div class="lesson${drawn?' still':''}"><div class="lhead"><button class="x" data-x aria-label="Kapat">${I.x}</button><div class="bar lprog"><i style="width:${i/list.length*100}%"></i></div><span class="combo" style="color:var(--mute)">${i+1}/${list.length}</span></div>
-    <div class="lbody"><div class="lin"><span class="qtag">${esc(title)}</span><div class="flash${drawn?' nextc':''}"><div class="fc" id="fc"><div><span class="w">${esc(c.w)}</span><span class="mute">${esc(c.p)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}<small class="mute">Çevirmek için dokun</small></div>
+    <div class="lbody"><div class="lin"><span class="qtag">${esc(title)}</span><div class="flash${drawn?' nextc':''}"><div class="fc" id="fc"><div><span class="w">${esc(c.w)}</span>${ipa(c.w)}<span class="mute">${esc(c.p)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}<small class="mute">Çevirmek için dokun</small></div>
       <div class="back"><b style="font-size:24px">${esc(c.t)}</b>${c.F.length?`<div class="forms" style="justify-content:center">${c.F.map(([k,w])=>`<span><b>${esc(M.FL[k]||k)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex">${esc(c.e)}</span>`:''}</div></div></div></div></div>
     <div class="lfoot"><div class="in"><button class="b3 r" data-k="0" style="flex:1">Tekrar</button><button class="b3 g" data-k="1" style="flex:1">Biliyorum</button></div></div></div>`;
     drawn=true;
@@ -420,6 +444,7 @@ function startMistakes(){startItems(Object.entries(S.items).filter(([,it])=>it.w
 
 function lesson(qs,meta){
   qs=qs.filter(Boolean);if(!qs.length){toast('Soru üretilemedi');return}
+  prefetch(qs.map(q=>q.say).filter(Boolean));
   L={qs,meta,i:0,total:qs.length,okN:0,wrongN:0,combo:0,maxCombo:0,t0:Date.now(),xp0:xpToday(),state:'ask',ans:null,fixed:0,fresh:0,typeOk:0,orderOk:0,noListen:false};
   speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices();
   $('#layer').innerHTML=`<div class="lesson" id="les" role="dialog" aria-label="Ders"><div class="lhead"><button class="x" id="lx" aria-label="Dersi kapat">${I.x}</button><div class="bar lprog"><i id="lp" style="width:0"></i></div><span class="combo" id="lc"></span></div><div class="lbody"><div class="lin" id="lq"></div></div><div class="lfoot" id="lf"></div></div>`;
@@ -454,7 +479,7 @@ function showQ(){
   const tag=q.t==='intro'?'Yeni kelime':q.retry?'Önceki hata':(q.topic?esc(q.topic.split(' · ')[0]):'');
   const tagH=tag?`<span class="qtag" style="${q.retry?'color:var(--red-t)':''}">${q.t==='intro'?I.star.replace(/34/g,'20'):''}${tag}</span>`:'';
   if(q.t==='intro'){const c=q.c;
-    box.innerHTML=`${tagH}<div class="intro"><div class="row" style="justify-content:space-between"><span class="w">${esc(c.w)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}</div><span class="mute" style="font-weight:800">${esc(c.p)}</span><b style="font-size:22px">${esc(c.t)}</b>${c.F.length?`<div class="forms">${c.F.map(([k,w])=>`<span><b>${esc(M.FL[k]||k)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex" style="font-size:17px">${esc(c.e)}</span>`:''}</div>`;
+    box.innerHTML=`${tagH}<div class="intro"><div class="row" style="justify-content:space-between"><span><span class="w">${esc(c.w)}</span>${ipa(c.w)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}</div><span class="mute" style="font-weight:800">${esc(c.p)}</span><b style="font-size:22px">${esc(c.t)}</b>${c.F.length?`<div class="forms">${c.F.map(([k,w])=>`<span><b>${esc(M.FL[k]||k)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex" style="font-size:17px">${esc(c.e)}</span>`:''}</div>`;
     const sb=$('[data-say]',box);if(sb){sb.onclick=()=>say(c.w);say(c.w)}
     foot('cont');return}
   foot('ask');

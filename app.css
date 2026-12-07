@@ -336,3 +336,5 @@ button,a,summary,label{touch-action:manipulation}
 .lesson.still{animation:none}
 .flash.nextc{animation:nextc .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes nextc{from{opacity:0;transform:translateX(36px)}}
+.ipa{display:block;font-family:"Lucida Sans Unicode","Segoe UI",system-ui,sans-serif;font-weight:600;color:var(--blue);font-size:16px;letter-spacing:.02em}
+.fc .ipa{font-size:19px;margin:2px 0 4px}
