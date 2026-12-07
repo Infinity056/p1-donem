@@ -192,11 +192,14 @@ function render(){
   const h=(location.hash||'#yol').slice(1)||'yol';
   const v=h.startsWith('konu-')?h:(NAV.some(n=>n[0]===h)?h:'yol');
   chrome(v);
+  topH();
   const view=$('#view');
   if(v==='yol')vPath(view);else if(v==='konular')vTopics(view);else if(v.startsWith('konu-'))vNotes(view,v.slice(5));
   else if(v==='kelimeler')vWords(view);else if(v==='tekrar')vReview(view);else if(v==='plan')vPlan(view);else if(v==='profil')vProfile(view);
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const topH=()=>{const el=document.getElementById('top');if(el&&el.offsetHeight)document.documentElement.style.setProperty('--toph',el.offsetHeight+'px')};
+addEventListener('resize',topH);addEventListener('load',topH);setTimeout(topH,300);
 
 /* ---------- yol ---------- */
 const OFF=[0,-1,-1.55,-1,0,1,1.55,1];

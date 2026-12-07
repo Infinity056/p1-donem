@@ -338,3 +338,8 @@ button,a,summary,label{touch-action:manipulation}
 @keyframes nextc{from{opacity:0;transform:translateX(36px)}}
 .ipa{display:block;font-family:"Lucida Sans Unicode","Segoe UI",system-ui,sans-serif;font-weight:600;color:var(--blue);font-size:16px;letter-spacing:.02em}
 .fc .ipa{font-size:19px;margin:2px 0 4px}
+@media (max-width:900px){
+  .uhead{top:calc(var(--toph,62px) + 8px)}
+  .uhead::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:12px;background:var(--bg);pointer-events:none}
+}
+@media (max-width:900px){.top{background:var(--bg);backdrop-filter:none}}
