@@ -143,7 +143,7 @@ function chrome(view){
 }
 function statsHTML(){
   const fd=dn(finalDate())-dn();
-  return `<div class="stats"><span class="stat fin" title="Final 1'e kalan gün">${I.flag}Final ${fd>0?fd+' gün':fd===0?'bugün':'bitti'}</span></div>`;
+  return `<div class="stats"><span class="stat fd" title="Final 1'e kalan gün">${I.flag}Final ${fd>0?fd+' gün':fd===0?'bugün':'bitti'}</span></div>`;
 }
 function railCards(){
   const R=readiness(),fd=dn(finalDate())-dn();
@@ -208,6 +208,7 @@ function vPath(view){
     if(b){snd.tap();nodePop(b,NODE[b.dataset.node])}
     const a=e.target.closest('[data-go]');if(a)goNode(NODE[a.dataset.go],a.dataset.mode);
   };
+  {const jb=$('#jump'),c0=cur&&$(`[data-node="${cur.id}"]`);if(c0&&'IntersectionObserver' in window){new IntersectionObserver(([en])=>{jb.classList.toggle('show',!en.isIntersecting);jb.style.transform=en.boundingClientRect.top<0?'rotate(180deg)':''}).observe(c0)}else jb.classList.add('show')}
   $('#jump').onclick=()=>{const c=cur&&$(`[data-node="${cur.id}"]`);(c||$('#u-'+curWeek().n)).scrollIntoView({block:'center',behavior:'smooth'})};
   requestAnimationFrame(()=>{if(!sessionStorage.getItem('p1masa:scrolled')){sessionStorage.setItem('p1masa:scrolled',1);const c=cur&&$(`[data-node="${cur.id}"]`);if(c)c.scrollIntoView({block:'center'})}});
 }
@@ -307,8 +308,8 @@ function vWords(view){
   $('#wfc').onclick=()=>flashcards(list.slice(0,200),'Kelime kartları');
   $('#wls').onclick=()=>startVocab(list,null,'Seçili kelimeler');
   const more=$('#wmore');if(more)more.onclick=()=>{wShown+=60;const y=scrollY;vWords(view);scrollTo(0,y)};
-  $('#wl').onclick=e=>{const r=e.target.closest('.wrow');if(r){const nx=r.nextElementSibling;if(nx&&nx.classList.contains('wdet')){nx.remove();return}const c=D.cards[+r.dataset.c];
-      r.insertAdjacentHTML('afterend',`<div class="wdet"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(c.w)} <span class="mute" style="font-size:14px">${esc(c.p)}</span></b>${canSpeak?`<button class="spk" data-say="${esc(c.w)}" aria-label="Dinle">${I.spk}</button>`:''}</div><span>${esc(c.t)}</span>${c.F.length?`<div class="forms">${c.F.map(([l,w])=>`<span><b>${esc(M.FL[l]||l)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex">${esc(c.e)}</span>`:''}<small class="mute">${esc(c.o.filter(o=>!o[4]).map(o=>M.BOOK[o[0]]+' · hafta '+o[3]).join(' / '))}</small></div>`);return}
+  $('#wl').onclick=e=>{const r=e.target.closest('.wrow');if(r){const nx=r.nextElementSibling;if(nx&&nx.classList.contains('wdet')){nx.remove();r.classList.remove('open');return}$$('.wdet',$('#wl')).forEach(x=>{x.previousElementSibling?.classList.remove('open');x.remove()});r.classList.add('open');const c=D.cards[+r.dataset.c];
+      r.insertAdjacentHTML('afterend',`<div class="wdet">${canSpeak?`<button class="spk" data-say="${esc(c.w)}" aria-label="Dinle">${I.spk}</button>`:''}${c.F.length?`<div class="forms">${c.F.map(([l,w])=>`<span><b>${esc(M.FL[l]||l)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex">${esc(c.e)}</span>`:''}<small class="mute">${esc(c.o.filter(o=>!o[4]).map(o=>M.BOOK[o[0]]+' · hafta '+o[3]).join(' / '))}</small></div>`);return}
     const s=e.target.closest('[data-say]');if(s)say(s.dataset.say)};
 }
 
@@ -337,6 +338,7 @@ function vPlan(view){
   view.onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const day=D.dayplan.find(x=>x[0]===b.dataset.day);
     const weeks=[];day[2].join(' ').replace(/hafta (\d+)(?:–(\d+))?/gi,(_,a,c)=>{for(let i=+a;i<=+(c||a);i++)weeks.push(Math.max(2,i))});
     startCustom({topics:day[3],weeks:[...new Set(weeks)],n:15,types:['mc','tf','type','order','match']},day[1])};
+  requestAnimationFrame(()=>{const d=$('.day.today',view);if(d)d.scrollIntoView({block:'center'})});
 }
 
 /* ---------- profil ---------- */
