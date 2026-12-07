@@ -569,5 +569,5 @@ function onboarding(){
 }
 
 /* ================= başlat ================= */
-M.load('').then(d=>{D=d;buildPath();render();if(!S.ob)onboarding()}).catch(err=>{$('#view').innerHTML=`<div class="card" style="margin-top:40px;text-align:center;display:grid;gap:12px;justify-items:center">${simit('sad',100)}<h2>Veriler yüklenemedi</h2><p class="mute">${esc(err.message)} · Sayfayı yenilemeyi dene.</p></div>`});
+M.load('').then(d=>{D=d;buildPath();render()}).catch(err=>{$('#view').innerHTML=`<div class="card" style="margin-top:40px;text-align:center;display:grid;gap:12px;justify-items:center">${simit('sad',100)}<h2>Veriler yüklenemedi</h2><p class="mute">${esc(err.message)} · Sayfayı yenilemeyi dene.</p></div>`});
 }
