@@ -425,7 +425,7 @@ function startTopic(id,nodeId){const qs=M.build({topics:[id],n:10,types:['mc','t
 function startVocab(cards,nodeId,title){
   const sorted=M.shuffle(cards).sort((a,b)=>(item(a.key)?item(a.key).b+1:0)-(item(b.key)?item(b.key).b+1:0)+(focus(b.key)-focus(a.key))*.5);
   const pick=sorted.slice(0,8);const fresh=pick.filter(c=>!item(c.key)).slice(0,3);
-  const qs=[];fresh.forEach(c=>{qs.push(M.vq(c,'intro'));const q=M.vq(c,'en',cards);if(q)qs.push(q)});
+  const qs=[];fresh.forEach(c=>{const q=M.vq(c,'en',cards);if(q){q.learn=true;qs.push(q)}});
   if(pick.length>=4)qs.push(M.matchQ(M.shuffle(pick).slice(0,5)));
   const types=['mc','tf','type','order'];if(canSpeak)types.push('listen');
   qs.push(...M.build({cards:pick,n:Math.max(6,12-qs.length),types,focus}));
@@ -468,7 +468,7 @@ function foot(mode,data){
   const f=$('#lf');f.className='lfoot'+(mode==='ok'?' ok':mode==='no'?' no':'');
   if(mode==='ask'){f.innerHTML=`<div class="in"><button class="b3 w skip" id="lskip">Atla</button><button class="b3 g" id="lmain" disabled>Kontrol et</button></div>`;$('#lskip').onclick=()=>check(true);$('#lmain').onclick=()=>check(false)}
   else if(mode==='cont'){f.innerHTML=`<div class="in"><span></span><button class="b3 g" id="lmain">Devam et</button></div>`;$('#lmain').onclick=next}
-  else{const ok=mode==='ok';f.innerHTML=`<div class="in"><div class="verdict"><span class="vi">${ok?I.check:I.x.replace(/22/g,'30')}</span><div><h3>${ok?esc(data.title||M.pick(PRAISE)):'Doğru cevap:'}</h3>${data.body?`<p>${data.body}</p>`:''}</div></div><button class="b3 ${ok?'g':'r'}" id="lmain">Devam et</button></div>`;$('#lmain').onclick=next;setTimeout(()=>$('#lmain')&&$('#lmain').focus(),50)}
+  else{const ok=mode==='ok';f.innerHTML=`<div class="in"><div class="verdict"><span class="vi">${ok?I.check:I.x.replace(/22/g,'30')}</span><div><h3>${ok?esc(data.title||M.pick(PRAISE)):(data.body&&data.body.includes('wcard')?'Yanlış, doğrusu:':'Doğru cevap:')}</h3>${data.body?`<p>${data.body}</p>`:''}</div></div><button class="b3 ${ok?'g':'r'}" id="lmain">Devam et</button></div>`;$('#lmain').onclick=next;setTimeout(()=>$('#lmain')&&$('#lmain').focus(),50)}
 }
 const ready=v=>{const b=$('#lmain');if(b)b.disabled=!v};
 const fmtS=s=>esc(s).replace(/_{3,}/g,'<span class="gap">&nbsp;</span>');
@@ -479,8 +479,8 @@ function showQ(){
   if(q.t==='listen'&&(L.noListen||!canSpeak)){q=L.qs[L.i]=Object.assign({},q,{t:'mc',p:'İngilizcesi hangisi?',s:M.D.cards[q.src.c].t})}
   L.q=q;L.state='ask';L.ans=null;prog();
   const box=$('#lq');box.style.animation='none';box.offsetWidth;box.style.animation='up .25s ease-out';
-  const tag=q.t==='intro'?'Yeni kelime':q.retry?'Önceki hata':(q.topic?esc(q.topic.split(' · ')[0]):'');
-  const tagH=tag?`<span class="qtag" style="${q.retry?'color:var(--red-t)':''}">${q.t==='intro'?I.star.replace(/34/g,'20'):''}${tag}</span>`:'';
+  const tag=q.t==='intro'||q.learn?'Yeni kelime':q.retry?'Önceki hata':(q.topic?esc(q.topic.split(' · ')[0]):'');
+  const tagH=tag?`<span class="qtag" style="${q.retry?'color:var(--red-t)':''}">${q.t==='intro'||q.learn?I.star.replace(/34/g,'20'):''}${tag}</span>`:'';
   if(q.t==='intro'){const c=q.c;
     box.innerHTML=`${tagH}<div class="intro"><div class="row" style="justify-content:space-between"><span><span class="w">${esc(c.w)}</span>${ipa(c.w)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}</div><span class="mute" style="font-weight:800">${esc(c.p)}</span><b style="font-size:22px">${esc(c.t)}</b>${c.F.length?`<div class="forms">${c.F.map(([k,w])=>`<span><b>${esc(M.FL[k]||k)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex" style="font-size:17px">${esc(c.e)}</span>`:''}</div>`;
     const sb=$('[data-say]',box);if(sb){sb.onclick=()=>say(c.w);say(c.w)}
@@ -528,6 +528,7 @@ function check(skip){
     if(r==='typo'){title='Neredeyse!';body=`Küçük bir yazım hatası var: <b>${esc(q.ans[0])}</b>`}else if(!ok)body=`<b>${esc(q.ans[0])}</b>${q.w&&q.src.kind==='g'?' · '+esc(q.w):''}`;
     if(ok)L.typeOk++}
   else if(q.t==='order'){const got=(L.ans||[]).map(k=>L.toks[k].t).join(' ');ok=!skip&&M.norm(got)===M.norm(q.toks.join(' '));if(!ok)body=`<b>${esc(q.toks.join(' '))}</b>`;if(ok)L.orderOk++}
+  if(q.src&&q.src.kind==='v'&&title!=='Neredeyse!'){const c=D.cards[q.src.c];if(c){const bt=M.norm(body.replace(/<[^>]+>/g,'').split(' · ')[0]);const keep=!ok&&bt&&!M.norm(c.w+' '+c.t).includes(bt)?body+'<br>':'';body=keep+`<span class="wcard"><b>${esc(c.w)}</b>${ipa(c.w)}<span>${esc(c.t)}</span>${c.e&&(q.learn||!ok)?`<i>${esc(c.e)}</i>`:''}</span>`;if(q.learn||!ok)setTimeout(()=>say(c.w),ok?350:600)}}
   L.state='done';
   const r=rec(q.item,ok);if(r.fix)L.fixed++;if(r.fresh&&q.src&&q.src.kind==='v')L.fresh++;
   if(ok){L.okN++;L.combo++;L.maxCombo=Math.max(L.maxCombo,L.combo);snd.ok();}
