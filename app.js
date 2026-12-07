@@ -95,7 +95,6 @@ function buildPath(){
     const n=M.weekNum(w.n),nodes=[];
     w.a.g.forEach(g=>{if(!seen.has(g)&&D.topic[g]){seen.add(g);nodes.push({id:'g-'+g,k:'g',topic:g,title:D.topic[g].t.split(' · ')[0],sub:'Gramer'})}});
     BORD.forEach(b=>{const cards=D.cards.filter(c=>c.o.some(o=>!o[4]&&o[3]===n&&o[0]===b));if(cards.length>=8)nodes.push({id:`v-${n}-${b}`,k:'v',week:n,book:b,cards,title:M.BOOK[b],sub:cards.length+' kelime'})});
-    if(nodes.length>=3)nodes.splice(2,0,{id:'c-'+n,k:'c',title:'Sandık',sub:'Sürpriz XP'});
     nodes.push({id:'r-'+n,k:'r',week:n,title:'Hafta '+w.n+' tekrarı',sub:'Karışık 15 soru'});
     const u={w,wi,n,phase:PHASE(n),nodes};UNITS.push(u);nodes.forEach(x=>{x.u=u;NODE[x.id]=x});
   });
@@ -139,23 +138,17 @@ function chrome(view){
   $('#nav').innerHTML=NAV.map(([k,t,ic])=>`<a href="#${k}" ${view===k||(k==='konular'&&view.startsWith('konu-'))?'aria-current="page"':''}><span class="ic">${ic}</span><span>${t}</span></a>`).join('')+`<a href="${GAME}"><span class="ic">${I.game}</span><span>Sınıf oyunu</span></a>`;
   $('#tabbar').innerHTML=NAV.map(([k,t,ic])=>`<a href="#${k}" ${view===k||(k==='konular'&&view.startsWith('konu-'))?'aria-current="page"':''}>${ic}<span>${t}</span></a>`).join('');
   $('#top').innerHTML=`<a href="#yol" style="display:flex;align-items:center;gap:6px;text-decoration:none;font-weight:900;color:var(--blue)">${simit('n',34)}P1 Masa</a>${statsHTML()}`;
-  $('#rail').innerHTML=statsHTML()+railCards();
+  $('#rail').innerHTML=railCards();
   wireRail($('#rail'));
 }
 function statsHTML(){
-  const fd=dn(finalDate())-dn(),st=streak(),xp=xpToday();
-  return `<div class="stats"><span class="stat fin" title="Final 1'e kalan gün">${I.flag}${fd>0?fd+' gün':fd===0?'Bugün':'Bitti'}</span>
-  <span class="stat fl ${st?'on':''}" title="Seri">${I.flame}${st}</span><span class="stat xp ${xp?'on':''}" title="Bugünkü XP">${I.bolt}${xp}</span></div>`;
+  const fd=dn(finalDate())-dn();
+  return `<div class="stats"><span class="stat fin" title="Final 1'e kalan gün">${I.flag}Final ${fd>0?fd+' gün':fd===0?'bugün':'bitti'}</span></div>`;
 }
 function railCards(){
-  const q=quests(),allDone=q.every(x=>x.p>=x.n),claimed=S.qchest[TODAY];
-  const R=readiness(),fd=dn(finalDate())-dn(),xp=xpToday(),pct=Math.min(1,xp/S.goal);
+  const R=readiness(),fd=dn(finalDate())-dn();
   const mist=Object.values(S.items).filter(it=>it.w&&it.b===0).length;
-  return `<div class="card goalring"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="${163.4*(1-pct)}" transform="rotate(-90 32 32)"/><g transform="translate(20 20)" style="color:var(--gold)">${I.bolt}</g></svg>
-   <div><b style="font-size:17px">Günlük hedef</b><p class="mute">${xp} / ${S.goal} XP${pct>=1?' · tamamlandı':''}</p></div></div>
-  <div class="card"><h3>Günlük görevler</h3>${q.map(x=>`<div class="quest"><span style="color:var(--gold)">${I.bolt}</span><div><b>${esc(x.t)}</b><div class="qb"><div class="bar"><span class="n">${x.p} / ${x.n}</span><i style="width:${x.p/x.n*100}%"></i></div><span>${claimed?I.chestOpen.replace('width="46"','width="34"'):I.chest.replace('width="46"','width="34"')}</span></div></div></div>`).join('')}
-   ${allDone&&!claimed?'<button class="b3 o full" data-act="qchest" style="margin-top:8px">Sandığı aç</button>':''}</div>
-  <div class="card fin-card"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><small style="font-weight:900;opacity:.85">Final 1 · ${fmt(finalDate())}</small><div class="big">${Math.max(0,fd)}<span style="font-size:18px"> gün</span></div></div><div style="text-align:right"><b style="font-size:28px">%${Math.round(R.all*100)}</b><div style="font-size:13px;font-weight:800;opacity:.9">hazırsın</div></div></div>
+  return `<div class="card fin-card"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><small style="font-weight:900;opacity:.85">Final 1 · ${fmt(finalDate())}</small><div class="big">${Math.max(0,fd)}<span style="font-size:18px"> gün</span></div></div><div style="text-align:right"><b style="font-size:28px">%${Math.round(R.all*100)}</b><div style="font-size:13px;font-weight:800;opacity:.9">hazırsın</div></div></div>
    <div style="display:grid;gap:6px;margin-top:12px;font-size:14px;font-weight:800">Gramer<div class="bar sm"><i style="width:${R.g*100}%"></i></div>Kelime · ${R.learned}/${R.nCards}<div class="bar sm"><i style="width:${R.v*100}%"></i></div></div>
    <button class="b3 w full sm" data-act="finalmix" style="margin-top:14px;--t:var(--coral)">Final karması · 20 soru</button></div>
   ${mist?`<div class="card game-card"><div><b style="font-size:17px">${mist} hatan bekliyor</b><p class="mute" style="font-size:14px">Yanlış yaptıklarını düzeltmek en hızlı kazanç.</p></div><button class="b3 r sm" data-act="mistakes">Düzelt</button></div>`:''}
@@ -220,10 +213,10 @@ function vPath(view){
 }
 function nodePop(btn,x){
   const m=nodeM(x),w=btn.parentElement;let body='',acts='';
-  if(x.k==='g'){body=`Gramer · ${D.topic[x.topic].qs.length} temel soru · ustalık %${Math.round(m*100)}`;acts=`<button class="b3 full" data-go="${x.id}">${m>0?'Devam et':'Başla'} +10 XP</button><button class="b3 ghost full" data-go="${x.id}" data-mode="notes">Konu anlatımı</button>`}
-  else if(x.k==='v'){const learned=x.cards.filter(c=>mast(c.key)>=2/3).length;body=`${x.cards.length} kelime · ${learned} tanesi oturdu`;acts=`<button class="b3 full" data-go="${x.id}">${m>0?'Devam et':'Başla'} +10 XP</button><button class="b3 ghost full" data-go="${x.id}" data-mode="cards">Kartlarla çalış</button>`}
+  if(x.k==='g'){body=`Gramer · ${D.topic[x.topic].qs.length} temel soru · ustalık %${Math.round(m*100)}`;acts=`<button class="b3 full" data-go="${x.id}">${m>0?'Devam et':'Başla'}</button><button class="b3 ghost full" data-go="${x.id}" data-mode="notes">Konu anlatımı</button>`}
+  else if(x.k==='v'){const learned=x.cards.filter(c=>mast(c.key)>=2/3).length;body=`${x.cards.length} kelime · ${learned} tanesi oturdu`;acts=`<button class="b3 full" data-go="${x.id}">${m>0?'Devam et':'Başla'}</button><button class="b3 ghost full" data-go="${x.id}" data-mode="cards">Kartlarla çalış</button>`}
   else if(x.k==='c'){body=m?'Bu sandığı açtın.':'Bu haftanın sürprizi.';acts=m?'':`<button class="b3 full" data-go="${x.id}">Aç</button>`}
-  else {body='Haftanın gramer konuları ve kelimeleri karışık. Bitirince kupa altına döner.';acts=`<button class="b3 full" data-go="${x.id}">Başla +15 XP</button>`}
+  else {body='Haftanın gramer konuları ve kelimeleri karışık. ';acts=`<button class="b3 full" data-go="${x.id}">Başla</button>`}
   w.insertAdjacentHTML('beforeend',`<div class="pop" data-for="${x.id}"><h4>${esc(x.title)}</h4><p>${esc(body)}</p>${acts}</div>`);
 }
 function goNode(x,mode){
@@ -352,14 +345,13 @@ function vProfile(view){
   const c=its.reduce((s,i)=>s+i.c,0),w=its.reduce((s,i)=>s+i.w,0);
   const words=D.cards.filter(x=>mast(x.key)>=2/3).length;
   const start=new Date();start.setDate(start.getDate()-34-((start.getDay()+6)%7)+6);
-  const cells=[];for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const x=S.xp[dstr(d)]||0;cells.push(`<i class="${x>=S.goal?'l3':x>=S.goal/2?'l2':x?'l1':''}" title="${dstr(d)}: ${x} XP"></i>`)}
-  view.innerHTML=`<div class="vh"><div class="row">${simit('happy',72)}<div><h1>${esc(S.name||'Profil')}</h1><p>${S.lessons} ders · en uzun seri ${Math.max(S.best,streak())} gün</p></div></div></div>
-  <div class="kpis"><div class="kpi"><span style="color:var(--flame)">${I.flame}</span><div><b>${streak()}</b><small>günlük seri</small></div></div><div class="kpi"><span style="color:var(--gold)">${I.bolt}</span><div><b>${tot}</b><small>toplam XP</small></div></div>
+  const cells=[];for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const x=S.xp[dstr(d)]||0;cells.push(`<i class="${x>=40?'l3':x>=20?'l2':x?'l1':''}" title="${dstr(d)}${x?' · çalıştın':''}"></i>`)}
+  view.innerHTML=`<div class="vh"><div class="row">${simit('happy',72)}<div><h1>${esc(S.name||'Profil')}</h1><p>${S.lessons} ders bitirdin</p></div></div></div>
+  <div class="kpis"><div class="kpi"><span style="color:var(--blue)">${I.book.replace(/26/g,'24')}</span><div><b>${D.topics.filter(x=>x.qs.reduce((s,q)=>s+mast(q.id),0)/x.qs.length>=.67).length}/${D.topics.length}</b><small>oturan konu</small></div></div>
    <div class="kpi"><span style="color:var(--green)">${I.check.replace(/34/g,'24')}</span><div><b>%${c+w?Math.round(c/(c+w)*100):0}</b><small>doğruluk</small></div></div><div class="kpi"><span style="color:var(--blue)">${I.cards.replace(/26/g,'24')}</span><div><b>${words}</b><small>oturan kelime</small></div></div></div>
-  <h2 class="sec">Son 5 hafta</h2><div class="card"><div class="heat">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(d=>`<small class="mute" style="text-align:center;font-weight:900">${d}</small>`).join('')}${cells.join('')}</div></div>
+  <h2 class="sec">Çalıştığın günler</h2><div class="card"><div class="heat">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(d=>`<small class="mute" style="text-align:center;font-weight:900">${d}</small>`).join('')}${cells.join('')}</div></div>
   <h2 class="sec">Ayarlar</h2><div class="card" style="display:grid;gap:16px">
    <label class="field">Adın (sınıf oyununda da kullanılır)<input id="pn" value="${esc(S.name)}" maxlength="18" autocomplete="off"></label>
-   <div class="field">Günlük hedef<div class="seg" role="group">${[[20,'Rahat'],[30,'Normal'],[50,'Ciddi'],[80,'Final modu']].map(([n,t])=>`<button data-goal="${n}" aria-pressed="${S.goal===n}">${t} · ${n}</button>`).join('')}</div></div>
    <div class="row"><button class="chip" id="psnd" aria-pressed="${S.sound}">Ses efektleri</button>${canSpeak?`<button class="chip" id="prate" aria-pressed="${S.rate<.9}">Yavaş telaffuz</button>`:''}</div></div>
   <h2 class="sec">İlerlemeni taşı</h2><div class="card" style="display:grid;gap:12px"><p class="mute">İlerlemen sadece bu tarayıcıda duruyor. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
    <div class="row"><button class="b3 w sm" id="pexp">Kodu kopyala</button><button class="b3 w sm" id="pimp">Kod yapıştır</button><button class="b3 ghost sm" id="preset" style="--t:var(--red)">Sıfırla</button></div><textarea id="pcode" rows="3" hidden placeholder="Kodu buraya yapıştır"></textarea><button class="b3 sm" id="pload" hidden>Yükle</button></div>`;
@@ -371,7 +363,7 @@ function vProfile(view){
     if(b.id==='pexp'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Kod kopyalandı')).catch(()=>{const t=$('#pcode');t.hidden=false;t.value=code;t.select()})}
     if(b.id==='pimp'){$('#pcode').hidden=false;$('#pload').hidden=false;$('#pcode').value='';$('#pcode').focus()}
     if(b.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o.items)throw 0;S=Object.assign({},DEF,o);save();toast('İlerleme yüklendi');render()}catch(_){toast('Kod okunamadı')}}
-    if(b.id==='preset')confirmBox('Tüm ilerleme silinsin mi?','XP, seri, kelime ve konu ustalığı sıfırlanır. Geri alınamaz.','Sil',()=>{S=Object.assign({},DEF,{ob:true,name:S.name});save();render()});
+    if(b.id==='preset')confirmBox('Tüm ilerleme silinsin mi?','Kelime ve konu ustalığın, hataların sıfırlanır. Geri alınamaz.','Sil',()=>{S=Object.assign({},DEF,{ob:true,name:S.name});save();render()});
   };
 }
 
@@ -439,7 +431,7 @@ function keys(e){if(!L||$('#leave'))return;const tag=(e.target.tagName||'').toLo
   if(e.key==='Enter'){const b=$('#lmain');if(b&&!b.disabled){e.preventDefault();b.click()}return}
   if(tag==='input'||tag==='textarea')return;
   const n=parseInt(e.key);if(n>=1&&n<=9){const o=$$('#lq .opt,#lq .tok:not(.ghost)')[n-1];if(o&&L.state==='ask')o.click()}}
-function prog(){$('#lp').style.width=(Math.min(L.okN,L.total)/L.total*100)+'%';$('#lc').innerHTML=L.combo>=2?`${I.flame}${L.combo}`:''}
+function prog(){$('#lp').style.width=(Math.min(L.okN,L.total)/L.total*100)+'%';$('#lc').innerHTML=`${Math.min(L.okN,L.total)}/${L.total}`}
 
 function foot(mode,data){
   const f=$('#lf');f.className='lfoot'+(mode==='ok'?' ok':mode==='no'?' no':'');
@@ -507,7 +499,7 @@ function check(skip){
   else if(q.t==='order'){const got=(L.ans||[]).map(k=>L.toks[k].t).join(' ');ok=!skip&&M.norm(got)===M.norm(q.toks.join(' '));if(!ok)body=`<b>${esc(q.toks.join(' '))}</b>`;if(ok)L.orderOk++}
   L.state='done';
   const r=rec(q.item,ok);if(r.fix)L.fixed++;if(r.fresh&&q.src&&q.src.kind==='v')L.fresh++;
-  if(ok){L.okN++;L.combo++;L.maxCombo=Math.max(L.maxCombo,L.combo);snd.ok();if(L.combo>0&&L.combo%5===0){setTimeout(()=>{snd.combo();burst(L.combo+' ÜST ÜSTE!')},250)}}
+  if(ok){L.okN++;L.combo++;L.maxCombo=Math.max(L.maxCombo,L.combo);snd.ok();}
   else{L.wrongN++;L.combo=0;snd.no();if(!q.retry){L.qs.push(Object.assign({},q,{retry:true}))}}
   prog();foot(ok?'ok':'no',{title,body});
 }
@@ -529,12 +521,9 @@ function finish(){
   const st=streak();
   const tile=(c,t,v,ic)=>`<div class="tile" style="--c:${c}"><small>${t}</small><b>${ic}${v}</b></div>`;
   const screens=[];
-  screens.push(`<div class="fin">${simit(perfect?'cheer':'happy',150)}<h1>${perfect?'Hatasız ders!':'Ders tamamlandı!'}</h1><p class="mute">${esc(L.meta.title||'')}</p>
-   <div class="tiles">${tile('var(--gold)','Toplam XP',xp,I.bolt.replace(/24/g,'22'))}${tile('var(--green)','Doğruluk','%'+acc,'')}${tile('var(--blue)','Süre',Math.floor(secs/60)+':'+pad(secs%60),'')}</div>
-   ${L.maxCombo>=3?`<p class="mute">En uzun seri: <b style="color:var(--flame)">${L.maxCombo} üst üste</b></p>`:''}</div>`);
-  if(first){const wk=[];const d=new Date();const dow=(d.getDay()+6)%7;for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()-dow+i);wk.push([TRD[x.getDay()],S.xp[dstr(x)]>0,i===dow])}
-    screens.push(`<div class="fin"><div class="flamebig"><span style="color:var(--flame)">${I.flame.replace(/24/g,'120')}</span>${st}</div><h1 style="color:var(--flame)">${st===1?'Seri başladı!':st+' günlük seri!'}</h1><p class="mute">${st===1?'Yarın da bir ders bitir, alev sönmesin.':'Her gün bir ders yeter. Finale kadar bırakma.'}</p><div class="weekrow">${wk.map(([n,on,t])=>`<span>${n}<i class="${on?'on':''} ${t?'today':''}">${on?I.check.replace(/34/g,'18'):''}</i></span>`).join('')}</div></div>`)}
-  if(qDone){const q=quests();screens.push(`<div class="fin">${simit('cheer',120)}<h1 style="color:var(--gold-d)">Görev tamamlandı!</h1><div class="card" style="width:100%;text-align:left">${q.map(x=>`<div class="quest"><span style="color:var(--gold)">${I.bolt}</span><div><b>${esc(x.t)}</b><div class="qb"><div class="bar"><span class="n">${x.p} / ${x.n}</span><i style="width:${x.p/x.n*100}%"></i></div><span>${I.chest.replace('width="46"','width="34"')}</span></div></div></div>`).join('')}</div>${q.every(x=>x.p>=x.n)?'<p class="mute">Üç görev de bitti. Sandığını yol ekranında aç.</p>':''}</div>`)}
+  screens.push(`<div class="fin">${simit(perfect?'cheer':'happy',150)}<h1>${perfect?'Hatasız bitirdin!':'Ders bitti'}</h1><p class="mute">${esc(L.meta.title||'')}</p>
+   <div class="tiles">${tile('var(--gold)','Doğru',L.okN-(L.qs.filter(q=>q.t==='intro').length),'')}${tile('var(--green)','Doğruluk','%'+acc,'')}${tile('var(--blue)','Süre',Math.floor(secs/60)+':'+pad(secs%60),'')}</div>
+   ${L.wrongN?'<p class="mute">Yanlış yaptıkların Tekrar sekmesine eklendi.</p>':''}</div>`);
   let si=0;const lq=$('#lq');
   const step=()=>{if(si>=screens.length){closeLesson();return}lq.innerHTML=screens[si];lq.style.animation='none';lq.offsetWidth;lq.style.animation='up .3s ease-out';si++;
     const f=$('#lf');f.className='lfoot';f.innerHTML=`<div class="in"><span></span><button class="b3 g" id="lmain">Devam et</button></div>`;$('#lmain').onclick=step;$('#lmain').focus()};
