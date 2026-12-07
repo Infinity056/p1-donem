@@ -212,7 +212,7 @@ async function nextQ(){
   else body=`<div class="typebig"><span>Cevabını telefonuna yaz</span>${q.hint&&q.hint.startsWith('Seçenekler')?`<span class="mute">${esc(q.hint)}</span>`:''}</div>`;
   app.innerHTML=`<div class="qhost"><div class="qtop"><span class="tag">Soru <b>&nbsp;${H.i+1}&nbsp;</b> / ${H.qs.length} · ${KIND[q.t]}${q.topic?' · '+esc(q.topic.split(' · ')[0]):''}</span><button class="b3 ghost sm" id="skip">Süreyi bitir</button></div>
    <div class="qmid"><div class="timer" id="tm"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle id="tbar" cx="65" cy="65" r="${R}" fill="none" stroke="#ffc533" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" transform="rotate(-90 65 65)"/></svg><b id="tmn">${T}</b></div>
-    <div class="qtext"><small>${esc(q.p)}</small>${q.s?qfmt(q.s):(q.t==='order'?'Cümleyi kur':'')}</div><div class="ansn" id="ansn"><b>0</b><span>cevap</span></div></div>
+    <div class="qtext"><small>${esc(q.p)}</small>${q.s?qfmt(q.s):(q.t==='order'?'Kelimeleri doğru sıraya diz':'')}</div><div class="ansn" id="ansn"><b>0</b><span>cevap</span></div></div>
    ${body}<div class="pbar"><i id="pbar"></i></div></div>`;
   $('#skip').onclick=reveal;
   await wait(RM?0:450);H.t0=Date.now();broadcast(pl=>qMsg(pl));
