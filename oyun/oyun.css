@@ -228,3 +228,6 @@ select,.inp{background:var(--bg2);border:2px solid var(--line);border-radius:12p
 .qtop,.qhost>.qtop{padding-right:60px}
 .finlist{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;z-index:6;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(1100px,94vw);animation:tilein .5s both}
 .finlist span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border-radius:12px;padding:4px 10px 4px 4px;font-size:17px}
+.spot{position:absolute;left:-140px;width:280px;height:120vh;background:linear-gradient(to top,rgba(255,224,130,.35),rgba(255,224,130,.12) 45%,transparent);clip-path:polygon(28% 100%,72% 100%,100% 0,0 0);transform-origin:50% 100%;animation:spotin .5s ease-out;pointer-events:none;z-index:0}
+.spot::after{content:"";position:absolute;left:18%;right:18%;bottom:-10px;height:22px;border-radius:50%;background:rgba(255,224,130,.45);filter:blur(6px)}
+@keyframes spotin{from{opacity:0;transform:scaleX(.4)}}

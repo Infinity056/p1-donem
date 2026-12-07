@@ -322,14 +322,23 @@ async function finale(){
     const p=order[k],rank=n-k;
     const el=document.createElement('div');el.className='stack-item';el.style.bottom=(k*step)+'px';el.style.marginLeft=(-size/2)+'px';el.style.zIndex=k+1;
     el.innerHTML=`<div class="body">${A.svg(p.av,size,{noShadow:k>0})}</div><div class="who ${k%2?'l':''}"><span class="rk">${rank}.</span><b>${esc(p.name)}</b><span style="opacity:.8">${scoreLabel(p)}</span></div>`;
-    cam.append(el);items.push(el);
+    items.push(el);
     const dramatic=rank<=3,quick=n>10&&rank>5;
-    if(dramatic){$('#ttl').textContent=rank+'. sırada…';snd.drum();await wait(RM?100:1300)}
-    const fromX=(k%2?-1:1)*(W*.45),peak=-(size*1.6);
-    if(!RM)el.animate([{transform:`translate(${fromX}px,${peak*.4}px) rotate(${k%2?-20:20}deg)`},{transform:`translate(${fromX*.35}px,${peak}px) rotate(${k%2?-8:8}deg)`,offset:.55},{transform:'none'}],{duration:quick?420:700,easing:'cubic-bezier(.35,.1,.4,1)'});
     const topY=k*step+size;cam.style.transform=`translateY(${Math.max(0,topY-Hh*.55)}px)`;
-    await wait(RM?0:(quick?400:680));
-    snd.land();const body=el.querySelector('.body');body.classList.add('squash');
+    if(dramatic){
+      $('#ttl').textContent=rank+'. sırada…';snd.drum();
+      const sp=document.createElement('div');sp.className='spot';sp.style.bottom=(k*step)+'px';cam.append(sp);
+      await wait(RM?100:1400);
+      cam.append(el);
+      if(!RM)el.animate([{transform:`translateY(${-Hh}px) rotate(${k%2?-14:14}deg)`,opacity:1},{transform:'translateY(-14px) rotate(0)',offset:.78},{transform:'none'}],{duration:620,easing:'cubic-bezier(.55,0,.9,.55)',fill:'backwards'});
+      setTimeout(()=>sp.remove(),RM?0:1500);
+    }else{
+      cam.append(el);
+      const fromX=(k%2?-1:1)*(W*.45),peak=-(size*1.6);
+      if(!RM)el.animate([{transform:`translate(${fromX}px,${peak*.4}px) rotate(${k%2?-20:20}deg)`},{transform:`translate(${fromX*.35}px,${peak}px) rotate(${k%2?-8:8}deg)`,offset:.55},{transform:'none'}],{duration:quick?420:700,easing:'cubic-bezier(.35,.1,.4,1)',fill:'backwards'});
+    }
+    await wait(RM?0:(quick?400:dramatic?600:680));
+    snd.land();if(dramatic&&!RM)cam.animate([{translate:'0 0'},{translate:'0 6px'},{translate:'0 -3px'},{translate:'0 0'}],{duration:260});const body=el.querySelector('.body');body.classList.add('squash');
     items.slice(Math.max(0,k-3),k).forEach(it=>{const b=it.querySelector('.body');b.classList.remove('squash');void b.offsetWidth;b.classList.add('squash')});
     if(dramatic)fx.burst(60,.5,.35);
     await wait(RM?0:(quick?120:dramatic?600:380));
@@ -474,5 +483,11 @@ function showPQ(m){
 /* ---------- başlat ---------- */
 const pin=params.get('pin');
 if(pin!=null){playerJoin(pin.replace(/\D/g,''))}
+else if(params.get('demo')==='kule'){/* tören önizlemesi: ?demo=kule[&n=12] */
+  H.C=Object.assign({},DEFC,{mode:'klasik'});const N=Math.max(2,Math.min(30,+(params.get('n')||12)));
+  ['Elif','Kerem','Ayşe','Musa','Zeynep','Arda','Seza','Ece','Yazgan','Mert','Defne','Can','Nil','Ozan','Ada','Efe','İpek','Kaan','Lara','Deniz'].slice(0,N).forEach((nm,i)=>{const p=newPlayer('d'+i,nm);p.score=7000-i*430-Math.floor(Math.random()*200);H.players.set(p.pid,p)});
+  app.innerHTML=`<div class="screen"><span class="tag">Önizleme</span><h1>Kule töreni</h1><p class="mute">${N} örnek oyuncu</p><button class="b3 g big" id="dgo">Töreni başlat</button></div>`;
+  $('#dgo').onclick=()=>{snd.unlock();finale()};
+}
 else M.load('../').then(d=>{D=d;hostSetup()}).catch(err=>{app.innerHTML=`<div class="screen"><h2>Sorular yüklenemedi</h2><p class="mute">${esc(err.message)}</p></div>`});
 }
