@@ -377,13 +377,14 @@ function chestFx(t,s){const l=$('#layer');l.innerHTML=`<div class="modal"><div c
 
 /* ---------- kartlar ---------- */
 function flashcards(cards,title){
-  let list=M.shuffle(cards).slice(0,60),i=0,ok=0;const l=$('#layer');
-  const draw=()=>{if(i>=list.length){l.innerHTML=`<div class="lesson"><div></div><div class="lbody"><div class="fin">${simit('cheer',140)}<h1>Kartlar bitti</h1><p class="mute">${ok} / ${list.length} kelimeyi bildin. Bilmediklerin tekrar listene eklendi.</p><button class="b3 full" data-x>Tamam</button></div></div><div></div></div>`;$('[data-x]',l).onclick=()=>{l.innerHTML='';render()};return}
+  let list=M.shuffle(cards).slice(0,60),i=0,ok=0,drawn=false;const l=$('#layer');
+  const draw=()=>{if(i>=list.length){l.innerHTML=`<div class="lesson still"><div></div><div class="lbody"><div class="fin">${simit('cheer',140)}<h1>Kartlar bitti</h1><p class="mute">${ok} / ${list.length} kelimeyi bildin. Bilmediklerin tekrar listene eklendi.</p><button class="b3 full" data-x>Tamam</button></div></div><div></div></div>`;$('[data-x]',l).onclick=()=>{l.innerHTML='';render()};return}
     const c=list[i];
-    l.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" data-x aria-label="Kapat">${I.x}</button><div class="bar lprog"><i style="width:${i/list.length*100}%"></i></div><span class="combo" style="color:var(--mute)">${i+1}/${list.length}</span></div>
-    <div class="lbody"><div class="lin"><span class="qtag">${esc(title)}</span><div class="flash"><div class="fc" id="fc"><div><span class="w">${esc(c.w)}</span><span class="mute">${esc(c.p)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}<small class="mute">Çevirmek için dokun</small></div>
+    l.innerHTML=`<div class="lesson${drawn?' still':''}"><div class="lhead"><button class="x" data-x aria-label="Kapat">${I.x}</button><div class="bar lprog"><i style="width:${i/list.length*100}%"></i></div><span class="combo" style="color:var(--mute)">${i+1}/${list.length}</span></div>
+    <div class="lbody"><div class="lin"><span class="qtag">${esc(title)}</span><div class="flash${drawn?' nextc':''}"><div class="fc" id="fc"><div><span class="w">${esc(c.w)}</span><span class="mute">${esc(c.p)}</span>${canSpeak?`<button class="spk" data-say aria-label="Dinle">${I.spk}</button>`:''}<small class="mute">Çevirmek için dokun</small></div>
       <div class="back"><b style="font-size:24px">${esc(c.t)}</b>${c.F.length?`<div class="forms" style="justify-content:center">${c.F.map(([k,w])=>`<span><b>${esc(M.FL[k]||k)}</b>${esc(w)}</span>`).join('')}</div>`:''}${c.e?`<span class="ex">${esc(c.e)}</span>`:''}</div></div></div></div></div>
     <div class="lfoot"><div class="in"><button class="b3 r" data-k="0" style="flex:1">Tekrar</button><button class="b3 g" data-k="1" style="flex:1">Biliyorum</button></div></div></div>`;
+    drawn=true;
     $('#fc').onclick=e=>{if(e.target.closest('[data-say]')){say(c.w);return}$('#fc').classList.toggle('flip')};
     $('[data-x]',l).onclick=()=>{save();l.innerHTML='';render()};
     $$('[data-k]',l).forEach(b=>b.onclick=()=>{const k=+b.dataset.k;rec(c.key,!!k);if(k){ok++;snd.ok()}else{snd.no();list.push(c)}i++;save();draw()});

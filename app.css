@@ -333,3 +333,6 @@ button,a,summary,label{touch-action:manipulation}
 .wdet{position:relative;padding-top:2px}
 .wdet .spk{position:absolute;right:12px;top:-46px}
 .qtag{text-transform:none;letter-spacing:0;font-size:15px}
+.lesson.still{animation:none}
+.flash.nextc{animation:nextc .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes nextc{from{opacity:0;transform:translateX(36px)}}
