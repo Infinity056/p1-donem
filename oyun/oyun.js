@@ -83,7 +83,7 @@ const PK=[
 ];
 const ROLE=['Topic sentence','Ana fikir','Açıklama / örnek','Concluding sentence'];
 function packPool(id){const Y=window.YAZ||{},O=window.OKU||[],out=[];const G={kind:'g'};
-  if(id==='tuzak')(Y.TRAPS||[]).forEach((x,k)=>{const o=shuffle([x[1],x[2]]);out.push({t:'mc',item:'pk:t'+k,p:'Hangisi doğru?',s:'',o,a:o.indexOf(x[2]),w:x[3],topic:'Gramer tuzağı',src:G})});
+  if(id==='tuzak')(Y.TRAPS||[]).forEach((x,k)=>{const o=shuffle([x[1],x[2]]);out.push({t:'mc',item:'pk:t'+k,p:'Gramer tuzağı',s:'Hangi cümle doğru?',o,a:o.indexOf(x[2]),w:x[3],topic:'Gramer tuzağı',src:G})});
   if(id==='kod'){const RX=/\{([^|}]*)\|([^|}]*)\|([^|}]*)\|([^}]*)\}/g;const all=[];
     (Y.HATA||[]).forEach(h=>all.push(...[...h.x.matchAll(RX)].map(m=>m[2])));const codes=[...new Set(all)];
     (Y.HATA||[]).forEach((h,hi)=>{const ms=[...h.x.matchAll(RX)];ms.forEach((m,mi)=>{let j=-1;const txt=h.x.replace(RX,(...a)=>{j++;return j===mi?'⟪'+a[1]+'⟫':a[1]});
@@ -499,7 +499,7 @@ function showPQ(m){
   const pw=m.pw?`<div class="pw">${m.pw.x2?'<button data-pw="x2" aria-pressed="false">2x puan</button>':''}${m.pw.ff&&m.kind==='mc'&&m.o&&m.o.length>=3?'<button data-pw="ff">Yarı yarıya</button>':''}${m.pw.sh?'<button data-pw="sh" aria-pressed="false">Kalkan</button>':''}</div>`:'';
   const head=`<div class="phead"><span class="tag ${m.gold?'goldtag':''}">${m.gold?'★ 2x · ':''}Soru ${m.i+1}/${m.n}</span><span class="peye">Soru tahtada</span><span class="tag ptm" id="ptm">${Math.ceil(m.left/1000)}</span></div>`;
   let body='';
-  if(m.kind==='mc'||m.kind==='tf')body=`<div class="ptiles ${m.o.some(o=>o.length>34)?'one':''} n${m.o.length}">${m.o.map((o,k)=>`<button class="ptile t${k}" data-k="${k}"><span class="L">${mark(m.kind,k)}</span><span class="pt">${esc(o)}</span></button>`).join('')}</div>`;
+  if(m.kind==='mc'||m.kind==='tf')body=`<div class="ptiles n${m.o.length}">${m.o.map((o,k)=>`<button class="ptile t${k}" data-k="${k}" aria-label="${m.kind==='tf'?(k?'Yanlış':'Doğru'):'Şık '+LET[k]}"><span class="L">${mark(m.kind,k)}</span></button>`).join('')}</div>`;
   else if(m.kind==='type')body=`<form id="tf" style="display:grid;gap:10px"><input class="inp" id="tx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tahtadaki soruya cevabını yaz" style="font-size:22px;text-align:center;min-height:60px">${m.hint?`<p class="mute">${esc(m.hint)}</p>`:''}<button class="b3 g big">Gönder</button></form>`;
   else body=`<div class="pline" id="pl"></div><div class="ptok" id="pt">${m.toks.map((x,k)=>`<button data-k="${k}">${esc(x.t)}</button>`).join('')}</div><div style="display:flex;gap:10px;justify-content:center"><button class="b3 ghost" id="clr">Temizle</button><button class="b3 g" id="osend" disabled>Gönder</button></div>`;
   pscreen(`<div class="pqw ${m.kind}">${head}${pw}${body}</div>`);
