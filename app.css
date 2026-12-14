@@ -845,3 +845,35 @@ a.tl-c:hover{border-color:var(--line2)}
 .tl li.done .tl-t b{text-decoration:line-through;text-decoration-color:var(--green);text-decoration-thickness:2px;color:var(--mute)}
 .tl li.done .tl-c p{display:none}
 .tl-go{display:grid;font-size:0}
+
+/* 14 Ara · Reading setleri (MC2 tarzı) */
+a.oku-c{color:inherit;text-decoration:none;transition:transform .12s}
+a.oku-c:hover{transform:translateY(-2px)}
+a.oku-c:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.oku-c .rec-lv{background:var(--violet)}
+.oku-c b{font-family:'Literata',Georgia,serif;font-weight:700}
+.oku-c p{font-weight:600}
+.oku-u .sec{margin-bottom:10px}
+.oku-h{padding:16px 18px;border-radius:18px;background:var(--card);border:2px solid var(--edge);border-left:10px solid var(--violet);margin-bottom:12px}
+.oku-h small{color:var(--violet);font-weight:900}
+.oku-h h2{font-family:'Literata',Georgia,serif;font-size:clamp(22px,6vw,28px);line-height:1.15;margin:4px 0 10px}
+.oku-m{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mute);font-weight:800;font-size:14px}
+.oku-m .chip{margin-left:auto}
+.oku-t{padding-left:20px}
+.oku-t p{position:relative;font-family:'Literata',Georgia,serif;font-size:17.5px;line-height:1.7;margin:0 0 14px;padding:4px 6px 4px 34px;border-radius:8px;scroll-margin:90px}
+.oku-t .pn{position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff;font:900 13px/1 system-ui,sans-serif}
+.oku-t p.hl{animation:okuhl 2.2s ease-out}
+@keyframes okuhl{0%,40%{background:#fff1a8}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.oku-t p.hl{animation:none;background:#fff1a8}}
+.oku-tbl{margin:6px 0 4px;overflow-x:auto;scroll-margin:90px;border-radius:8px}
+.oku-tbl.hl{animation:okuhl 2.2s ease-out}
+.oku-tbl table{border-collapse:collapse;min-width:260px;font:700 15px/1.3 system-ui,sans-serif}
+.oku-tbl caption{text-align:left;font-weight:900;padding:4px 0 8px;color:var(--ink)}
+.oku-tbl th,.oku-tbl td{border:2px solid var(--edge);padding:7px 10px;text-align:left}
+.oku-tbl th{background:var(--violet);color:#fff}
+.oku-qh{margin:22px 0 8px}
+.exq .qtag{font-size:12px;margin-bottom:2px}
+.exw .ev{margin-left:6px;vertical-align:middle}
+.qtip{margin-top:6px}
+.oku-tips dt{font-weight:900;text-decoration:none}
+@media (max-width:480px){.oku-t{padding:12px 10px 12px 14px}.oku-t p{font-size:16.5px;padding-left:30px}.oku-m .chip{margin-left:0}}
