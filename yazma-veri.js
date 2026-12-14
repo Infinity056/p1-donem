@@ -743,5 +743,121 @@ const HOCA_NOT = [
  'Verilen fikir maddelerini aynen kopyalama: cümleye çevir ve her birine açıklama/örnek ekle.'
 ];
 
-return {TYPES,FR,MODELS,IDEAS,DRILLS,RUBRIC,TRAPS,SCOPE,PLAN,EXAM,CODES,HOCA_NOT,SYN,WF,WFQ};
+/* 14 Ara · P1 kitaplarına dayalı ek Writing içeriği (MC2 Unit 1–4, CC Booklet okumaları) */
+const MODELS_EK = {
+ cause:[
+  {t:'Why people move from villages to cities',p:'MC2 Unit 4 · Population Change',s:[
+   'T:There are several reasons why many people move from villages to big cities.',
+   'M:The main reason is work.',
+   'D:In most villages, the only jobs are in farming, and farming does not bring a regular income.',
+   'D:In cities, however, there are factories, offices, shops and hospitals, so people can find jobs with a monthly salary.',
+   'M:Another reason is education.',
+   'D:Villages usually have only a small primary school, while cities have high schools and universities.',
+   'D:For this reason, many families move to the city so that their children can get a better education.',
+   'M:Finally, cities offer better services.',
+   'D:For example, a person who lives in a village may have to travel for hours to see a specialist doctor, but in a city there is a hospital in almost every district.',
+   'C:In conclusion, jobs, education and better services are the main reasons why people leave their villages and move to cities.']},
+  {t:'Why young people do not read printed newspapers',p:'MC2 Unit 1 · The News Media',s:[
+   'T:There are three main reasons why young people do not read printed newspapers today.',
+   'M:First, news on the internet is free.',
+   'D:A printed newspaper costs money every day, but students can read the same news on websites and apps without paying anything.',
+   'M:Second, online news is faster.',
+   'D:A newspaper reports what happened yesterday, while news websites and social media share an event a few minutes after it happens.',
+   'D:For instance, when there is an earthquake, young people learn about it from their phones long before the next morning’s paper arrives.',
+   'M:Finally, young people prefer short and visual content.',
+   'D:They are used to videos, photos and short posts, so long articles on paper seem boring and difficult to them.',
+   'C:To sum up, because online news is free, fast and visual, printed newspapers are not popular among young people anymore.']}
+ ],
+ effect:[
+  {t:'Effects of studying abroad',p:'MC2 Unit 2 · Education',s:[
+   'T:Studying abroad has several positive effects on students.',
+   'M:First of all, it improves their foreign language skills.',
+   'D:Students have to use the language every day at school, in shops and with their roommates.',
+   'D:As a result, they speak more fluently and understand native speakers more easily after a few months.',
+   'M:Another effect is that students become more independent.',
+   'D:They live far away from their families, so they have to cook, pay their bills and solve their own problems.',
+   'M:Finally, studying abroad can help students find a better job in the future.',
+   'D:Many international companies prefer to hire graduates who have lived in another country because these people can communicate with different cultures.',
+   'C:In short, studying abroad helps students improve their language, become independent and have better career opportunities.']},
+  {t:'Effects of working from home',p:'MC2 Unit 3 · The World of Business',s:[
+   'T:Working from home has both positive and negative effects on employees.',
+   'M:One positive effect is that employees save time and money.',
+   'D:They do not have to travel to the office every day, so they do not spend hours in traffic or pay for transport.',
+   'D:For example, an employee who used to spend two hours on the bus can use this time to rest or to spend with the family.',
+   'M:On the other hand, working from home can make people feel lonely.',
+   'D:They do not see their colleagues, and they miss the short conversations they used to have during coffee breaks.',
+   'M:Another negative effect is that it becomes difficult to separate work and private life.',
+   'D:Because the laptop is always at home, many people answer emails late at night and do not have enough time to relax.',
+   'C:In conclusion, working from home saves time and money, but it can also cause loneliness and longer working hours.']},
+  {t:'Effects of rapid population growth on a city',p:'MC2 Unit 4 · Population Change',s:[
+   'T:Rapid population growth has several negative effects on a city.',
+   'M:The first effect is heavy traffic.',
+   'D:When thousands of new people move to a city every year, the number of cars increases much faster than the number of roads.',
+   'D:As a result, people spend hours in traffic jams every morning and evening.',
+   'M:The second effect is a shortage of housing.',
+   'D:There are not enough apartments for everyone, so rents become very high and some families have to live in small, crowded homes.',
+   'M:Finally, public services cannot meet the needs of the population.',
+   'D:For instance, schools become overcrowded, and patients have to wait for weeks to see a doctor at a public hospital.',
+   'C:In short, rapid population growth causes traffic, housing problems and poor public services in a city.']}
+ ],
+ ps:[
+  {t:'Fake news on social media',p:'MC2 Unit 1 · Citizen Journalism · Booklet: Media Literacy',s:[
+   'T:Fake news on social media is a serious problem today, but there are several ways to solve it.',
+   'M:First, schools should teach media literacy.',
+   'D:If students learn how to check the source of a story and compare it with other reliable websites, they will not believe everything they see online.',
+   'M:Second, social media companies must do more to stop fake news.',
+   'D:For example, they can label posts that contain false information and remove accounts that share fake stories again and again.',
+   'M:Finally, users should think before they share a post.',
+   'D:Many people share shocking news immediately without reading it carefully, so a few seconds of checking can stop false information from spreading.',
+   'C:In conclusion, if schools, social media companies and users work together, the problem of fake news can be reduced.']},
+  {t:'Overcrowded classrooms',p:'MC2 Unit 2 · Education',s:[
+   'T:Overcrowded classrooms are a common problem in many schools, and there are a few possible solutions to it.',
+   'M:One solution is to build new schools in crowded areas.',
+   'D:If the government opens new schools in districts where the population is growing quickly, the number of students in each class will decrease.',
+   'M:Another solution is to hire more teachers.',
+   'D:With more teachers, schools can divide large classes into two smaller groups, so each student can get more attention.',
+   'M:Finally, schools can use technology to support learning.',
+   'D:For instance, students can watch some lessons online and come to school for discussions and practice, which makes classrooms less crowded.',
+   'C:To conclude, building new schools, hiring more teachers and using technology can help solve the problem of overcrowded classrooms.']},
+  {t:'Housing problems in big cities',p:'MC2 Unit 4 · Challenges Facing the World’s Cities',s:[
+   'T:Many people in big cities cannot find affordable homes, but this problem can be solved in several ways.',
+   'M:First, the government should build low-cost apartments.',
+   'D:These apartments can be rented to young people and low-income families at a lower price than private homes.',
+   'M:Second, empty buildings can be turned into homes.',
+   'D:In many cities, old offices and factories are not used anymore, so they can be changed into apartments instead of building new ones.',
+   'M:Finally, companies can be encouraged to open offices in smaller towns.',
+   'D:If people can find good jobs outside big cities, fewer people will move to them, and rents will not rise so quickly.',
+   'C:In conclusion, low-cost apartments, the use of empty buildings and jobs in smaller towns can help solve housing problems in big cities.']}
+ ]
+};
+const EXAM_EK = [
+ {ty:'cause',p:'Write a paragraph about the reasons why people move from villages to cities.',ideas:['job opportunities','better education','health services'],job:'Explain why this happens. Develop each reason with specific details or realistic examples.'},
+ {ty:'cause',p:'Write a paragraph about why young people do not read printed newspapers.',ideas:['free online news','speed of social media','short and visual content'],job:'Explain the reasons. Support each reason with a detail or an example.'},
+ {ty:'effect',p:'Write a paragraph discussing the effects of studying abroad on students.',ideas:['language skills','independence','career opportunities'],job:'Show the connection between the cause and the results. Develop each effect with specific details or realistic examples.'},
+ {ty:'effect',p:'Write a paragraph discussing the effects of working from home.',ideas:['saving time and money','loneliness','work and private life'],job:'Explain each effect and give an example.'},
+ {ty:'effect',p:'Write a paragraph about the effects of rapid population growth on a city.',ideas:['traffic','housing','schools and hospitals'],job:'Show how population growth leads to each result.'},
+ {ty:'ps',p:'Fake news spreads very quickly on social media. Write a paragraph offering solutions to this problem.',ideas:['media literacy at school','social media companies','careful users'],job:'Define the problem briefly, then explain how each solution will solve it.'},
+ {ty:'ps',p:'Write a paragraph offering solutions to the problem of overcrowded classrooms.',ideas:['new schools','more teachers','online lessons'],job:'Explain how each solution will reduce the problem.'},
+ {ty:'ps',p:'Many people in big cities cannot find affordable homes. Write a paragraph offering solutions to this problem.',ideas:['low-cost apartments','using empty buildings','jobs in smaller towns'],job:'Explain each solution and how it will help.'}
+];
+const IDEAS_EK = [
+ ['cause','Why do people move from villages to cities? (MC2 U4)',[['jobs with a regular salary','factories, offices, hospitals'],['better education','high schools and universities'],['better services','a specialist doctor in every district']]],
+ ['cause','Why don’t young people read printed newspapers? (MC2 U1)',[['online news is free','apps and websites'],['social media is faster','an earthquake on your phone in minutes'],['short, visual content','videos and photos instead of long articles']]],
+ ['effect','Effects of studying abroad (MC2 U2)',[['better language skills','using the language every day'],['more independence','cooking, bills, own problems'],['better jobs','international companies']]],
+ ['effect','Effects of working from home (MC2 U3)',[['+ saves time and money','no traffic, no transport costs'],['− loneliness','no coffee-break chats'],['− work never ends','emails late at night']]],
+ ['effect','Effects of rapid population growth on a city (MC2 U4)',[['traffic jams','more cars than roads'],['housing shortage','high rents, crowded homes'],['poor public services','crowded schools, long hospital waits']]],
+ ['ps','Fake news on social media (MC2 U1 · Media Literacy)',[['media literacy lessons','check the source, compare'],['action by social media companies','label or remove false posts'],['think before you share','a few seconds of checking']]],
+ ['ps','Overcrowded classrooms (MC2 U2)',[['build new schools','growing districts'],['hire more teachers','split big classes'],['use technology','some lessons online']]],
+ ['ps','Housing problems in big cities (MC2 U4)',[['low-cost apartments','for young people and low-income families'],['use empty buildings','old offices and factories'],['jobs in smaller towns','fewer people move to big cities']]]
+];
+/* Hata avı: syllabus gramerine (hafta 1–12) göre öğrenci paragrafları. {yanlış|KOD|doğru|neden} */
+const HATA = [
+ {t:'Why people move to cities',p:'Cause · MC2 Unit 4',x:'There are several reasons why people move from villages to cities. First, {there is|SVA|there are|Çoğul isim (many job opportunities) → there are.} many job opportunities in cities. People can work in {factory|ART|a factory|Tekil sayılabilir isimden önce a/an gerekir.} or in an office and earn a regular salary. Second, cities have {more better|NN|better|better zaten karşılaştırma; more fazla.} schools than villages. Parents want {that their children get|WW|their children to get|want + nesne + to + fiil.} a good education. Finally, {because of hospitals are|WW|because hospitals are|because + cümle (özne + fiil); because of + isim.} closer, people feel safer in cities. To conclude, jobs, education and health services {is|SVA|are|Üç ayrı özne (and ile bağlı) → çoğul fiil.} the main reasons for moving to cities.'},
+ {t:'Effects of social media on students',p:'Effect · MC2 Unit 1',x:'Social media has several effects on university students. First, it {affect|SVA|affects|Tekil özne (it) → fiile -s.} their sleep. Many students check their phones in bed, so they {doesn’t|SVA|don’t|they → don’t.} sleep enough. Second, social media can be {a waste time|^|a waste of time|a waste of + isim: “a waste of time”.}. Students {have spent|WW|spend|Genel alışkanlık → present simple.} hours on videos instead of studying. Another effect is that some students feel {depress|WWF|depressed|-ed sıfat: kişinin hissettiği duygu.} when they compare their lives with other people’s posts. In short, social media affects students’ sleep, time and {happy|WWF|happiness|İsim gerekiyor (sleep, time and …).}.'},
+ {t:'Fake news',p:'Problem–solution · Booklet: Media Literacy',x:'Fake news is {the serious problem|ART|a serious problem|İlk kez söz edilen, genel bir sorun → a.} today. One solution is media literacy lessons. If students {will learn|WW|learn|If cümlesinde present simple; will ana cümlede.} how to check a source, they will not believe every post. Another solution is that social media companies {should to remove|NN|should remove|Modal + yalın fiil; to fazla.} false posts. Also, users must {thinking|WWF|think|must + yalın fiil.} before they share something. People are {enough careful|WWO|careful enough|Sıfat + enough.} when they read news online. In conclusion, these solutions {can reducing|WWF|can reduce|can + yalın fiil.} the problem.'},
+ {t:'Studying abroad',p:'Effect · MC2 Unit 2',x:'Studying abroad has many positive {effect|PL|effects|many + çoğul isim.} on students. First, they {improves|SVA|improve|they → fiile -s gelmez.} their language skills because they speak the language every day. Second, students become {more independent than|NN|more independent|Karşılaştırılan ikinci şey yoksa than kullanma.}. They cook, clean and pay their bills {theirselves|WWF|themselves|Dönüşlü zamir: themselves.}. Finally, many companies prefer {hire|WWF|to hire|prefer + to + fiil (ya da -ing).} graduates who {has|SVA|have|who, graduates’ı niteler → çoğul: have.} lived in another country. In short, studying abroad helps students in many ways.'},
+ {t:'Working part-time',p:'Advantages / disadvantages · Paragraph 3',x:'Working part-time while studying {have|SVA|has|Gerund özne (Working part-time) tekil sayılır → has.} advantages and disadvantages. On the one hand, students earn {a money|ART|money|money sayılamaz → a/an almaz.}. They also learn how to manage {there|SP|their|İyelik: their.} time. On the other hand, a student who works every evening is often too {tire|WWF|tired|too + sıfat; -ed sıfatı.} to study. As a result, this student {can’t to get|NN|can’t get|Modal + yalın fiil; to fazla.} good grades. Last year my friend {work|WW|worked|Last year → past simple.} in a café, and his grades went down. To sum up, working part-time is useful, but it can be harmful for students’ grades.'}
+];
+for(const k in MODELS_EK)MODELS[k].push(...MODELS_EK[k]);EXAM.push(...EXAM_EK);IDEAS.push(...IDEAS_EK);
+return {TYPES,FR,MODELS,IDEAS,DRILLS,RUBRIC,TRAPS,SCOPE,PLAN,EXAM,CODES,HOCA_NOT,SYN,WF,WFQ,HATA};
 })();
