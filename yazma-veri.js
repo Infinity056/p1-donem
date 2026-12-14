@@ -581,15 +581,15 @@ const PLAN = [
  ['w1','20 dk','Writing kalıplarını oku','Cause/effect ve problem–solution kalıplarını yüksek sesle oku; en sevdiğin 3 topic sentence’ı ezberle.','#yazma/cause/kaliplar'],
  ['w0','10 dk','Paragrafı kur','Karışık cümleleri sırala: topic sentence → ana fikirler → concluding. İki paragraf yap.','#yazma/kur'],
  ['w2','30 dk','Sınav provası: bir paragraf yaz','Final formatında rastgele konu (MC2 Unit 1–4 konuları dahil), 30 dk sayaç, sonra kırmızı kalem kontrolü.','#yazma/sinav'],
- ['g0','15 dk','Hata avı','Öğrenci paragraflarındaki hataların kodunu bul (SVA, ART, WWF, NN…). Kâğıdındaki işaretlerle aynı.','#yazma/hata'],
- ['g1','15 dk','Paragraf içi gramer','Tuzak testi: SVA, modal + yalın fiil, because/because of, if … will.','#final/tuzak'],
+ ['g0','15 dk','Hata avı','Örnek paragraflardaki hataların türünü bul: kelime türü, özne–fiil uyumu, article…','#yazma/hata'],
+ ['g1','15 dk','Paragraf içi gramer','Tuzak testi: özne–fiil uyumu, modal + yalın fiil, because/because of, if … will.','#final/tuzak'],
  ['v1','10 dk','Paragraf kelimeleri','Eş anlamlılar (advantage → benefit) ve kelime türleri (success → successful).','#final/kelime'],
  ['r1','25 dk','Reading: iki MC2 metni','Making Connections 2 Unit 1–4 konularında iki metin; süre tut, yanlışlarda “Kanıt ¶” ile paragrafa dön.','#final/oku'],
  ['l1','20 dk','Listening: iki kayıt','Syllabus ünitelerine denk gelen bir BBC ve bir British Council kaydı. Not alarak dinle; yanlışları tekrar dinle.','#final/dinle'],
  ['s1','—','Uyku','En az 7 saat. Yorgun beyin writing’de cümle kuramaz.','']
 ];
 
-/* Paragraf kelimeleri: tekrar yerine eş anlamlı + kelime türü (WWF) */
+/* Paragraf kelimeleri: tekrar yerine eş anlamlı + kelime türü */
 const SYN = [
  ['advantage','benefit · perk · upside · positive aspect'],['disadvantage','drawback · downside · negative aspect · problem'],['problem','issue · challenge · difficulty'],['important','essential · significant · crucial · vital'],['many','a large number of · numerous · a lot of'],['people','individuals · they · citizens · young people'],['cause (fiil)','lead to · result in · bring about'],['result','effect · consequence · outcome'],['reason','cause · factor'],['solve','deal with · tackle · address · overcome'],['good','beneficial · positive · useful'],['bad','harmful · negative · damaging'],['help','support · assist · encourage'],['increase','rise · grow · go up'],['reduce','decrease · lower · cut down on'],['nowadays','these days · today · in modern society'],['think','believe · feel · consider'],['show','demonstrate · indicate · prove'],['very','extremely · highly · really (kaçın)'],['also','in addition · moreover · furthermore']
 ];
@@ -611,7 +611,7 @@ const WFQ = [
  mc('wf12','Hangisi doğru?','',['It is a very important problem for the people.','It is a significant issue for many people.','It is very much important problem.'],1,'Akademik kelime + doğru article: a significant issue.'),
  mc('sv1','Hangisi doğru? (S + V + O)','',['Bullying among teenagers a serious problem.','Bullying among teenagers is a serious problem.','Bullying among teenagers it is a serious problem.'],1,'Fiil eksik olamaz (VERB); özne tekrar edilmez (NN).'),
  mc('sv2','Hangisi doğru?','',['If bullies go to prison, they bully each other less.','If bullies go to prison, they will bully others less.','If bullies will go to prison, they bully others less.'],1,'If + present, will + fiil (modal eksik olmaz).'),
- mc('sv3','Hangisi doğru?','',['This problem affect many students.','This problem affects many students.','This problem effects many students.'],1,'Tekil özne + affects (SVA).'),
+ mc('sv3','Hangisi doğru?','',['This problem affect many students.','This problem affects many students.','This problem effects many students.'],1,'Tekil özne + affects (özne–fiil uyumu).'),
  mc('sv4','Hangisi doğru?','',['The victim don’t care about this.','The victim doesn’t care about this.','The victim not care about this.'],1,'Tekil özne → doesn’t.')
 ];
 DRILLS.push(...WFQ);
@@ -719,28 +719,12 @@ const EXAM = [
  {ty:'ad',p:'Write a paragraph discussing the drawbacks of living in a dormitory.',ideas:['privacy','noise','rules'],job:'Discuss only the drawbacks.'}
 ];
 
-/* Writing kâğıtlarında kullanılan düzeltme kodları (WT4 / WT5 geri bildirimleri) */
-const CODES = [
- ['ART','article eksik/yanlış','a / an / the eksik veya fazla: “the bully”, “a problem”'],
- ['VERB','fiil eksik','Cümlede fiil yok: “Bullying ^ a problem” → is'],
- ['SVA','özne–fiil uyumu','“the victim don’t” → doesn’t; “this problem affect” → affects'],
- ['WW','yanlış kelime','Anlama uymayan kelime: “old time” → past'],
- ['WWF','yanlış kelime türü','isim/sıfat/fiil karışık: “negative” → negatively, “suspend” → suspension'],
- ['WWO','yanlış kelime sırası','“enough similar beliefs” → similar enough beliefs'],
- ['PL','çoğul eki','“each other’s life” → lives; “two main solution” → solutions'],
- ['SP','yazım','“fist” → first, “bceuse” → because'],
- ['NN','gereksiz','Fazla kelime: “someone is lie” → someone lies; “If he to go” → go'],
- ['S','özne eksik','Her cümlenin öznesi olmalı: “^ can’t understand” → they'],
- ['C','büyük harf','Cümle başı ve özel isimler büyük harf'],
- ['^','eksik kelime','Araya kelime girmeli (to, of, that, modal…)'],
- ['modal','modal eksik/yanlış','“bullies ^ each other less” → will bully; modal + yalın fiil'],
- ['USE PRON','zamir kullan','Aynı ismi tekrar etme: “teenagers … teenagers” → they'],
- ['Repetition','tekrar','Aynı ifadeyi tekrar etme, eş anlamlı kullan']
-];
+/* Hata türleri (iç kimlik → ekranda görünen Türkçe ad). Kısaltmalar ekranda hiç gösterilmez. */
+const CL={ART:'article',VERB:'fiil eksik',SVA:'özne–fiil uyumu',WW:'yanlış kelime',WWF:'kelime türü',WWO:'kelime sırası',PL:'çoğul eki',SP:'yazım',NN:'gereksiz kelime',S:'özne eksik',C:'büyük harf','^':'eksik kelime',P:'noktalama',modal:'modal','USE PRON':'zamir kullan',Repetition:'tekrar','✎':'öneri'};
 const HOCA_NOT = [
  'Sınav kâğıdı formatı: konu + “You can use the ideas below and/or your own ideas.” + fikir maddeleri + “Write about half a page.”',
  'Cause/effect paragrafında: “Show the connection between a cause and the result. Develop each cause with specific details or realistic examples.”',
- 'En sık düzeltmeler: S + V + O düzeni, yardımcı fiiller, modallar; kelime türü (WWF) ve kelime sırası (WWO).',
+ 'En sık hatalar: S + V + O düzeni, yardımcı fiiller, modallar, kelime türü ve kelime sırası.',
  'Verilen fikir maddelerini aynen kopyalama: cümleye çevir ve her birine açıklama/örnek ekle.'
 ];
 
@@ -880,5 +864,5 @@ IDEAS.push(
  ['essay','Solutions to the problem of fake news (MC2 Unit 1 · Media Literacy)',[['intro: background + thesis','fake news spreads fast; three solutions'],['body: schools','media literacy lessons'],['body: companies and users','label posts, think before sharing'],['conclusion','work together']]]);
 SCOPE.listening=[['Skillful L&S 1','Unit 1 Character · Unit 2 Time · Unit 3 Cities · Unit 4 Culture · Unit 5 Food · Unit 6 Extremes · Unit 7 Progress'],['CC Booklet (SL)','Bilingualism · Basketball · Portobello Road Market · Chocolate · Pera Palace'],['Beceriler','Selective listening, not alma, sayı ve isim yakalama, ana fikir']];
 SCOPE.reading2=[['P1B okumaları','Life at Three Universities · Work and Stress · Three Interesting Jobs · Marrakech · Heathrow Airport · University Admissions around the World · Minerva University']];
-return {TYPES,FR,MODELS,IDEAS,DRILLS,RUBRIC,TRAPS,SCOPE,PLAN,EXAM,CODES,HOCA_NOT,SYN,WF,WFQ,HATA};
+return {TYPES,FR,MODELS,IDEAS,DRILLS,RUBRIC,TRAPS,SCOPE,PLAN,EXAM,CL,HOCA_NOT,SYN,WF,WFQ,HATA};
 })();

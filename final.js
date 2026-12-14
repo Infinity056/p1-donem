@@ -35,7 +35,7 @@ W=Object.assign({drafts:{},done:0,plan:{},hist:[]},W);
 const wsave=()=>{try{localStorage.setItem(WK,JSON.stringify(W))}catch(_){}};
 
 /* ================= yazı denetleyici =================
-   Writing kâğıtlarındaki standart düzeltme kodlarıyla işaretler. Kesin not değil, kaba ön kontrol. */
+   Hataları Türkçe hata türü adıyla işaretler. Kesin not değil, kaba ön kontrol. */
 const VS='causes|makes|helps|has|does|goes|gets|leads|becomes|affects|spends|needs|feels|takes|gives|wants|likes|says|uses|comes|keeps|finds|lives|works|studies|tries|plays|learns|thinks|knows|reduces|improves|solves';
 const MISSP={becuase:'because',beacuse:'because',bcause:'because',becouse:'because',becuse:'because',fist:'first',finaly:'finally',probem:'problem',problam:'problem',enviroment:'environment',goverment:'government',recieve:'receive',beleive:'believe',untill:'until',wich:'which',thier:'their',alot:'a lot',tommorow:'tomorrow',peaple:'people',poeple:'people',studing:'studying',sucess:'success',succesful:'successful',sucessful:'successful',begining:'beginning',diffrent:'different',libary:'library',realy:'really',additionaly:'additionally',befor:'before',healty:'healthy',wether:'whether',acommodation:'accommodation',solition:'solution',soluton:'solution',socity:'society',importand:'important',exemple:'example',exampel:'example',freind:'friend',freinds:'friends',lenguage:'language',languge:'language',busness:'business',buisness:'business',stres:'stress',addiciton:'addiction',adiction:'addiction',confidance:'confidence',excercise:'exercise',exersize:'exercise',neccessary:'necessary',necesary:'necessary',responsable:'responsible',transportion:'transportation',teenagerss:'teenagers',benefical:'beneficial',advantagous:'advantageous',dissadvantage:'disadvantage',disadvantege:'disadvantage',conclution:'conclusion',conculusion:'conclusion',beacause:'because',psycological:'psychological',psychologycal:'psychological',campain:'campaign',campaing:'campaign',neighbour:'neighbor (US: neighbor)',teh:'the'};
 const LINKERS='Therefore|However|As a result|In addition|For example|For instance|Moreover|Furthermore|In conclusion|To conclude|Additionally|First of all|Firstly|Secondly|Thirdly|Lastly|In short|To sum up|In summary|On the other hand|All in all|Fortunately|Overall';
@@ -131,7 +131,7 @@ function analyze(text,ty){
   return {issues:out,st,reps,nW,nS,rub};
 }
 function markedHTML(t,issues){
-  let h='',p=0;issues.forEach((x,k)=>{h+=esc(t.slice(p,x.i))+`<mark class="pen c${x.code==='✎'?'tip':''}" data-k="${k}">${esc(t.slice(x.i,x.i+x.len))}<sup>${esc(x.code)}</sup></mark>`;p=x.i+x.len});
+  let h='',p=0;issues.forEach((x,k)=>{h+=esc(t.slice(p,x.i))+`<mark class="pen c${x.code==='✎'?'tip':''}" data-k="${k}">${esc(t.slice(x.i,x.i+x.len))}<sup>${esc(Y.CL[x.code]||x.code)}</sup></mark>`;p=x.i+x.len});
   return h+esc(t.slice(p));
 }
 function reportHTML(text,ty){
@@ -143,10 +143,10 @@ function reportHTML(text,ty){
   return `<div class="report">
    <div class="rep-head ${vd[0]}"><div><small>Ön kontrol</small><b>${vd[1]}</b><p>${vd[2]}</p></div><dl><div><dt>${errs.length}</dt><dd>kırmızı işaret</dd></div><div><dt>${okS}/${R.st.length}</dt><dd>yapı maddesi</dd></div><div><dt>${nw}</dt><dd>kelime</dd></div></dl></div>
    <div class="rub">${R.rub.map(([k,v])=>`<div class="rb ${v.toLowerCase()}"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-   <p class="mute small">Tahmini bant: otomatik ön kontrol, gerçek not değil. Kodlar writing kâğıtlarındaki düzeltme kodlarıyla aynı.</p>
+   <p class="mute small">Tahmini bant: otomatik ön kontrol, gerçek not değil.</p>
    <h4>Kırmızı kalem · ${errs.length} işaret${tips.length?` · ${tips.length} öneri`:''}</h4>
    <div class="marked">${markedHTML(text,R.issues)}</div>
-   ${R.issues.length?`<ol class="ilist">${R.issues.map((x,k)=>`<li data-k="${k}"><span class="code ${x.code==='✎'?'tip':''}">${esc(x.code)}</span><span><q>${esc(text.slice(x.i,x.i+x.len).slice(0,60))}</q> ${esc(x.msg)}</span></li>`).join('')}</ol>`:'<p class="ok-line">Otomatik kontrolün yakaladığı bir hata yok. Yine de özne–fiil ve zamanları bir kez oku.</p>'}
+   ${R.issues.length?`<ol class="ilist">${R.issues.map((x,k)=>`<li data-k="${k}"><span class="code ${x.code==='✎'?'tip':''}">${esc(Y.CL[x.code]||x.code)}</span><span><q>${esc(text.slice(x.i,x.i+x.len).slice(0,60))}</q> ${esc(x.msg)}</span></li>`).join('')}</ol>`:'<p class="ok-line">Otomatik kontrolün yakaladığı bir hata yok. Yine de özne–fiil ve zamanları bir kez oku.</p>'}
    <h4>Paragraf yapısı</h4>
    <ul class="checks">${R.st.map(([ok,l,tip])=>`<li class="${ok?'ok':'no'}"><i>${ok?IC.tick:'!'}</i><span><b>${esc(l)}</b><small>${esc(tip)}</small></span></li>`).join('')}</ul>
    ${R.reps.length?`<h4>Tekrar eden kelimeler</h4><p class="reps">${R.reps.slice(0,6).map(([w,n])=>`<span>${esc(w)} ×${n}</span>`).join('')}</p><p class="mute small">Eş anlamlı kullan: advantage → benefit, perk · problem → issue · important → essential · people → individuals, they</p>`:''}
@@ -206,7 +206,7 @@ function vFinal(view,rest){
    <a class="wt wt-cause big" href="#yazma"><span class="wt-g" aria-hidden="true">✎</span><span class="wt-k">Bölüm · yarım sayfa paragraf</span><b>Writing</b><span class="wt-en">Cause / effect, problem–solution</span><span class="wt-n">${W.done||0} paragraf · kalıplar ve kontrol</span></a></div></section>
   <section class="block"><h2 class="sec">Paragrafın içinde: gramer ve kelime</h2><div class="w-tools">
    <a class="w-tool" href="#final/tuzak"><span class="wtool-i red">✗</span><b>Gramer tuzakları · ${pc(tm)}</b><small>${Y.TRAPS.length} sık hata: people is, can to, effect / affect…</small></a>
-   <a class="w-tool" href="#final/kelime"><span class="wtool-i">Aa</span><b>Paragraf kelimeleri</b><small>Eş anlamlılar ve kelime aileleri (WWF hatası)</small></a>
+   <a class="w-tool" href="#final/kelime"><span class="wtool-i">Aa</span><b>Paragraf kelimeleri</b><small>Eş anlamlılar ve kelime aileleri (kelime türü hatası)</small></a>
    <button class="w-tool" data-a="wf"><span class="wtool-i">${IC.target}</span><b>Kelime türü testi</b><small>${Y.WFQ.length} soru · isim mi, sıfat mı, zarf mı</small></button>
    <button class="w-tool" data-a="vmix"><span class="wtool-i">${IC.copy}</span><b>Hafta 8–12 kelimeleri · ${pc(R.v)}</b><small>20 soruluk karışık tekrar</small></button>
    <a class="w-tool" href="#final/deneme"><span class="wtool-i">${IC.clock}</span><b>Dil denemesi</b><small>Süreli, tek sayfa, konu konu döküm</small></a>
@@ -217,10 +217,10 @@ function vFinal(view,rest){
   <section class="block"><h2 class="sec">Sınav sabahı, son 10 dakika</h2><div class="last10">
    <details open><summary>Writing iskeleti</summary><p><b>Topic sentence</b> (konu + kaç sebep / etki / çözüm) → <b>First,</b> fikir + <b>For example,</b> … → <b>Another …</b> + açıklama → <b>Finally,</b> … → <b>To conclude,</b> özet. Yarım sayfa ≈ 150 kelime.</p></details>
    <details><summary>Zaman planı</summary><p>5 dk plan (fikirleri maddele) · 20 dk yaz · 5 dk kontrol (büyük harf, -s, noktalama).</p></details>
-   <details><summary>En çok puan götüren 5 hata</summary><p>people is → are · can to → can · effect (fiil) → affect · fiilsiz cümle (VERB) · negative → negatively (WWF)</p></details>
+   <details><summary>En çok puan götüren 5 hata</summary><p>people is → are · can to → can · effect (fiil) → affect · fiilsiz cümle · negative → negatively (kelime türü)</p></details>
    <details><summary>Noktalama</summary><p>… because + cümle · Because …, … · … . Therefore, … · …, so … · If + present, … will …</p></details>
    <details><summary>Listening ve reading</summary><p>Önce soruları oku, anahtar kelimelerin altını çiz. Sayı, isim ve sıralama sözcüklerini (first, another, finally) not al. Doğru cevap çoğu zaman aynı fikrin başka kelimelerle söylenmiş hâlidir.</p></details>
-   <details><summary>Writing’de en sık düzeltilenler</summary><ul>${Y.HOCA_NOT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="b3 ghost sm" href="#yazma/kodlar">Düzeltme kodları</a></details></div></section>`;
+   <details><summary>Writing’de en sık düzeltilenler</summary><ul>${Y.HOCA_NOT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></div></section>`;
   view.onclick=e=>{const p=e.target.closest('[data-p]');if(p){W.plan[p.dataset.p]=!W.plan[p.dataset.p];wsave();snd.tap();const y=scrollY;vFinal(view,rest);scrollTo(0,y);return}
     const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
     if(k==='wf')lesson(shuf(Y.WFQ).slice(0,12).map(q=>Object.assign({},q)),{title:'Kelime türü ve S + V + O',kind:'w'});
@@ -231,7 +231,7 @@ function fKelime(view,tabs){
   view.innerHTML=`${finalHead()}${tabs}<p class="lede">Rubrikte Vocabulary: “a wide range of target vocabulary, almost no word choice or form errors”. Aynı kelimeyi tekrar etme, kelime türünü doğru seç.</p>
   <div class="row" style="margin-bottom:16px"><button class="btn pri" data-a="wf">Kelime türü testi · ${Y.WFQ.length} soru</button><button class="btn" data-a="vmix">Hafta 8–12 kelimeleri</button></div>
   <section class="block"><h2 class="sec">Tekrar yerine bunları kullan</h2><dl class="syn">${Y.SYN.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>
-  <section class="block"><h2 class="sec">Kelime aileleri (WWF hatası için)</h2><div class="tbl wf"><table><thead><tr><th>İsim</th><th>Fiil</th><th>Sıfat</th><th>Zarf</th></tr></thead><tbody>${Y.WF.map(r=>`<tr>${r.map(x=>`<td>${x==='—'?'<span class="mute">—</span>':esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <section class="block"><h2 class="sec">Kelime aileleri (kelime türü hatası için)</h2><div class="tbl wf"><table><thead><tr><th>İsim</th><th>Fiil</th><th>Sıfat</th><th>Zarf</th></tr></thead><tbody>${Y.WF.map(r=>`<tr>${r.map(x=>`<td>${x==='—'?'<span class="mute">—</span>':esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
    <p class="mute small" style="margin-top:8px">Kural: a/the + <b>isim</b> · be/feel/become + <b>sıfat</b> · sıfat + isim · fiil + <b>zarf</b> (affects negatively) · modal/to + <b>yalın fiil</b>.</p></section>`;
   view.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;
     if(a.dataset.a==='wf')lesson(shuf(Y.WFQ).map(q=>Object.assign({},q)),{title:'Kelime türü ve S + V + O',kind:'w'});
@@ -556,7 +556,6 @@ function startExam(n){
 function vYazma(view,rest){
   const [a,b]=rest;
   if(a==='sinav')return ySinav(view);
-  if(a==='kodlar')return yKodlar(view);
   if(a==='hata')return yHata(view,b);
   if(a==='kur')return yKur(view,b);
   if(a&&TY[a])return yTur(view,a,b||'yapi');
@@ -567,8 +566,8 @@ function vYazma(view,rest){
     return `<a class="wt wt-${t.id} ${big?'big':''}" href="#yazma/${t.id}/yapi"><span class="wt-g" aria-hidden="true">${GL[t.id]||'¶'}</span><span class="wt-k">${esc(t.week)}</span><b>${esc(t.ad)}</b><span class="wt-en">${esc(t.en)}</span><span class="wt-n">${nm} örnek · ${ni} konu${dr?` · taslağın ${dr} kelime`:''}</span>${FIN.includes(t.id)?'<span class="wt-fin">Finalde</span>':''}</a>`};
   view.innerHTML=`<div class="vh"><h1>Writing</h1><p>Finalde muhtemelen cause/effect ya da problem–solution paragrafı çıkacak. Türünü seç, kalıpları öğren, yaz, kırmızı kalemle kontrol ettir.</p></div>
   <a class="w-exam" href="#yazma/sinav"><div class="we-t"><small>Sınav provası · 30 dakika</small><h2>Final formatında bir paragraf yaz</h2><p>Rastgele konu, fikir maddeleri, “Write about half a page.” Bitince otomatik kontrol ve örnek cevap.</p><span class="b3 o">Provaya başla</span></div>
-   <div class="we-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><em>WWF</em><em>SVA</em></div></a>
-  <div class="w-stats"><div><b>${W.done||0}</b><small>kontrol edilen paragraf</small></div><div><b>${Y.DRILLS.length}</b><small>alıştırma sorusu</small></div><div><b>${Y.CODES.length}</b><small>düzeltme kodu</small></div></div>
+   <div class="we-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><em>✓</em><em>✎</em></div></a>
+  <div class="w-stats"><div><b>${W.done||0}</b><small>kontrol edilen paragraf</small></div><div><b>${Y.DRILLS.length}</b><small>alıştırma sorusu</small></div><div><b>${(Y.HATA||[]).length}</b><small>hata avı paragrafı</small></div></div>
   <section class="block"><h2 class="sec">Finalde çıkabilecek türler</h2><div class="wts">${Y.TYPES.filter(t=>FIN.includes(t.id)).map(t=>tile(t,1)).join('')}</div></section>
   <section class="block"><h2 class="sec">Diğer türler</h2><div class="wts sm">${Y.TYPES.filter(t=>!FIN.includes(t.id)).map(t=>tile(t)).join('')}</div></section>
   <section class="block"><h2 class="sec">İyi bir paragrafın dört parçası</h2>
@@ -576,9 +575,8 @@ function vYazma(view,rest){
   <section class="block"><div class="sec-row"><h2 class="sec">Örnek paragraf</h2><a class="b3 ghost sm" href="#yazma/ps/ornek">Tüm örnekler</a></div>
    <div class="w-model" id="wmodel">${paperHTML(hm)}<button class="b3 w sm w-more" id="wmore">Tamamını oku</button></div>${legendHTML()}</section>
   <section class="block"><div class="w-tools"><button class="w-tool" data-a="drill"><span class="wtool-i">${IC.target}</span><b>Writing alıştırması</b><small>because / because of, therefore, affect / effect, cümle sıralama · 15 soru</small></button>
-   <a class="w-tool" href="#yazma/hata"><span class="wtool-i red">SVA</span><b>Hata avı</b><small>${(Y.HATA||[]).length} öğrenci paragrafı, ${(Y.HATA||[]).reduce((n,h)=>n+(h.x.match(/\{/g)||[]).length,0)} hata: kodunu bul, düzelt</small></a>
+   <a class="w-tool" href="#yazma/hata"><span class="wtool-i red">✗</span><b>Hata avı</b><small>${(Y.HATA||[]).length} örnek paragraf, ${(Y.HATA||[]).reduce((n,h)=>n+(h.x.match(/\{/g)||[]).length,0)} hata: türünü bul, düzelt</small></a>
    <a class="w-tool" href="#yazma/kur"><span class="wtool-i">1·2·3</span><b>Paragrafı kur</b><small>Karışık cümleleri sırala: topic sentence → ana fikirler → concluding</small></a>
-   <a class="w-tool" href="#yazma/kodlar"><span class="wtool-i red">ART</span><b>Düzeltme kodları</b><small>ART, WWF, SVA, WWO, NN… kâğıdında ne anlama geliyor</small></a>
    <a class="w-tool" href="#final/tuzak"><span class="wtool-i">${IC.pen}</span><b>Paragraf içi gramer</b><small>Writing’de en çok puan götüren ${Y.TRAPS.length} hata</small></a>
    <a class="w-tool" href="#final/kelime"><span class="wtool-i">Aa</span><b>Paragraf kelimeleri</b><small>Tekrar yerine eş anlamlılar, kelime aileleri</small></a></div></section>`;
   const wm=$('#wmore',view);if(wm)wm.onclick=()=>{$('#wmodel',view).classList.add('open');wm.remove()};
@@ -589,24 +587,24 @@ const HRX=/\{([^|}]*)\|([^|}]*)\|([^|}]*)\|([^}]*)\}/g;
 function yHata(view,n){
   const H=Y.HATA||[];n=Math.min(Math.max(0,+n||0),H.length-1);const h=H[n];
   const errs=[...h.x.matchAll(HRX)].map(m=>({w:m[1],c:m[2],r:m[3],y:m[4]}));
-  const allC=[...new Set(Y.CODES.map(c=>c[0]).filter(c=>c.length<6))];
+  const allC=['ART','VERB','SVA','WW','WWF','WWO','PL','SP','NN','^'];const L=c=>Y.CL[c]||c;
   const opts=errs.map(e=>shuf([e.c,...shuf(allC.filter(c=>c!==e.c)).slice(0,3)]));
   let k=0;const para=esc(h.x).replace(/\{([^|}]*)\|([^|}]*)\|([^|}]*)\|([^}]*)\}/g,(_,w)=>`<mark class="hx" id="hx${k}"><sup>${++k}</sup>${w}</mark>`);
   const prog=W.hata||{};
   view.innerHTML=`<a href="#yazma" class="wback">‹ Writing</a><div class="w-head wt-cause"><small>Hata avı · ${n+1} / ${H.length}</small><h1>${esc(h.t)}</h1><span>${esc(h.p)} · ${errs.length} hata</span></div>
-  <p class="lede">Bir öğrencinin paragrafı. Altı çizili her yerin düzeltme kodunu seç; sonra doğrusunu ve nedenini gör. Kodlar kâğıdındaki işaretlerle aynı (<a href="#yazma/kodlar">kodlar</a>).</p>
+  <p class="lede">Bir öğrencinin paragrafı. Altı çizili her yerin hata türünü seç; sonra doğrusunu ve nedenini gör.</p>
   <div class="hx-nav">${H.map((x,i)=>`<a class="chip" href="#yazma/hata/${i}" aria-current="${i===n}">${i+1}${prog[i]?` · ${prog[i][0]}/${prog[i][1]}`:''}</a>`).join('')}</div>
   <article class="paper plain hx-p" lang="en"><p class="para">${para}</p></article>
-  <div class="hx-list">${errs.map((e,i)=>`<div class="hx-q" id="hq${i}"><div class="hx-w"><b>${i+1}</b><q lang="en">${esc(e.w)}</q></div><div class="hx-o">${opts[i].map(c=>`<button class="chip" data-h="${i}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="hx-a"></div></div>`).join('')}</div>
+  <div class="hx-list">${errs.map((e,i)=>`<div class="hx-q" id="hq${i}"><div class="hx-w"><b>${i+1}</b><q lang="en">${esc(e.w)}</q></div><div class="hx-o">${opts[i].map(c=>`<button class="chip" data-h="${i}" data-c="${esc(c)}">${esc(L(c))}</button>`).join('')}</div><div class="hx-a"></div></div>`).join('')}</div>
   <div id="hres"></div>`;
   let done=0,ok=0;
   view.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h,q=$('#hq'+i,view);if(q.classList.contains('ok')||q.classList.contains('no'))return;
     const er=errs[i],good=b.dataset.c===er.c;done++;if(good)ok++;q.classList.add(good?'ok':'no');
     $$('button',q).forEach(x=>{x.disabled=true;if(x.dataset.c===er.c)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
-    $('.hx-a',q).innerHTML=`<span class="code">${esc(er.c)}</span> <s lang="en">${esc(er.w)}</s> → <b lang="en">${esc(er.r)}</b><small>${esc(er.y)}</small>`;
+    $('.hx-a',q).innerHTML=`<span class="code">${esc(L(er.c))}</span> <s lang="en">${esc(er.w)}</s> → <b lang="en">${esc(er.r)}</b><small>${esc(er.y)}</small>`;
     const m=$('#hx'+i,view);m.classList.add('fixed');m.innerHTML=`<sup>${i+1}</sup>${esc(er.r)}`;snd[good?'ok':'tap']();
     if(done===errs.length){W.hata=W.hata||{};W.hata[n]=[ok,errs.length];wsave();
-      $('#hres',view).innerHTML=`<div class="ex-score small-score"><div class="big">${ok}/${errs.length}</div><div><b>${ok===errs.length?'Hepsi doğru.':'Yanlış kodları kodlar sayfasında bir daha oku.'}</b><p class="mute">Paragrafın düzeltilmiş hâli yukarıda.</p></div></div><div class="row"><a class="b3" href="#yazma/hata/${(n+1)%H.length}">Sonraki paragraf</a></div>`;
+      $('#hres',view).innerHTML=`<div class="ex-score small-score"><div class="big">${ok}/${errs.length}</div><div><b>${ok===errs.length?'Hepsi doğru.':'Kaçırdıklarının açıklamasını yukarıda bir daha oku.'}</b><p class="mute">Paragrafın düzeltilmiş hâli yukarıda.</p></div></div><div class="row"><a class="b3" href="#yazma/hata/${(n+1)%H.length}">Sonraki paragraf</a></div>`;
       $('#hres',view).scrollIntoView({block:'center'});snd[ok===errs.length?'win':'ok']()}};
 }
 /* ---------- Paragrafı kur: karışık cümleleri sırala ---------- */
@@ -635,11 +633,6 @@ function yKur(view,ty){
     W.kur=(W.kur||0)+1;wsave();
     $('#kres',view).innerHTML=`<div class="ex-score small-score"><div class="big">${ok}/${S.length}</div><div><b>${ok===S.length?'Paragraf doğru kuruldu.':'Yerinde olmayan cümleler kırmızı. Doğru sıra aşağıda.'}</b><p class="mute">Renkler: topic sentence, ana fikir, açıklama/örnek, concluding.</p></div></div>${paperHTML(m)}${legendHTML()}`;
     chk.textContent='Yeni paragraf';snd[ok===S.length?'win':'ok']()};
-}
-function yKodlar(view){
-  view.innerHTML=`<a href="#yazma" class="wback">‹ Writing</a><div class="vh"><h1>Düzeltme kodları</h1><p>Writing kâğıtlarında kullanılan düzeltme işaretleri. Stüdyodaki kontrol de bu kodlarla işaretler.</p></div>
-  <div class="codes">${Y.CODES.map(([c,ad,d])=>`<div class="code-row"><span class="code">${esc(c)}</span><div><b>${esc(ad)}</b><p>${esc(d)}</p></div></div>`).join('')}</div>
-  <section class="block note-card"><h2 class="sec">Sınıfta en sık işaretlenenler</h2><ul><li>Cümlede fiil yok (VERB) ya da özne yok (S): her cümle <b>S + V + O</b>.</li><li>Yardımcı fiil ve modal: “bullies ^ each other less” → <b>will bully</b>; “can to” → <b>can</b>.</li><li>Kelime türü (WWF): negative → <b>negatively</b>, suspend → <b>suspension</b>.</li><li>Article (ART): “the bully”, “a problem”.</li><li>Tekrar (Repetition): aynı ifadeyi üç kez yazma, zamir kullan.</li></ul></section>`;
 }
 function yTur(view,ty,tab){
   const T=TY[ty];const base='#yazma/'+ty;
