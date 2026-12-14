@@ -1,6 +1,6 @@
 /* P1 Arena karakterleri: mürekkep konturlu çıkartma tarzı. Kod: "gövde.renk.göz.ağız.başlık.aksesuar.yanak.desen" (eski 7 parçalı kodlar da çalışır) */
 (function(root){
-const BODY=['Mochi','Kedi','Ayıcık','Tavşan','Hayalet','Martı','Tilki','Kurbağa','Robot','Ejder'];
+const BODY=['Mochi','Kedi','Ayıcık','Tavşan','Hayalet','Martı','Tilki','Kurbağa','Robot','Ejder','Rakun'];
 const COL=[['Şeftali','#ffb59a','#f0967a'],['Mercan','#ff7f7a','#e45e5a'],['Tereyağı','#ffd86b','#efbd3e'],['Nane','#8fe0bf','#62c49e'],['Gök','#8cc8ff','#5ea8ee'],['Lila','#c3a8ff','#a283ef'],
   ['Pembe','#ffaad0','#f082b3'],['Adaçayı','#b5d68d','#93b966'],['Kum','#e8cfa8','#cfb083'],['Bulut','#f4f6fb','#d6dce8'],['Kömür','#4a4f63','#353a4c'],['Vişne','#e05a7a','#c03e5e'],
   ['Turuncu','#ffa24a','#f07f1c'],['Limon','#e6f06a','#c8d23f'],['Okyanus','#4fc3d9','#2a9db4'],['Lavanta','#9d8cf0','#7a68d6'],['Çikolata','#a8744f','#875636'],['Gece','#3f5bd0','#2c43a8']];
@@ -20,7 +20,7 @@ const mix=(h,w,t)=>{const a=parseInt(h.slice(1),16),b=parseInt(w.slice(1),16);co
 const st=(w=3)=>`stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
 function svg(code,size,opt){
-  const uid=++UID;const o=parse(code),[,c,d]=COL[o.c],dark=[10,16,17].includes(o.c);const ink=dark?'#fff':K;opt=opt||{};
+  const uid=++UID;const o=parse(code),[,c,d]=COL[o.c],dark=[10,16,17].includes(o.c);const ink=dark&&o.b!==10?'#fff':K;opt=opt||{};
   const hi=mix(c,'#ffffff',.38);
   const B=o.b;
   const body=B===4?'M50 24C75 24 88 44 88 68V98l-9.5-6-9.5 6-9.5-6-9.5 6-9.5-6-9.5 6-9.5-6-9.5 6V68C12 44 25 24 50 24Z'
@@ -37,6 +37,8 @@ function svg(code,size,opt){
     front=`<rect x="34" y="82" width="32" height="9" rx="3" fill="${d}" ${st(2)}/><path d="M40 82v9M46 82v9M52 82v9M58 82v9" stroke="${K}" stroke-width="1.4"/>`}
   if(B===9){ears=`<path d="M30 34 22 12 40 28Z" fill="#ffd86b" ${st()}/><path d="M70 34 78 12 60 28Z" fill="#ffd86b" ${st()}/><path d="M86 66l10-6-4 12 8 2-12 6" fill="${d}" ${st(2.5)}/>`;
     front=`<path d="M38 26l4-7 4 6 4-8 4 8 4-6 4 7" fill="${d}" ${st(2)}/><circle cx="45" cy="80" r="1.5" fill="${K}"/><circle cx="55" cy="80" r="1.5" fill="${K}"/>`}
+  if(B===10){ears=`<defs><clipPath id="rt${uid}"><ellipse cx="88" cy="70" rx="8" ry="21" transform="rotate(28 88 70)"/></clipPath></defs><ellipse cx="88" cy="70" rx="8" ry="21" transform="rotate(28 88 70)" fill="${c}"/><g clip-path="url(#rt${uid})"><path d="M70 62l30 12M74 52l30 12M66 72l30 12" stroke="#3a3550" stroke-width="5"/></g><ellipse cx="88" cy="70" rx="8" ry="21" transform="rotate(28 88 70)" fill="none" ${st()}/><circle cx="25" cy="33" r="11" fill="${c}" ${st()}/><circle cx="75" cy="33" r="11" fill="${c}" ${st()}/><circle cx="25" cy="33" r="5.5" fill="#3a3550"/><circle cx="75" cy="33" r="5.5" fill="#3a3550"/>`;
+    front=`<path d="M30 49q20-4 40 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M17 60c3-9 13-11 21-6 4 3 8 3 12 0 4 3 8 3 12 0 8-5 18-3 21 6-3 7-11 11-19 9-6-1-10-3-14-6-4 3-8 5-14 6-8 2-16-2-19-9z" fill="#3a3550"/><ellipse cx="38" cy="60" rx="7" ry="6.5" fill="#f4f1ff"/><ellipse cx="62" cy="60" rx="7" ry="6.5" fill="#f4f1ff"/><ellipse cx="50" cy="76" rx="14" ry="9" fill="#fff8ef" ${st(2)}/><ellipse cx="50" cy="71" rx="4" ry="2.8" fill="${K}"/>`}
   if(B===5)front=`<path d="M40 72h20l-10 10z" fill="#ffb21f" ${st(2.5)}/><path d="M14 74c-6 2-8 10-5 15 6-1 10-6 11-11z" fill="${d}" ${st(2.5)}/><path d="M86 74c6 2 8 10 5 15-6-1-10-6-11-11z" fill="${d}" ${st(2.5)}/><path d="M34 31c5-5 10-7 16-7s11 2 16 7c-5 2-10 3-16 3s-11-1-16-3z" fill="${d}"/>`;
   /* desen: gövdeye kırpılır */
   const D=o.d;let pat='';
@@ -61,7 +63,7 @@ function svg(code,size,opt){
   if(E===8)eyes=ex.map((x,i)=>`<circle cx="${x}" cy="${ey+1}" r="4.4" fill="${ink}"/><path d="M${x-7} ${ey-7+(i?-3:3)}L${x+7} ${ey-7+(i?3:-3)}" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
   if(E===9)eyes=ex.map(x=>`<circle cx="${x}" cy="${ey}" r="8" fill="#fff" ${st(2.4)}/><circle cx="${x}" cy="${ey}" r="3" fill="${K}"/>`).join('');
   if(E===10)eyes=ex.map(x=>`<path d="M${x} ${ey}m-1 0a1 1 0 0 1 2 0a3 3 0 0 1-5 0a5 5 0 0 1 9 0a7 7 0 0 1-13 0" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`).join('');
-  const M=o.m,my=B===5?88:B===6?80:73;let mouth='';
+  const M=o.m,my=B===5?88:B===6||B===10?78:73;let mouth='';
   if(M===0)mouth=`<path d="M45 ${my}q5 4.5 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   if(M===1)mouth=`<path d="M43 ${my-1}h14q0 9-7 9t-7-9z" fill="${K}"/><path d="M46 ${my+5}q4-3 8 0q-1 2.6-4 2.6t-4-2.6z" fill="#ff8aa0"/>`;
   if(M===2)mouth=`<ellipse cx="50" cy="${my+1}" rx="3.6" ry="4.4" fill="${K}"/>`;
