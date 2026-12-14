@@ -220,7 +220,7 @@ function vPath(view){
       const cls=x.k==='c'?'chest'+(m?' gold':''):x.k==='r'?'trophy'+(m>=1?' gold':(m>0||isCur?'':' new')):(m>=.999?'gold':(m>0||isCur||dn(u.w.s)<=dn()?'':'new'));
       const icon=x.k==='g'?I.aa:x.k==='v'?I.wcard:x.k==='c'?(m?I.chestOpen:I.chest):x.k==='r'?I.trophy:I.star;
       const C=2*Math.PI*42;
-      const ring=(x.k==='g'||x.k==='v')?`<svg class="ring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-m)}" transform="rotate(-90 50 50)"/></svg>`:'';
+      const ring=(x.k==='g'||x.k==='v')?`<svg class="mring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-m)}" transform="rotate(-90 50 50)"/></svg>`:'';
       const side=off<=0?'left:calc(50% + 60px)':'right:calc(50% + 60px);text-align:right';
       html+=`<div class="node-w" style="transform:translateX(${off}px)">${isCur?`<span class="bubble">${m>0?'DEVAM':'BAŞLA'}</span>`:''}${ring}<button class="node ${cls}" data-node="${x.id}" aria-label="${esc(x.title)}">${icon}</button>
         <span class="nlabel" style="${side}"><b>${esc(x.title)}</b>${esc(x.sub)}${(x.k==='g'||x.k==='v')&&m>0?` · %${Math.round(m*100)}`:''}</span></div>`;
@@ -271,22 +271,35 @@ function guideSheet(u){
 /* ---------- konu seçici ---------- */
 const TYPES=[['mc','Çoktan seçmeli'],['tf','Doğru / yanlış'],['type','Yazarak'],['order','Cümle kurma'],['match','Eşleştirme'],['listen','Dinleme']];
 function cs(){if(!S.cs)S.cs={topics:[],weeks:[],books:[],types:['mc','tf','type','order','match','listen'],n:15};return S.cs}
+const ring=(m,sz=44)=>`<span class="mring" style="--p:${Math.round(m*100)};--rc:${m>=.67?'var(--green)':m>0?'var(--gold)':'var(--line2)'};--sz:${sz}px" aria-label="ustalık %${Math.round(m*100)}"><b>${m>=.67?'✓':m>0?Math.round(m*100):''}</b></span>`;
 function vTopics(view){
   const C=cs();const T=new Set(C.topics),W=new Set(C.weeks),B=new Set(C.books),TY=new Set(C.types);
   const tm=t=>t.qs.reduce((s,q)=>s+mast(q.id),0)/t.qs.length;
   const byWeek=UNITS.map(u=>[u,u.nodes.filter(x=>x.k==='g').map(x=>D.topic[x.topic])]).filter(x=>x[1].length);
   const nCards=C.weeks.length||C.books.length?M.cardPool({weeks:C.weeks,books:C.books}).filter(c=>!c.skip).length:0;
-  view.innerHTML=`<div class="vh"><h1>Konular</h1><p>Hangi konulardan soru geleceğini sen seç. Gramer konularını tek tek, kelimeleri hafta ve kitap olarak işaretle; soru tiplerini ve uzunluğu belirle.</p></div>
-  <div class="row" style="margin-bottom:6px"><button class="chip" data-pre="final">Final 1 kapsamı</button><button class="chip" data-pre="week">Bu hafta</button><button class="chip" data-pre="weak">Zayıf konularım</button><button class="chip" data-pre="clear">Temizle</button></div>
-  <h2 class="sec">Gramer</h2>${byWeek.map(([u,ts])=>`<div class="wk"><header><span>Hafta ${esc(u.w.n)}</span><button data-allw="${u.n}">${ts.every(t=>T.has(t.id))?'Kaldır':'Hepsi'}</button></header><div class="tchips">${ts.map(t=>{const m=tm(t);return `<button class="chip" data-t="${t.id}" aria-pressed="${T.has(t.id)}"><i class="dot" style="background:${m>=.67?'var(--green)':m>0?'var(--gold)':'var(--line2)'}"></i>${esc(t.t.split(' · ')[0])}</button>`}).join('')}</div></div>`).join('')}
-  <h2 class="sec">Kelimeler</h2><div class="wk"><header><span>Haftalar</span><button data-allweeks>${W.size===14?'Kaldır':'Hepsi'}</button></header><div class="tchips">${UNITS.map(u=>`<button class="chip" data-w="${u.n}" aria-pressed="${W.has(u.n)}">Hafta ${esc(u.w.n)}</button>`).join('')}</div></div>
-  <div class="wk"><header><span>Kitaplar <small class="mute">(boşsa hepsi)</small></span></header><div class="tchips">${BORD.map(b=>`<button class="chip" data-b="${b}" aria-pressed="${B.has(b)}">${esc(M.BOOK[b])}</button>`).join('')}</div></div>
-  <h2 class="sec">Soru tipleri ve uzunluk</h2><div class="tchips">${TYPES.map(([k,t])=>`<button class="chip" data-ty="${k}" aria-pressed="${TY.has(k)}">${t}</button>`).join('')}</div>
-  <div class="row" style="margin-top:14px"><div class="seg" role="group" aria-label="Soru sayısı">${[10,15,20,30].map(n=>`<button data-n="${n}" aria-pressed="${C.n===n}">${n} soru</button>`).join('')}</div></div>
-  <div class="dock"><div><b>${C.topics.length} konu · ${nCards} kelime</b><p class="mute" style="font-size:14px">${C.topics.length||nCards?'Hazır':'Yukarıdan en az bir şey seç'}</p></div><button class="b3 g" id="csgo" ${C.topics.length||nCards?'':'disabled'}>Başla</button></div>
-  <h2 class="sec" style="margin-top:40px">Konu anlatımları</h2><div class="grid2">${D.topics.map(t=>`<a class="tcard" href="#konu-${t.id}"><small>Hafta ${t.w.join(', ')}</small><b>${esc(t.t)}</b><div class="bar sm"><i style="width:${tm(t)*100}%;--c:var(--green)"></i></div></a>`).join('')}</div>`;
+  const tab=S.ktab==='kur'?'kur':'ders';
+  const done=D.topics.filter(t=>tm(t)>=.67).length,began=D.topics.filter(t=>tm(t)>0&&tm(t)<.67).length;
+  const head=`<div class="vh"><h1>Konular</h1><p>Syllabus’taki ${D.topics.length} gramer konusu: kısa anlatım, örnekler ve alıştırma. İstersen konuları seçip kendi dersini kur.</p></div>
+  <div class="k-sum">${ring(done/D.topics.length,64).replace(/<b>[^<]*<\/b>/,`<b>${done}</b>`)}<div><b>${done} / ${D.topics.length} konu oturdu</b><small>${began?began+' konu yolda · ':''}${D.topics.length-done-began} konuya hiç başlamadın</small></div></div>
+  <div class="seg k-tabs" role="group" aria-label="Görünüm"><button data-tab="ders" aria-pressed="${tab==='ders'}">Konu anlatımları</button><button data-tab="kur" aria-pressed="${tab==='kur'}">Kendi dersini kur</button></div>`;
+  if(tab==='ders'){
+    view.innerHTML=head+`<label class="k-search"><span class="sr">Konu ara</span><input type="search" id="kq" placeholder="Konu ara: passive, articles, should…" autocomplete="off"></label>
+    ${byWeek.map(([u,ts])=>`<section class="k-wk"><header class="k-wh"><b>Hafta ${esc(u.w.n)}</b><small>${esc(u.w.d)}</small>${u.w.exam?`<span class="k-ex">${esc(u.w.exam)}</span>`:''}</header><div class="k-list">${ts.map(t=>{const m=tm(t);return `<a class="k-row" href="#konu-${t.id}" data-s="${esc(t.t.toLowerCase())}">${ring(m)}<span class="k-tx"><b lang="en">${esc(t.t.split(' · ').join(', '))}</b><small>${esc(t.src.map(s=>s.slice(2)).join(' · '))}</small></span><svg class="k-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`}).join('')}</div></section>`).join('')}
+    <p class="mute k-none" hidden>Bu aramayla konu yok.</p>`;
+    const q=$('#kq');q.oninput=()=>{const v=q.value.trim().toLowerCase();let any=0;$$('.k-wk',view).forEach(s=>{let n=0;$$('.k-row',s).forEach(r=>{const on=!v||r.dataset.s.includes(v);r.hidden=!on;n+=on});s.hidden=!n;any+=n});$('.k-none',view).hidden=!!any};
+  }else{
+    view.innerHTML=head+`<div class="k-pre">${[['final','Final 1 kapsamı','Hafta 1–13, bütün konular'],['week','Bu haftanın konuları','Son haftanın gramer ve kelimesi'],['weak','Zayıf 5 konum','En düşük ustalıktaki konular'],['clear','Seçimi temizle','Baştan başla']].map(([k,t,s])=>`<button class="k-p" data-pre="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+    <ol class="k-steps">
+    <li><h2>Gramer konuları</h2>${byWeek.map(([u,ts])=>`<div class="wk"><header><span>Hafta ${esc(u.w.n)}</span><button data-allw="${u.n}">${ts.every(t=>T.has(t.id))?'Kaldır':'Hepsi'}</button></header><div class="tchips">${ts.map(t=>{const m=tm(t);return `<button class="chip" data-t="${t.id}" aria-pressed="${T.has(t.id)}"><i class="dot" style="background:${m>=.67?'var(--green)':m>0?'var(--gold)':'var(--line2)'}"></i>${esc(t.t.split(' · ')[0])}</button>`}).join('')}</div></div>`).join('')}</li>
+    <li><h2>Kelimeler</h2><div class="wk"><header><span>Haftalar</span><button data-allweeks>${W.size===14?'Kaldır':'Hepsi'}</button></header><div class="tchips">${UNITS.map(u=>`<button class="chip" data-w="${u.n}" aria-pressed="${W.has(u.n)}">Hafta ${esc(u.w.n)}</button>`).join('')}</div></div>
+    <div class="wk"><header><span>Kitaplar <small class="mute">(boşsa hepsi)</small></span></header><div class="tchips">${BORD.map(b=>`<button class="chip" data-b="${b}" aria-pressed="${B.has(b)}">${esc(M.BOOK[b])}</button>`).join('')}</div></div></li>
+    <li><h2>Soru tipleri ve uzunluk</h2><div class="tchips">${TYPES.map(([k,t])=>`<button class="chip" data-ty="${k}" aria-pressed="${TY.has(k)}">${t}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Soru sayısı" style="margin-top:12px">${[10,15,20,30].map(n=>`<button data-n="${n}" aria-pressed="${C.n===n}">${n} soru</button>`).join('')}</div></li></ol>
+    <div class="dock"><div><b>${C.topics.length} konu · ${nCards} kelime</b><p class="mute" style="font-size:14px">${C.topics.length||nCards?C.n+' soruluk ders hazır':'Yukarıdan en az bir şey seç'}</p></div><button class="b3 g" id="csgo" ${C.topics.length||nCards?'':'disabled'}>Başla</button></div>`;
+  }
   view.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     const tog=(arr,v)=>{const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1)};
+    if(d.tab){S.ktab=d.tab;snd.tap();save();vTopics(view);return}
     if(d.t)tog(C.topics,d.t);else if(d.w)tog(C.weeks,+d.w);else if(d.b)tog(C.books,d.b);else if(d.ty){tog(C.types,d.ty);if(!C.types.length)C.types=['mc']}
     else if(d.n)C.n=+d.n;
     else if(d.allw){const ts=byWeek.find(x=>x[0].n===+d.allw)[1].map(t=>t.id);const all=ts.every(id=>C.topics.includes(id));C.topics=all?C.topics.filter(id=>!ts.includes(id)):[...new Set(C.topics.concat(ts))]}
@@ -319,24 +332,33 @@ let wShown=60;
 function vWords(view){
   const F=S.vf||(S.vf={q:'',week:'',book:'',st:''});
   const q=F.q.trim().toLowerCase();
-  let list=D.cards.filter(c=>!c.skip);
-  if(F.week)list=list.filter(c=>c.o.some(o=>!o[4]&&o[3]===+F.week));
-  if(F.book)list=list.filter(c=>c.books.includes(F.book));
-  if(F.st==='new')list=list.filter(c=>!item(c.key));else if(F.st==='weak')list=list.filter(c=>item(c.key)&&mast(c.key)<2/3);else if(F.st==='ok')list=list.filter(c=>mast(c.key)>=2/3);
-  if(q)list=list.filter(c=>(c.w+' '+c.t+' '+c.f).toLowerCase().includes(q));
-  const learned=list.filter(c=>mast(c.key)>=2/3).length;
-  view.innerHTML=`<div class="vh"><h1>Kelimeler</h1><p>Tüm kitaplardaki ${D.cards.filter(c=>!c.skip).length} kelime; türü, Türkçesi, diğer halleri ve örnek cümlesiyle. Filtrele, kartlarla çalış ya da listeden ders oluştur.</p></div>
-  <div class="filters"><label class="field q">Ara<input type="search" id="fq" value="${esc(F.q)}" placeholder="ör. decide, karar" autocomplete="off"></label>
-   <label class="field">Hafta<select id="fw"><option value="">Hepsi</option>${UNITS.map(u=>`<option value="${u.n}" ${+F.week===u.n?'selected':''}>Hafta ${esc(u.w.n)}</option>`).join('')}</select></label>
-   <label class="field">Kitap<select id="fb"><option value="">Hepsi</option>${BORD.map(b=>`<option value="${b}" ${F.book===b?'selected':''}>${esc(M.BOOK[b])}</option>`).join('')}</select></label>
-   <label class="field">Durum<select id="fs"><option value="">Hepsi</option><option value="new" ${F.st==='new'?'selected':''}>Hiç çalışmadığım</option><option value="weak" ${F.st==='weak'?'selected':''}>Oturmayanlar</option><option value="ok" ${F.st==='ok'?'selected':''}>Öğrendiklerim</option></select></label></div>
-  <div class="row" style="justify-content:space-between;margin-top:14px"><span class="mute"><b style="color:var(--ink)">${list.length}</b> kelime · ${learned} öğrenildi</span><div class="row"><button class="b3 w sm" id="wfc" ${list.length?'':'disabled'}>Kartlar</button><button class="b3 sm" id="wls" ${list.length>=4?'':'disabled'}>Bu listeden ders</button></div></div>
-  <div class="wlist" id="wl">${list.length?'':'<p class="mute" style="padding:20px;text-align:center">Bu filtreyle kelime yok.</p>'}</div>
-  ${list.length>wShown?`<button class="b3 w full" id="wmore" style="margin-top:12px">${Math.min(60,list.length-wShown)} kelime daha</button>`:''}`;
-  $('#wl').innerHTML+=list.slice(0,wShown).map(c=>{const b=item(c.key)?Math.min(3,item(c.key).b):0;return `<button class="wrow" data-c="${c.i}"><span><span class="w">${esc(c.w)}</span><span class="p">${esc(c.p)}</span><br><span class="t">${esc(c.t)}</span></span><span class="mdots" aria-label="ustalık ${b}/3">${[0,1,2].map(i=>`<i class="${i<b?'on':''}"></i>`).join('')}</span></button>`}).join('');
+  let base=D.cards.filter(c=>!c.skip);const total=base.length;
+  if(F.week)base=base.filter(c=>c.o.some(o=>!o[4]&&o[3]===+F.week));
+  if(F.book)base=base.filter(c=>c.books.includes(F.book));
+  if(q)base=base.filter(c=>(c.w+' '+c.t+' '+c.f).toLowerCase().includes(q));
+  const stOf=c=>mast(c.key)>=2/3?'ok':item(c.key)?'weak':'new';
+  const cnt={ok:0,weak:0,new:0};base.forEach(c=>cnt[stOf(c)]++);
+  let list=F.st?base.filter(c=>stOf(c)===F.st):base;
+  list=list.slice().sort((a,b)=>a.w.localeCompare(b.w,'en',{sensitivity:'base'}));
+  const pc=n=>base.length?n/base.length*100:0;
+  const ST=[['','Hepsi',base.length],['ok','Öğrendiğim',cnt.ok],['weak','Oturmayan',cnt.weak],['new','Yeni',cnt.new]];
+  view.innerHTML=`<div class="vh"><h1>Kelimeler</h1><p>Syllabus’taki kitapların ${total} kelimesi: türü, Türkçesi, diğer halleri ve örnek cümlesiyle. Dokun, dinle, kartlarla çalış.</p></div>
+  <div class="kw-sum card"><div class="kw-top"><b>${cnt.ok}</b><span>/ ${base.length} kelimeyi öğrendin${F.week||F.book||q?' (bu filtrede)':''}</span></div>
+   <div class="kw-stack" aria-hidden="true"><i class="ok" style="width:${pc(cnt.ok)}%"></i><i class="weak" style="width:${pc(cnt.weak)}%"></i></div>
+   <div class="kw-leg" role="group" aria-label="Duruma göre süz">${ST.map(([k,t,n])=>`<button class="kw-st ${k||'all'}" data-st="${k}" aria-pressed="${F.st===k}"><i></i>${t}<b>${n}</b></button>`).join('')}</div></div>
+  <div class="kw-f"><label class="field q"><span class="sr">Ara</span><input type="search" id="fq" value="${esc(F.q)}" placeholder="Kelime ara: decide, karar…" autocomplete="off"></label>
+   <label class="field"><span class="sr">Hafta</span><select id="fw"><option value="">Bütün haftalar</option>${UNITS.map(u=>`<option value="${u.n}" ${+F.week===u.n?'selected':''}>Hafta ${esc(u.w.n)}</option>`).join('')}</select></label>
+   <label class="field"><span class="sr">Kitap</span><select id="fb"><option value="">Bütün kitaplar</option>${BORD.map(b=>`<option value="${b}" ${F.book===b?'selected':''}>${esc(M.BOOK[b])}</option>`).join('')}</select></label></div>
+  <div class="kw-act"><button class="b3 w" id="wfc" ${list.length?'':'disabled'}>Kartlarla çalış</button><button class="b3" id="wls" ${list.length>=4?'':'disabled'}>Bu ${list.length} kelimeyle ders</button></div>
+  <div class="wlist" id="wl">${list.length?'':'<p class="mute" style="padding:20px;text-align:center">Bu filtreyle kelime yok. Aramayı ya da hafta seçimini değiştir.</p>'}</div>
+  ${list.length>wShown?`<button class="b3 w full" id="wmore" style="margin-top:12px">${Math.min(60,list.length-wShown)} kelime daha göster</button>`:''}`;
+  let last='';
+  $('#wl').innerHTML+=list.slice(0,wShown).map(c=>{const b=item(c.key)?Math.min(3,item(c.key).b):0;const L=q?'':c.w[0].toUpperCase();const h=L&&L!==last?`<div class="wl-h" aria-hidden="true">${esc(L)}</div>`:'';last=L||last;
+    return h+`<button class="wrow" data-c="${c.i}"><span><span class="w" lang="en">${esc(c.w)}</span>${c.p?`<span class="p">${esc(c.p)}</span>`:''}<br><span class="t">${esc(c.t)}</span></span><span class="mdots" aria-label="ustalık ${b}/3">${[0,1,2].map(i=>`<i class="${i<b?'on':''}"></i>`).join('')}</span></button>`}).join('');
   const upd=()=>{wShown=60;save();const p=$('#fq').selectionStart;vWords(view);const f=$('#fq');if(document.activeElement!==f&&F.q){f.focus();try{f.setSelectionRange(p,p)}catch(_){}}};
   let tm;$('#fq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(upd,250)};
-  $('#fw').onchange=e=>{F.week=e.target.value;upd()};$('#fb').onchange=e=>{F.book=e.target.value;upd()};$('#fs').onchange=e=>{F.st=e.target.value;upd()};
+  $('#fw').onchange=e=>{F.week=e.target.value;upd()};$('#fb').onchange=e=>{F.book=e.target.value;upd()};
+  $$('[data-st]',view).forEach(b=>b.onclick=()=>{F.st=b.dataset.st;snd.tap();const y=scrollY;upd();scrollTo(0,y)});
   $('#wfc').onclick=()=>flashcards(list.slice(0,200),'Kelime kartları');
   $('#wls').onclick=()=>startVocab(list,null,'Seçili kelimeler');
   const more=$('#wmore');if(more)more.onclick=()=>{wShown+=60;const y=scrollY;vWords(view);scrollTo(0,y)};
@@ -350,27 +372,42 @@ function vReview(view){
   const its=Object.entries(S.items);const mist=its.filter(([,it])=>it.w&&it.b===0);const due=its.filter(([,it])=>it.d<=dn()&&it.b>0);
   const tops=D.topics.map(t=>{const tried=t.qs.filter(q=>item(q.id));const acc=tried.length?tried.reduce((s,q)=>s+item(q.id).c/(item(q.id).c+item(q.id).w),0)/tried.length:null;return [t,acc,tried.length]}).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
   const label=id=>{if(/^[wt]:/.test(id))return wLabel(id);if(id[0]==='v'){const c=D.cards[+id.slice(1)];return c?`${c.w} · ${c.t}`:id}const [,tid,j]=id.split(':');const q=D.topic[tid]&&D.topic[tid].qs[+j];return q?q.s.replace(M.G,'___')+(q.t==='mc'?' → '+q.o[q.a]:' → '+q.a[0]):id};
-  view.innerHTML=`<div class="vh"><h1>Tekrar</h1><p>Yanlış yaptığın her soru ve kelime burada birikir. Doğru bildikçe aralıklı tekrarla geri gelir: 1, 2, 4, 7 ve 15 gün sonra.</p></div>
-  <div class="grid2"><div class="card" style="display:grid;gap:12px"><div class="row">${simit(mist.length?'think':'happy',64)}<div><b style="font-size:26px">${mist.length}</b><p class="mute">düzeltilecek hata</p></div></div><button class="b3 r full" id="rm" ${mist.length?'':'disabled'}>Hatalarımı düzelt</button></div>
-  <div class="card" style="display:grid;gap:12px"><div class="row"><span style="color:var(--blue)">${I.redo}</span><div><b style="font-size:26px">${due.length}</b><p class="mute">tekrar zamanı gelen</p></div></div><button class="b3 full" id="rd" ${due.length?'':'disabled'}>Akıllı tekrar</button></div></div>
-  <h2 class="sec">Zayıftan güçlüye konular</h2>${tops.length?`<div class="days">${tops.slice(0,10).map(([t,acc,n])=>`<a class="tcard" href="#konu-${t.id}" style="grid-template-columns:minmax(0,1fr) 60px;align-items:center"><span><b>${esc(t.t)}</b><div class="bar sm" style="margin-top:6px"><i style="width:${acc*100}%;--c:${acc<.6?'var(--red)':acc<.8?'var(--gold)':'var(--green)'}"></i></div></span><b style="text-align:right">%${Math.round(acc*100)}</b></a>`).join('')}</div>`:'<p class="mute">Birkaç ders bitirince burada konuların doğruluk oranı görünecek.</p>'}
-  ${mist.length?`<h2 class="sec">Son hataların</h2><div class="wlist">${mist.sort((a,b)=>b[1].t-a[1].t).slice(0,25).map(([id])=>`<div class="wrow" style="grid-template-columns:1fr"><span class="t" style="color:var(--ink)">${esc(label(id))}</span></div>`).join('')}</div>`:''}`;
+  const box=[0,1,2,3,4,5].map(b=>its.filter(([,it])=>b?it.b===b:(it.b===0&&it.w)).length);const bmax=Math.max(1,...box);
+  const BL=['Hata','1 gün','2 gün','4 gün','7 gün','15 gün'];
+  const msg=mist.length||due.length?`Bugün ${[mist.length?mist.length+' hata':'',due.length?due.length+' tekrar':''].filter(Boolean).join(' ve ')} seni bekliyor. Küçük bir tur bile hafızayı tazeler.`:its.length?'Bugünlük tekrar yok. Yeni bir ders çöz ya da aşağıdan hızlı tekrar seç.':'Henüz hiç soru çözmedin. Ders çözdükçe yanlışların buraya düşer ve doğru zamanda geri gelir.';
+  view.innerHTML=`<div class="vh"><h1>Tekrar</h1><p>Yanlış yaptığın her soru ve kelime burada birikir; doğru bildikçe 1, 2, 4, 7 ve 15 gün sonra geri gelir.</p></div>
+  <div class="rv-hero">${simit(mist.length?'think':'happy',72)}<p>${esc(msg)}</p></div>
+  <div class="wts sm rv-acts"><button class="wt rv-mist" id="rm" ${mist.length?'':'disabled'}><span class="wt-g" aria-hidden="true">✗</span><span class="wt-k">Yanlışların</span><b>Hatalarımı düzelt</b><span class="wt-n">${mist.length?mist.length+' soru bekliyor':'Hata yok'}</span></button>
+   <button class="wt rv-due" id="rd" ${due.length?'':'disabled'}><span class="wt-g" aria-hidden="true">↻</span><span class="wt-k">Aralıklı tekrar</span><b>Akıllı tekrar</b><span class="wt-n">${due.length?due.length+' soru zamanı geldi':'Bugün yok'}</span></button></div>
+  <h2 class="sec">Hafıza kutuları</h2><div class="card rv-box"><div class="rv-cols">${box.map((n,b)=>`<div class="rv-col ${b?'':'bad'}"><b>${n}</b><span class="rv-bar"><i style="height:${n/bmax*100}%"></i></span><small>${BL[b]}</small></div>`).join('')}</div><p class="mute">Doğru bildiğin soru bir sonraki kutuya geçer ve daha geç gelir. Yanlış yaparsan “Hata” kutusuna döner.</p></div>
+  <h2 class="sec">Final öncesi hızlı tekrar</h2><div class="w-tools">
+   <a class="w-tool" href="#final/tuzak"><span class="wtool-i red">✗</span><b>Gramer tuzakları</b><small>Paragrafta en sık yapılan hatalar</small></a>
+   <a class="w-tool" href="#yazma/hata"><span class="wtool-i red">SVA</span><b>Hata avı</b><small>Öğrenci paragraflarında düzeltme kodunu bul</small></a>
+   <a class="w-tool" href="#final/kelime"><span class="wtool-i">Aa</span><b>Paragraf kelimeleri</b><small>Eş anlamlılar ve kelime aileleri</small></a>
+   <a class="w-tool" href="#konular"><span class="wtool-i">${I.book.replace(/26/g,'24')}</span><b>Konu anlatımları</b><small>${D.topics.length} gramer konusu, kısa ve örnekli</small></a></div>
+  ${tops.length?`<h2 class="sec">Zayıftan güçlüye konular</h2><div class="k-list">${tops.slice(0,10).map(([t,acc])=>`<a class="k-row" href="#konu-${t.id}"><span class="rv-pc ${acc<.6?'lo':acc<.8?'mid':'hi'}">%${Math.round(acc*100)}</span><span class="k-tx"><b lang="en">${esc(t.t.split(' · ').join(', '))}</b><span class="meter sm"><i style="width:${acc*100}%;background:${acc<.6?'var(--red)':acc<.8?'var(--gold)':'var(--green)'}"></i></span></span><svg class="k-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`).join('')}</div>`:''}
+  ${mist.length?`<h2 class="sec">Son hataların</h2><div class="wlist rv-mlist">${mist.sort((a,b)=>b[1].t-a[1].t).slice(0,25).map(([id])=>`<div class="wrow"><span class="t">${esc(label(id))}</span></div>`).join('')}</div>`:''}`;
   $('#rm').onclick=startMistakes;$('#rd').onclick=()=>startItems(due.map(x=>x[0]),'Akıllı tekrar');
 }
 
 /* ---------- plan ---------- */
 function vPlan(view){
-  const fd=dn(finalDate())-dn();
-  view.innerHTML=`<div class="vh"><h1>Plan</h1><p>Final 1'e kadar her gün için konular ve kelime haftaları. Bugünün kartındaki butonla o günün dersini tek dokunuşla başlat.</p></div>
-  <div class="card fin-card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px"><div><small style="font-weight:900;opacity:.85">Final 1 · ${fmt(finalDate())}</small><div class="big">${Math.max(0,fd)} gün</div></div>${simit(fd<=2?'think':'cheer',84)}</div>
-  <div class="days">${D.dayplan.map(([d,t,items,tops])=>{const n=dn(d),now=dn();const ex=D.exams.find(e=>e[1]===d);const dt=pdate(d);
-    return `<div class="day ${n===now?'today':n<now?'past':''} ${ex?'exam':''}"><div class="dd">${TRD[dt.getDay()]}<b>${dt.getDate()}</b>${TRM[dt.getMonth()]}</div><div><b>${esc(t)}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${tops.length||/hafta/i.test(items.join(' '))?`<button class="b3 ${n===now?'g':'w'} sm" data-day="${d}">${n===now?'Bugünün dersi':'Ders'}</button>`:''}</div>`}).join('')}</div>
-  <h2 class="sec">Sınav takvimi</h2><div class="days">${D.exams.map(e=>`<div class="day ${dn(e[1])<dn()?'past':''}" style="grid-template-columns:72px 1fr"><div class="dd"><b>${pdate(e[1]).getDate()}</b>${TRM[pdate(e[1]).getMonth()]}</div><div><b>${esc(e[0])}</b><p class="mute">${dn(e[1])-dn()>0?(dn(e[1])-dn())+' gün sonra':dn(e[1])===dn()?'Bugün':'Geçti'}</p></div></div>`).join('')}</div>
-  <h2 class="sec">15 haftalık ders planı</h2><div class="days">${UNITS.map(u=>`<details class="day" style="display:block"><summary style="cursor:pointer;font-weight:900">Hafta ${esc(u.w.n)} · ${esc(u.w.d)}${u.w.exam?` · <span style="color:var(--coral)">${esc(u.w.exam)}</span>`:''}</summary><p class="mute" style="margin-top:8px"><b style="color:var(--ink)">P1A:</b> ${esc(u.w.a.t)}</p><p class="mute"><b style="color:var(--ink)">P1B:</b> ${esc(u.w.b.t)}</p></details>`).join('')}</div>`;
+  const fd=dn(finalDate())-dn(),now=dn();
+  const long=s=>pdate(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+  const dayLi=([d,t,items,tops])=>{const n=dn(d);const ex=D.exams.find(e=>e[1]===d);const dt=pdate(d);const btn=tops.length||/hafta/i.test(items.join(' '));
+    return `<li class="pl-d ${n===now?'today':n<now?'past':''} ${ex?'exam':''}"><div class="pl-date"><small>${TRD[dt.getDay()]}</small><b>${dt.getDate()}</b><small>${TRM[dt.getMonth()]}</small></div><div class="pl-body"><div class="pl-t"><b>${esc(t)}</b>${n===now?'<span class="pl-tag">Bugün</span>':n===now+1?'<span class="pl-tag soon">Yarın</span>':''}</div><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${btn?`<button class="b3 ${n===now?'g':'w'} sm" data-day="${d}">${n===now?'Bugünün dersini başlat':'Bu günün dersi'}</button>`:''}</div></li>`};
+  const past=D.dayplan.filter(x=>dn(x[0])<now),next=D.dayplan.filter(x=>dn(x[0])>=now);
+  const cw=curWeek();
+  view.innerHTML=`<div class="vh"><h1>Plan</h1><p>Final 1’e kadar her günün konuları ve kelime haftaları; altta sınav takvimi ve 15 haftalık syllabus.</p></div>
+  <div class="pl-hero"><div class="pl-hh"><div><small>Final 1 · ${esc(long(finalDate()))}</small><div class="big">${fd<=0?(fd===0?'Bugün':'Bitti'):fd===1?'Yarın':fd+' gün'}</div><p>${fd===1?'Bu gece kısa tekrar, sonra erken uyku.':fd>1?'Her gün planın bir kartı.':'Kolay gelsin!'}</p></div>${simit(fd<=2?'think':'cheer',84)}</div>
+   <ol class="pl-track">${D.exams.map(e=>{const n=dn(e[1]);return `<li class="${n<now?'past':n===now?'now':''} ${e[1]===finalDate()?'fin':''}"><i></i><b>${pdate(e[1]).getDate()} ${TRM[pdate(e[1]).getMonth()]}</b><span>${esc(e[0])}</span><small>${n<now?'geçti':n===now?'bugün':(n-now)+' gün'}</small></li>`}).join('')}</ol></div>
+  <h2 class="sec">Günlük plan</h2>
+  ${past.length?`<details class="pl-past"><summary>Geçen günler <small>${past.length} gün · ${fmt(past[0][0])}–${fmt(past[past.length-1][0])}</small></summary><ol class="pl-tl">${past.map(dayLi).join('')}</ol></details>`:''}
+  <ol class="pl-tl">${next.map(dayLi).join('')}</ol>
+  <h2 class="sec">15 haftalık syllabus</h2><div class="pl-weeks">${UNITS.map(u=>`<details class="pl-w ${u===cw?'cur':''}" ${u===cw?'open':''}><summary><span class="pl-wn">H${esc(u.w.n)}</span><span class="pl-ws"><b>${esc(u.w.d)}${u===cw?' <small>bu hafta</small>':''}</b>${u.w.exam?`<span class="k-ex">${esc(u.w.exam)}</span>`:''}</span></summary><div class="pl-wb"><div><small>P1A · kitap, gramer, okuma, writing</small><p>${esc(u.w.a.t)}</p></div><div><small>P1B · okuma ve listening</small><p>${esc(u.w.b.t)}</p></div></div></details>`).join('')}</div>`;
   view.onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const day=D.dayplan.find(x=>x[0]===b.dataset.day);
     const weeks=[];day[2].join(' ').replace(/hafta (\d+)(?:–(\d+))?/gi,(_,a,c)=>{for(let i=+a;i<=+(c||a);i++)weeks.push(Math.max(2,i))});
     startCustom({topics:day[3],weeks:[...new Set(weeks)],n:15,types:['mc','tf','type','order','match']},day[1])};
-  requestAnimationFrame(()=>{const d=$('.day.today',view);if(d)d.scrollIntoView({block:'center'})});
 }
 
 /* ---------- profil ---------- */
