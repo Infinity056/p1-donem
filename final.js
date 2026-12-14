@@ -137,9 +137,13 @@ function markedHTML(t,issues){
 function reportHTML(text,ty){
   const R=analyze(text,ty);
   const errs=R.issues.filter(x=>x.code!=='✎'),tips=R.issues.filter(x=>x.code==='✎');
+  const nw=(text.match(/[A-Za-z’']+/g)||[]).length,okS=R.st.filter(x=>x[0]).length;
+  const sc={excellent:4,adequate:3,doubtful:2,limited:1};const av=R.rub.reduce((n,[,v])=>n+(sc[v.toLowerCase()]||2),0)/R.rub.length;
+  const vd=av>=3.6?['g','Çok iyi gidiyor','Küçük işaretleri düzelt, bu haliyle güçlü bir paragraf.']:av>=2.8?['b','İyi, biraz cila lazım','Kırmızı işaretleri ve eksik yapı maddelerini düzelt.']:['o','Toparlamak gerek','Önce yapıya bak: topic sentence, 3 fikir + örnek, concluding.'];
   return `<div class="report">
+   <div class="rep-head ${vd[0]}"><div><small>Ön kontrol</small><b>${vd[1]}</b><p>${vd[2]}</p></div><dl><div><dt>${errs.length}</dt><dd>kırmızı işaret</dd></div><div><dt>${okS}/${R.st.length}</dt><dd>yapı maddesi</dd></div><div><dt>${nw}</dt><dd>kelime</dd></div></dl></div>
    <div class="rub">${R.rub.map(([k,v])=>`<div class="rb ${v.toLowerCase()}"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-   <p class="mute small">Tahmini bant: otomatik ön kontrol, hocanın notu değil. Kırmızı kodlar writing kâğıtlarında kullanılan standart düzeltme kodları.</p>
+   <p class="mute small">Tahmini bant: otomatik ön kontrol, gerçek not değil. Kodlar writing kâğıtlarındaki düzeltme kodlarıyla aynı.</p>
    <h4>Kırmızı kalem · ${errs.length} işaret${tips.length?` · ${tips.length} öneri`:''}</h4>
    <div class="marked">${markedHTML(text,R.issues)}</div>
    ${R.issues.length?`<ol class="ilist">${R.issues.map((x,k)=>`<li data-k="${k}"><span class="code ${x.code==='✎'?'tip':''}">${esc(x.code)}</span><span><q>${esc(text.slice(x.i,x.i+x.len).slice(0,60))}</q> ${esc(x.msg)}</span></li>`).join('')}</ol>`:'<p class="ok-line">Otomatik kontrolün yakaladığı bir hata yok. Yine de özne–fiil ve zamanları bir kez oku.</p>'}
@@ -680,31 +684,36 @@ function editorHTML(ty,dr,opt={}){
   const T=TY[ty];const G=Y.FR[ty]||[];
   const grp=r=>{if(r==='T')return G[0];if(r==='C')return G[G.length-1];if(r==='M')return G[1]||G[0];return G.find(g=>/açıklama|destekle|örnek|bağlaç/i.test(g[0]))||G[2]||G[1]};
   const clean=f=>f.replace(/\s*\+\s*(cümle|isim|fiil|isim öbeği|-ing|isimler)\.?/g,' …').replace(/\s+/g,' ').trim();
+  const step=!opt.exam&&dr.mode==='step';
   return `<div class="editor ${opt.exam?'exam-mode':''}">
-   ${opt.exam?'':`<details class="builder" ${dr.text?'':'open'}><summary>Paragraf kurucu <small>boşlukları doldur, metne aktar</small></summary>
-    <div class="slots">${T.sk.map(([r,l,h],k)=>{const g=grp(r);return `<div class="slot r${r}"><label for="sl${k}"><b>${esc(l)}</b>${h?` <small>${esc(h)}</small>`:''}</label>${g?`<div class="chips">${g[1].slice(0,4).map(([f])=>`<button class="mini" data-ins="${k}" data-f="${esc(clean(f))}">${esc(clean(f))}</button>`).join('')}</div>`:''}<textarea id="sl${k}" rows="2" data-slot="${k}" placeholder="${esc(T.sk[k][3])}">${esc((dr.slots||[])[k]||'')}</textarea></div>`}).join('')}</div>
-    <div class="row"><button class="btn pri sm" id="toText">Metne aktar</button><button class="btn ghost sm" id="slClear">Kutuları temizle</button></div></details>`}
-   <div class="sheet-paper"><div class="ruled-head"><span id="wc">0 kelime</span><span id="sc">0 cümle</span><span class="timer" id="tm">${IC.clock}<b>${opt.exam?'30:00':'25:00'}</b></span><button class="btn sm" id="tmgo">Sayaç</button></div>
-    <textarea id="wt" spellcheck="false" autocapitalize="sentences" placeholder="Paragrafını buraya yaz. Tek paragraf, ilk satırı girintili düşün.">${esc(dr.text||'')}</textarea></div>
-   <div class="row"><button class="btn pri" id="chk">Kırmızı kalemle kontrol et</button><button class="btn ghost sm" id="wclear">Temizle</button></div>
+   ${opt.exam?'':`<div class="seg wz-mode" role="group" aria-label="Yazma biçimi"><button data-mode="free" aria-pressed="${!step}">Serbest yaz</button><button data-mode="step" aria-pressed="${step}">Adım adım kur</button></div>
+   <section class="builder wz-steps" ${step?'':'hidden'}><p class="wz-note">Her kutuya bir cümle yaz; hazır kalıba dokunursan kutuya eklenir. Bitince hepsini kâğıda aktar.</p>
+    <ol class="slots">${T.sk.map(([r,l,h],k)=>{const g=grp(r);return `<li class="slot r${r}"><label for="sl${k}"><b>${esc(l)}</b>${h?`<small>${esc(h)}</small>`:''}</label>${g?`<div class="chips wz-chips">${g[1].slice(0,4).map(([f])=>`<button class="mini" data-ins="${k}" data-f="${esc(clean(f))}">${esc(clean(f))}</button>`).join('')}</div>`:''}<textarea id="sl${k}" rows="2" data-slot="${k}" placeholder="${esc(T.sk[k][3])}">${esc((dr.slots||[])[k]||'')}</textarea></li>`}).join('')}</ol>
+    <div class="row"><button class="btn pri" id="toText">Kâğıda aktar</button><button class="btn ghost sm" id="slClear">Kutuları temizle</button></div></section>`}
+   <div class="sheet-paper wz-sheet"><div class="ruled-head wz-head"><div class="wz-count"><span><b id="wc">0</b> kelime</span><span><b id="sc">0</b> cümle</span><span class="wz-goal">hedef 120–180</span></div><button class="wz-timer" id="tmgo" aria-label="Sayacı başlat">${IC.clock}<b id="tmb">${opt.exam?'30:00':'25:00'}</b><span id="tml">başlat</span></button>
+     <div class="wz-meter" aria-hidden="true"><i id="wm"></i><span class="g1"></span><span class="g2"></span></div></div>
+    <textarea id="wt" spellcheck="false" autocapitalize="sentences" aria-label="Paragrafın" placeholder="Paragrafını buraya yaz. Topic sentence ile başla, 3 fikir ve örnekleri, sonra concluding sentence.">${esc(dr.text||'')}</textarea></div>
+   <div class="wz-bar"><button class="btn ghost sm" id="wclear">Temizle</button><button class="btn pri" id="chk">Kırmızı kalemle kontrol et</button></div>
    <div id="rep"></div></div>`;
 }
 function wireEditor(root,ty,key,opt={}){
   const dr=W.drafts[key]||(W.drafts[key]={});
   const wt=$('#wt',root);
-  const upd=()=>{const t=wt.value;const nw=(t.match(/[A-Za-z’']+/g)||[]).length;const ns=t.split(/(?<=[.!?])\s+/).filter(s=>s.trim()).length;$('#wc',root).textContent=nw+' kelime';$('#sc',root).textContent=ns+' cümle';$('#wc',root).classList.toggle('good',nw>=120&&nw<=230)};
+  const upd=()=>{const t=wt.value;const nw=(t.match(/[A-Za-z’']+/g)||[]).length;const ns=t.split(/(?<=[.!?])\s+/).filter(s=>s.trim()).length;$('#wc',root).textContent=nw;$('#sc',root).textContent=ns;const m=$('#wm',root);if(m){m.style.width=Math.min(100,nw/230*100)+'%';m.className=nw>=120&&nw<=200?'ok':nw>200?'over':''}$('.wz-count',root).classList.toggle('good',nw>=120&&nw<=200)};
   let tmo;wt.oninput=()=>{dr.text=wt.value;upd();clearTimeout(tmo);tmo=setTimeout(wsave,400)};upd();
   $$('[data-slot]',root).forEach(s=>s.oninput=()=>{dr.slots=dr.slots||[];dr.slots[+s.dataset.slot]=s.value;clearTimeout(tmo);tmo=setTimeout(wsave,400)});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const ta=$('#sl'+b.dataset.ins,root);const f=b.dataset.f;ta.value=(ta.value?ta.value.trim()+' ':'')+f;ta.focus();const i=ta.value.indexOf('…');if(i>=0)ta.setSelectionRange(i,i+1);ta.dispatchEvent(new Event('input'))});
-  const tt=$('#toText',root);if(tt)tt.onclick=()=>{const txt=$$('[data-slot]',root).map(s=>s.value.trim()).filter(Boolean).map(s=>/[.!?]$/.test(s)?s:s+'.').join(' ');if(!txt){toast('Önce kutuları doldur');return}wt.value=(wt.value.trim()?wt.value.trim()+' ':'')+txt;dr.text=wt.value;wsave();upd();$('.builder',root).open=false;wt.focus()};
+  const tt=$('#toText',root);if(tt)tt.onclick=()=>{const txt=$$('[data-slot]',root).map(s=>s.value.trim()).filter(Boolean).map(s=>/[.!?]$/.test(s)?s:s+'.').join(' ');if(!txt){toast('Önce kutuları doldur');return}wt.value=(wt.value.trim()?wt.value.trim()+' ':'')+txt;dr.text=wt.value;wsave();upd();setMode('free');wt.focus()};
+  const setMode=m=>{dr.mode=m;wsave();const bd=$('.wz-steps',root);if(bd)bd.hidden=m!=='step';$$('[data-mode]',root).forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m))};
+  $$('[data-mode]',root).forEach(b=>b.onclick=()=>{snd.tap&&snd.tap();setMode(b.dataset.mode)});
   const sc=$('#slClear',root);if(sc)sc.onclick=()=>{$$('[data-slot]',root).forEach(s=>s.value='');dr.slots=[];wsave()};
   $('#wclear',root).onclick=()=>{if(wt.value&&!confirm('Metin silinsin mi?'))return;wt.value='';dr.text='';wsave();upd();$('#rep',root).innerHTML=''};
   $('#chk',root).onclick=()=>{const t=wt.value.trim();if((t.match(/[A-Za-z]+/g)||[]).length<15){toast('Kontrol için biraz daha yaz');return}
     $('#rep',root).innerHTML=reportHTML(t,ty)+(opt.after?opt.after():'');W.done++;wsave();$('#rep',root).scrollIntoView({behavior:'smooth',block:'start'});
     $('#rep',root).onclick=e=>{const li=e.target.closest('[data-k]');if(!li)return;$$('#rep [data-k]').forEach(x=>x.classList.toggle('hl',x.dataset.k===li.dataset.k))}};
   const lim=opt.exam?30*60:25*60;let left=lim,run=false;clearInterval(TIMER);
-  const show=()=>{const b=$('#tm b',root);if(!b){clearInterval(TIMER);return}b.textContent=Math.floor(left/60)+':'+pad(left%60);$('#tm',root).classList.toggle('late',left<180)};
-  $('#tmgo',root).onclick=e=>{run=!run;e.currentTarget.textContent=run?'Durdur':'Devam';clearInterval(TIMER);if(run)TIMER=setInterval(()=>{left--;show();if(left<=0){clearInterval(TIMER);toast('Süre doldu');snd.no()}},1000)};
+  const show=()=>{const b=$('#tmb',root);if(!b){clearInterval(TIMER);return}b.textContent=Math.floor(left/60)+':'+pad(left%60);$('#tmgo',root).classList.toggle('late',left<180)};
+  $('#tmgo',root).onclick=e=>{run=!run;$('#tml',root).textContent=run?'durdur':'devam';e.currentTarget.classList.toggle('run',run);clearInterval(TIMER);if(run)TIMER=setInterval(()=>{left--;show();if(left<=0){clearInterval(TIMER);toast('Süre doldu');snd.no()}},1000)};
   if(opt.exam)$('#tmgo',root).click();
 }
 function yYaz(view,ty,head){
@@ -712,11 +721,11 @@ function yYaz(view,ty,head){
   const ps=[...new Set([...Y.EXAM.filter(x=>x.ty===ty).map(x=>x.p),...TY[ty].prompts])];
   if(!dr.prompt)dr.prompt=ps[0]||'';
   view.innerHTML=`${head}
-  <div class="prompt-card"><label for="psel">Konu</label><select id="psel">${ps.map(p=>`<option ${p===dr.prompt?'selected':''}>${esc(p)}</option>`).join('')}${dr.prompt&&!ps.includes(dr.prompt)?`<option selected>${esc(dr.prompt)}</option>`:''}<option value="__">Kendi konum…</option></select>
-   ${dr.ideas?`<p class="mute small">Fikirler: ${dr.ideas.map(esc).join(' · ')}</p>`:''}</div>
+  <section class="wz-prompt"><small>Writing task</small><p lang="en">${esc(dr.prompt)}</p>${dr.ideas?`<div class="wz-ideas">${dr.ideas.map(i=>`<span>${esc(i)}</span>`).join('')}</div>`:''}
+   <label class="wz-change"><span>Konuyu değiştir</span><select id="psel">${ps.map(p=>`<option ${p===dr.prompt?'selected':''}>${esc(p)}</option>`).join('')}${dr.prompt&&!ps.includes(dr.prompt)?`<option selected>${esc(dr.prompt)}</option>`:''}<option value="__">Kendi konum…</option></select></label></section>
   ${editorHTML(ty,dr)}`;
   $('#psel').onchange=e=>{let v=e.target.value;if(v==='__'){v=prompt('Konunu yaz:')||dr.prompt}dr.prompt=v;dr.ideas=null;wsave();yYaz(view,ty,head)};
-  wireEditor(view,ty,ty,{after:()=>{const m=findModel(dr.prompt,ty);return m?`<h4>Karşılaştır: örnek paragraf</h4>${paperHTML(m)}`:''}});
+  wireEditor(view,ty,ty,{after:()=>{const m=findModel(dr.prompt,ty);return m?`<h4 class="rep-sub">Karşılaştır: örnek paragraf</h4>${paperHTML(m)}`:''}});
 }
 function findModel(p,ty){const pl=String(p||'').toLowerCase();const ms=Y.MODELS[ty]||[];
   const score=m=>m.t.toLowerCase().split(/\W+/).filter(w=>w.length>3&&pl.includes(w)).length;let best=null,bs=0;ms.forEach(m=>{const s=score(m);if(s>bs){bs=s;best=m}});return bs>=2?best:null}
@@ -732,5 +741,5 @@ function ySinav(view){
    <div class="row"><button class="btn sm" id="newx">Başka konu</button><a class="btn ghost sm" href="#yazma/${x.ty}/kaliplar">Kalıplara göz at</a></div></section>
   ${editorHTML(x.ty,W.drafts.__exam||{},{exam:true})}`;
   $('#newx').onclick=()=>{if((W.drafts.__exam||{}).text&&!confirm('Yazdığın silinecek. Yeni konu?'))return;W.exam.fresh=true;ySinav(view)};
-  wireEditor(view,x.ty,'__exam',{exam:true,after:()=>{const m=findModel(x.p,x.ty)||Y.MODELS[x.ty][0];return `<h4>Örnek cevap</h4>${paperHTML(m)}${legendHTML()}`}});
+  wireEditor(view,x.ty,'__exam',{exam:true,after:()=>{const m=findModel(x.p,x.ty)||Y.MODELS[x.ty][0];return `<h4 class="rep-sub">Örnek cevap</h4>${paperHTML(m)}${legendHTML()}`}});
 }
