@@ -198,7 +198,7 @@ function vFinal(view,rest){
   <div class="w-stats"><div><b>${rdone}<small class="of">/${REC.length}</small></b><small>kayıt dinlendi</small></div><div><b>${W.done||0}</b><small>paragraf kontrol edildi</small></div><div><b>${pDone}<small class="of">/${Y.PLAN.length}</small></b><small>plan adımı bitti</small></div></div>
   <section class="block"><h2 class="sec">Sınavın üç bölümü</h2><div class="wts">
    <a class="wt wt-effect big" href="#final/dinle"><span class="wt-g" aria-hidden="true">♪</span><span class="wt-k">Bölüm · gerçek sesler</span><b>Listening</b><span class="wt-en">BBC 6 Minute English, British Council</span><span class="wt-n">${REC.length} kayıt · ${REC.reduce((s,r)=>s+(r.qx||r.q).length,0)} soru${cm('dinle')?' · '+pc(cm('dinle'))+' doğru':''}</span></a>
-   <a class="wt wt-ad big" href="#final/oku"><span class="wt-g" aria-hidden="true">¶</span><span class="wt-k">Bölüm · metin ve sorular</span><b>Reading</b><span class="wt-en">Ana fikir, topic sentence, detay</span><span class="wt-n">${CMODELS.length} metin${cm('oku')?' · '+pc(cm('oku'))+' doğru':''}</span></a>
+   <a class="wt wt-ad big" href="#final/oku"><span class="wt-g" aria-hidden="true">¶</span><span class="wt-k">Bölüm · metin ve sorular</span><b>Reading</b><span class="wt-en">MC2 Unit 1–4 konularında metinler</span><span class="wt-n">${(window.OKU||[]).length} metin · ${(window.OKU||[]).reduce((n,x)=>n+x.qs.length,0)} soru${cm('oku')?' · '+pc(cm('oku'))+' doğru':''}</span></a>
    <a class="wt wt-cause big" href="#yazma"><span class="wt-g" aria-hidden="true">✎</span><span class="wt-k">Bölüm · yarım sayfa paragraf</span><b>Writing</b><span class="wt-en">Cause / effect, problem–solution</span><span class="wt-n">${W.done||0} paragraf · kalıplar ve kontrol</span></a></div></section>
   <section class="block"><h2 class="sec">Paragrafın içinde: gramer ve kelime</h2><div class="w-tools">
    <a class="w-tool" href="#final/tuzak"><span class="wtool-i red">✗</span><b>Gramer tuzakları · ${pc(tm)}</b><small>${Y.TRAPS.length} sık hata: people is, can to, effect / affect…</small></a>
@@ -481,11 +481,14 @@ function fComp(view,tabs,mode){
 }
 function fKapsam(view,tabs){
   const sc=Y.SCOPE;
-  view.innerHTML=`${finalHead()}${tabs}<p class="lede">Syllabus’a göre Final 1 kapsamı (hafta 1–12). Kesin bölüm ağırlıkları için hocanın duyurusu esas.</p>
+  view.innerHTML=`${finalHead()}${tabs}<p class="lede">P1A ve P1B syllabus’larına göre Final 1 kapsamı (hafta 1–12). Kesin bölüm ağırlıkları için hocanın duyurusu esas.</p>
   <section class="block"><h2 class="sec">Grammar</h2><dl class="scope">${sc.grammar.map(([w,t])=>`<dt>Hafta ${w}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
    <div class="row" style="margin-top:12px"><a class="btn sm" href="#konular">Konu anlatımları</a></div></section>
   <section class="block"><h2 class="sec">Reading</h2><dl class="scope">${sc.reading.map(([w,t])=>`<dt>${esc(w)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
+   ${sc.reading2?`<dl class="scope">${sc.reading2.map(([w,x])=>`<dt>${esc(w)}</dt><dd>${esc(x)}</dd>`).join('')}</dl>`:''}
+   <div class="row" style="margin-top:12px"><a class="btn sm" href="#final/oku">MC2 tarzı reading setleri</a></div>
    <div class="tips"><p><b>Main idea</b> sorusunda ilk ve son cümleye bak; çok dar ya da çok geniş şıkları ele.</p><p><b>Detail</b> sorusunda soru kelimesini (isim, sayı, tarih) metinde tara, cevabı paraphrase hâlinde ara.</p><p><b>Vocabulary in context</b>: kelimenin önüne ve arkasına bak; örnek veya zıtlık bağlacı ipucudur.</p><p><b>Reference</b> (it, they, this): hemen önceki cümlede aynı sayıda (tekil/çoğul) ismi bul.</p><p><b>T/F</b>: tek kelime (always, only, never) cümleyi yanlış yapabilir.</p></div></section>
+  ${sc.listening?`<section class="block"><h2 class="sec">Listening</h2><dl class="scope">${sc.listening.map(([w,x])=>`<dt>${esc(w)}</dt><dd>${esc(x)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><a class="btn sm" href="#final/dinle">Ünitelere denk gelen kayıtlar</a></div></section>`:''}
   <section class="block"><h2 class="sec">Writing</h2><dl class="scope">${sc.writing.map(([w,t])=>`<dt>${esc(w)}</dt><dd>${esc(t)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><a class="btn pri sm" href="#yazma">Writing stüdyosu</a></div></section>`;
 }
 function fTuzak(view,tabs){

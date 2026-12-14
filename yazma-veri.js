@@ -578,13 +578,14 @@ const SCOPE = {
 };
 
 const PLAN = [
- ['w1','25 dk','Writing kalıplarını oku','Cause/effect ve problem–solution kalıplarını yüksek sesle oku, en sevdiğin 3 topic sentence’ı ezberle.','#yazma/cause/kaliplar'],
- ['w2','30 dk','Sınav provası: bir paragraf yaz','Final formatında rastgele konu, 30 dk sayaç, sonra kırmızı kalem kontrolü.','#yazma/sinav'],
- ['w3','25 dk','İkinci paragraf: diğer tür','Cause/effect yazdıysan problem–solution yaz (ya da tersi).','#yazma/ps/yaz'],
- ['g1','20 dk','Paragraf içi gramer','Tuzak testi + writing dili alıştırması: SVA, modal + yalın fiil, because/because of, if … will.','#final/tuzak'],
- ['v1','15 dk','Paragraf kelimeleri','Eş anlamlılar (advantage → benefit) ve kelime türleri (success → successful). WWF hatasını bitir.','#final/kelime'],
- ['l1','20 dk','Listening: iki gerçek kayıt','Bir BBC 6 Minute English bölümü ve bir British Council kaydı. Not alarak dinle, soruları çöz; yanlışları tekrar dinle.','#final/dinle'],
- ['r1','15 dk','Reading provası','Ana fikir, topic sentence, detay ve reference soruları.','#final/oku'],
+ ['w1','20 dk','Writing kalıplarını oku','Cause/effect ve problem–solution kalıplarını yüksek sesle oku; en sevdiğin 3 topic sentence’ı ezberle.','#yazma/cause/kaliplar'],
+ ['w0','10 dk','Paragrafı kur','Karışık cümleleri sırala: topic sentence → ana fikirler → concluding. İki paragraf yap.','#yazma/kur'],
+ ['w2','30 dk','Sınav provası: bir paragraf yaz','Final formatında rastgele konu (MC2 Unit 1–4 konuları dahil), 30 dk sayaç, sonra kırmızı kalem kontrolü.','#yazma/sinav'],
+ ['g0','15 dk','Hata avı','Öğrenci paragraflarındaki hataların kodunu bul (SVA, ART, WWF, NN…). Kâğıdındaki işaretlerle aynı.','#yazma/hata'],
+ ['g1','15 dk','Paragraf içi gramer','Tuzak testi: SVA, modal + yalın fiil, because/because of, if … will.','#final/tuzak'],
+ ['v1','10 dk','Paragraf kelimeleri','Eş anlamlılar (advantage → benefit) ve kelime türleri (success → successful).','#final/kelime'],
+ ['r1','25 dk','Reading: iki MC2 metni','Making Connections 2 Unit 1–4 konularında iki metin; süre tut, yanlışlarda “Kanıt ¶” ile paragrafa dön.','#final/oku'],
+ ['l1','20 dk','Listening: iki kayıt','Syllabus ünitelerine denk gelen bir BBC ve bir British Council kaydı. Not alarak dinle; yanlışları tekrar dinle.','#final/dinle'],
  ['s1','—','Uyku','En az 7 saat. Yorgun beyin writing’de cümle kuramaz.','']
 ];
 
@@ -859,5 +860,25 @@ const HATA = [
  {t:'Working part-time',p:'Advantages / disadvantages · Paragraph 3',x:'Working part-time while studying {have|SVA|has|Gerund özne (Working part-time) tekil sayılır → has.} advantages and disadvantages. On the one hand, students earn {a money|ART|money|money sayılamaz → a/an almaz.}. They also learn how to manage {there|SP|their|İyelik: their.} time. On the other hand, a student who works every evening is often too {tire|WWF|tired|too + sıfat; -ed sıfatı.} to study. As a result, this student {can’t to get|NN|can’t get|Modal + yalın fiil; to fazla.} good grades. Last year my friend {work|WW|worked|Last year → past simple.} in a café, and his grades went down. To sum up, working part-time is useful, but it can be harmful for students’ grades.'}
 ];
 for(const k in MODELS_EK)MODELS[k].push(...MODELS_EK[k]);EXAM.push(...EXAM_EK);IDEAS.push(...IDEAS_EK);
+
+/* WT2 betimleme ve essay için booklet’e dayalı konular */
+MODELS.desc.push({t:'Boğaziçi University',p:'Booklet okuması: Boğaziçi University · Description of a Place',s:[
+ 'T:Boğaziçi University is one of the oldest and most beautiful universities in Turkey.',
+ 'M:It is located in Bebek, on the European side of Istanbul, and it has a wonderful view of the Bosphorus.',
+ 'D:The university was founded as Robert College in 1863, so it has a long history.',
+ 'M:The South Campus is the most famous part of the university.',
+ 'D:It has old stone buildings, tall trees and green gardens, and students often sit on the grass between their classes.',
+ 'M:Boğaziçi is also famous for teaching in English.',
+ 'D:That is why many students study English for a year at the preparatory school before they start their departments.',
+ 'M:In addition, there are many student clubs, from mountaineering to theatre.',
+ 'C:All in all, Boğaziçi is a historic, green and lively place, and it is a great university to study at.']});
+IDEAS.push(
+ ['desc','Describe a holiday destination (Booklet: Marrakech · Favorite Holiday Destination)',[['location and climate','in the west of Morocco, hot and dry'],['things to do','markets, old squares, mountains nearby'],['food','tagine, mint tea'],['why visit','colourful, different culture']]],
+ ['desc','Describe a historical building (Booklet: Pera Palace · Hagia Sophia)',[['where and when it was built','Istanbul, 19th century / 6th century'],['what it looks like','big dome, old furniture, marble'],['famous visitors / history','writers, kings, emperors'],['why it is special','a museum of history']]],
+ ['desc','Describe your university campus (Booklet: Boğaziçi University)',[['location','Bebek, Bosphorus view'],['buildings and nature','stone buildings, trees, gardens'],['student life','clubs, cafés, sports'],['general feeling','historic, green, lively']]],
+ ['essay','Causes and effects of moving to big cities (MC2 Unit 4)',[['intro: background + thesis','millions move every year; this has reasons and results'],['body: causes','jobs, education, services'],['body: effects','traffic, housing, pollution'],['conclusion','summary + recommendation']]],
+ ['essay','Solutions to the problem of fake news (MC2 Unit 1 · Media Literacy)',[['intro: background + thesis','fake news spreads fast; three solutions'],['body: schools','media literacy lessons'],['body: companies and users','label posts, think before sharing'],['conclusion','work together']]]);
+SCOPE.listening=[['Skillful L&S 1','Unit 1 Character · Unit 2 Time · Unit 3 Cities · Unit 4 Culture · Unit 5 Food · Unit 6 Extremes · Unit 7 Progress'],['CC Booklet (SL)','Bilingualism · Basketball · Portobello Road Market · Chocolate · Pera Palace'],['Beceriler','Selective listening, not alma, sayı ve isim yakalama, ana fikir']];
+SCOPE.reading2=[['P1B okumaları','Life at Three Universities · Work and Stress · Three Interesting Jobs · Marrakech · Heathrow Airport · University Admissions around the World · Minerva University']];
 return {TYPES,FR,MODELS,IDEAS,DRILLS,RUBRIC,TRAPS,SCOPE,PLAN,EXAM,CODES,HOCA_NOT,SYN,WF,WFQ,HATA};
 })();
