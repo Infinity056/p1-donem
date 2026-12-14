@@ -877,3 +877,5 @@ a.oku-c:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 .qtip{margin-top:6px}
 .oku-tips dt{font-weight:900;text-decoration:none}
 @media (max-width:480px){.oku-t{padding:12px 10px 12px 14px}.oku-t p{font-size:16.5px;padding-left:30px}.oku-m .chip{margin-left:0}}
+.rec-play.bcp{grid-template-columns:1fr}.rec-play.bcp small{color:var(--teal-d)}
+.rec-play.bcp .ap-pp{background:var(--teal)}.rec-play.bcp .ap-bar{accent-color:var(--teal)}

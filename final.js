@@ -310,12 +310,15 @@ REC2.push(...[{"id": "x8w5sh", "t": "Can apps teach you a language?", "d": "Dil 
 Object.assign(CUT,{x8w5sh:[29.75,389.6], xxqs31:[7.7,366.1], xsp28m:[31.4,398.8], xg2d84:[37.75,373.75], x1cztb:[7.7,334.7], xvg0p7:[8.5,361.5], x3h5s0:[8.2,366.25], xzpcpf:[13.25,371.3]});
 const DUR={"p08gkbcv":377.94,"p08p4r36":363.78,"p08zp9td":379.25,"p0ds0nvx":378.1,"p0f3h4yj":374.26,"p0gvfxst":370.0,"p0k1cywr":374.96,"p0ng2c3n":402.89,"p0nmfyjw":397.53,"p0nsp04k":407.3,"p0nxqqhc":373.86,"p0p8w5by":397.4};
 REC2.forEach(r=>{if(CUT[r.id])[r.s,r.e]=CUT[r.id];const v=(r.mp3||'').match(/vpid\/(\w+)\.mp3/);if(v)r.dur=DUR[v[1]]});REC.push(...REC2);
+/* British Council kayıtları da sitenin içinde çalar (ses BC'nin sunucusundan akar; reklam/anons yok, kayıt baştan sona) */
+const BCMP3={"wlb":["LE_listening_B1_Work_life_balance",179.27],"dec":["LE_listening_B1_Making_a_decision",209.35],"div":["LE_listening_B1_Team_meeting_about_diversity",176.94],"lec":["LE_listening_B1_An_introduction_to_a_lecture",210.53],"pan":["LE_listening_A2_Facts_and_figures",130.34],"fib":["LE_listening_A2_Understanding_an_explanation",157.29],"xements":["LE_listening_A2_Transport_announcements",148.47],"xeclass":["LE_listening_B1_Arriving_late_to_class",144.2]};
+REC.forEach(r=>{const b=BCMP3[r.id];if(b&&!r.mp3){r.mp3='https://learnenglish.britishcouncil.org/sites/podcasts/files/'+b[0]+'.mp3';r.s=0;r.e=b[1];r.dur=b[1]}});
 const RORD=r=>r.src==='bbc'?0:r.lv==='B1'?1:2;REC.sort((a,b)=>RORD(a)-RORD(b));
 function fRec(view,tabs){
   const st=id=>{const h=(W.rec||{})[id];return h?`${h[0]}/${h[1]}`:''};
   view.innerHTML=`${finalHead()}${tabs}
-  <p class="lede">BBC kayıtları burada çalar (sadece bölümün kendisi, anons yok). British Council kayıtları kendi sitesinde açılır; dinleyip buraya dönersin. Not alarak dinle, sonra soruları çöz.</p>
-  <div class="recs">${REC.map((r,i)=>`<div class="rec ${r.src==='bbc'?'bbc':''}"><div class="rec-h"><span class="rec-lv">${r.lv}</span><small>${esc(r.k)}</small>${st(r.id)?`<span class="rec-s">${st(r.id)}</span>`:''}</div><b lang="en">${esc(r.t)}</b><p>${esc(r.d)}</p><div class="row">${r.src==='bbc'?'':`<a class="b3 w sm" href="${r.u}" target="_blank" rel="noopener">Kaydı aç ↗</a>`}<a class="b3 sm" href="#final/dinle/${r.id}">${r.src==='bbc'?'Dinle ve ':''}${(r.qx||r.q).length} soruyu çöz</a></div></div>`).join('')}</div>
+  <p class="lede">Kayıtların hepsi burada çalar: BBC bölümlerinde sadece konuşma kısmı var (anons, reklam ve müzik kesildi), British Council kayıtları zaten baştan sona konuşma. Not alarak dinle, sonra soruları çöz.</p>
+  <div class="recs">${REC.map((r,i)=>`<div class="rec ${r.src==='bbc'?'bbc':''}"><div class="rec-h"><span class="rec-lv">${r.lv}</span><small>${esc(r.k)}</small>${st(r.id)?`<span class="rec-s">${st(r.id)}</span>`:''}</div><b lang="en">${esc(r.t)}</b><p>${esc(r.d)}</p><div class="row"><a class="b3 sm" href="#final/dinle/${r.id}">${r.mp3?'Dinle ve ':''}${(r.qx||r.q).length} soruyu çöz</a></div></div>`).join('')}</div>
   <section class="block tips-box"><h2 class="sec">Sınavda dinlerken</h2><ul><li>Kayıt başlamadan soruları oku, anahtar kelimelerin altını çiz.</li><li>Sayı, tarih, isim ve sıralama sözcüklerini (first, another, finally) not al.</li><li>Seçenekte kayıttaki kelimenin aynısı varsa dikkat: doğru cevap çoğu zaman aynı fikrin farklı kelimelerle söylenmiş hâlidir.</li><li>İlk dinlemede ana fikri, ikinci dinlemede detayları yakala.</li></ul>
   <a class="b3 ghost sm" href="#final/dinle/ornek">Ek pratik: örnek paragrafları cihaz sesiyle dinle</a></section>
   <p class="mute small">Kaynaklar: BBC Learning English (6 Minute English) ve British Council LearnEnglish, ${REC.length} ücretsiz kayıt. Ses ve metinler onların sunucularından gelir; bu sitede kopyası yok.</p>`;
@@ -324,12 +327,12 @@ function fRecQ(view,tabs,id){
   const r=REC.find(x=>x.id===id);if(!r){location.hash='#final/dinle';return}
   const qs=r.qx?r.qx.map(q=>{if(q.typ)return {p:q.p,typ:q.typ,w:q.w};if(Array.isArray(q.a))return {p:q.p,o:q.o,a:q.a,w:q.w};const ix=q.o.length===2?[0,1]:shuf(q.o.map((x,i)=>i));return {p:q.p,o:ix.map(i=>q.o[i]),a:ix.indexOf(q.a),w:q.w}})
     :r.q.map(([p,o,a])=>{const ix=o.length===2?[0,1]:shuf(o.map((x,i)=>i));return {p,o:ix.map(i=>o[i]),a:ix.indexOf(a)}});
-  const bbc=r.src==='bbc';
+  const bbc=r.src==='bbc',play=!!r.mp3,SRC=bbc?'BBC':'British Council';
   const mm=x=>{x=Math.max(0,x);return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')};
-  const player=bbc?`<div class="player rec-play bbc"><div><small>${esc(r.k)}</small><b lang="en">${esc(r.t)}</b>
+  const player=play?`<div class="player rec-play ${bbc?'bbc':'bcp'}"><div><small>${esc(r.k)}</small><b lang="en">${esc(r.t)}</b>
      <div class="ap"><button class="ap-pp" id="app" aria-label="Oynat">${ICP.play}</button><div class="ap-mid"><input type="range" class="ap-bar" id="apb" min="0" max="${(r.e-r.s).toFixed(1)}" step="0.1" value="0" aria-label="Kaydın konumu"><div class="ap-t"><span id="apc">0:00</span><span>${mm(r.e-r.s)}</span></div></div></div>
      <div class="ap-ctl"><button class="chip" id="apr">−10 sn</button><button class="chip" id="apf">+10 sn</button><span class="ap-sp">${[.75,.9,1].map(v=>`<button class="chip" data-rate="${v}" aria-pressed="${v===1}">${v}×</button>`).join('')}</span></div></div></div>
-    <p class="mute small">Sadece bölümün kendisi çalar (baştaki anons ve kapanış müziği kesildi). Ses BBC’nin sunucusundan gelir. Açılmazsa: <a href="${r.u}" target="_blank" rel="noopener">BBC bölüm sayfası ↗</a>${r.pdf?` · Metin: <a href="${r.pdf}" target="_blank" rel="noopener">BBC PDF ↗</a>`:''}</p>`
+    <p class="mute small">${bbc?'Sadece bölümün kendisi çalar (baştaki anons ve kapanış müziği kesildi). Ses BBC’nin sunucusundan gelir.':'Kayıt baştan sona çalar. Ses British Council’ın sunucusundan gelir.'} Açılmazsa: <a href="${r.u}" target="_blank" rel="noopener">${SRC} sayfası ↗</a>${r.pdf?` · Metin: <a href="${r.pdf}" target="_blank" rel="noopener">BBC PDF ↗</a>`:''}</p>`
    :`<div class="player rec-play"><div><small>${r.lv} · ${esc(r.k)}</small><b lang="en">${esc(r.t)}</b><p class="mute small">1) Kaydı aç ve dinle · 2) Buraya dön · 3) Cevapla. Gerekirse ikinci kez dinle.</p></div><a class="b3" href="${r.u}" target="_blank" rel="noopener">Kaydı aç ↗</a></div>`;
   const help=r.help&&r.help.length?`<details class="reveal"><summary>Dinlemeden önce: ${r.help.length} anahtar ifade</summary><dl class="syn">${r.help.map(([w,m])=>`<dt lang="en" style="text-decoration:none">${esc(w)}</dt><dd>${esc(m)}</dd>`).join('')}</dl></details>`:'';
   const qh=(q,k)=>`<div class="exq" id="cq${k}"><div class="exq-h"><b>${k+1}.</b><div><p class="exq-p" lang="en">${esc(q.p)}</p>${Array.isArray(q.a)?'<small class="mute">İki seçenek işaretle.</small>':''}</div></div>`+
@@ -341,11 +344,11 @@ function fRecQ(view,tabs,id){
   <div class="cq">${qs.map(qh).join('')}</div>
   <div class="row"><button class="b3" id="cchk">Kontrol et</button></div><div id="cres"></div></section>`;
   const ans={};let done=false;let au=null;
-  if(bbc){au=new Audio();au.preload='metadata';au.src=r.mp3+'#t='+r.s+','+r.e;const S0=r.s,E0=r.e,pp=$('#app',view),bar=$('#apb',view),cur=$('#apc',view);
-    let bad=false;au.addEventListener('loadedmetadata',()=>{if(r.dur&&isFinite(au.duration)&&Math.abs(au.duration-r.dur)>2){bad=true;au.pause();pp.disabled=true;toast('Bu cihaza farklı bir ses sürümü geldi; BBC sayfasından dinle');const n=document.createElement('p');n.className='mute small';n.innerHTML='Ses beklenen sürümde gelmedi, burada çalmıyoruz. <a href="'+r.u+'" target="_blank" rel="noopener">BBC bölüm sayfası ↗</a>';pp.closest('.player').after(n)}});
+  if(play){au=new Audio();au.preload='metadata';au.src=r.mp3+'#t='+r.s+','+r.e;const S0=r.s,E0=r.e,pp=$('#app',view),bar=$('#apb',view),cur=$('#apc',view);
+    let bad=false;au.addEventListener('loadedmetadata',()=>{if(r.dur&&isFinite(au.duration)&&Math.abs(au.duration-r.dur)>2){bad=true;au.pause();pp.disabled=true;toast('Bu cihaza farklı bir ses sürümü geldi; '+SRC+' sayfasından dinle');const n=document.createElement('p');n.className='mute small';n.innerHTML='Ses beklenen sürümde gelmedi, burada çalmıyoruz. <a href="'+r.u+'" target="_blank" rel="noopener">'+SRC+' sayfası ↗</a>';pp.closest('.player').after(n)}});
     const inRange=()=>{if(au.currentTime<S0-.05||au.currentTime>=E0-.05)au.currentTime=S0};
     const ui=()=>{const rel=Math.min(E0-S0,Math.max(0,au.currentTime-S0));if(!bar.matches(':active'))bar.value=rel;cur.textContent=mm(rel);pp.innerHTML=au.paused?ICP.play:ICP.pause;pp.setAttribute('aria-label',au.paused?'Oynat':'Duraklat')};
-    pp.onclick=()=>{if(bad)return;if(au.paused){if(au.readyState<1)au.addEventListener('loadedmetadata',inRange,{once:true});else inRange();au.play().catch(()=>toast('Ses açılamadı, BBC sayfasını dene'))}else au.pause();ui()};
+    pp.onclick=()=>{if(bad)return;if(au.paused){if(au.readyState<1)au.addEventListener('loadedmetadata',inRange,{once:true});else inRange();au.play().catch(()=>toast('Ses açılamadı, '+SRC+' sayfasını dene'))}else au.pause();ui()};
     au.ontimeupdate=()=>{if(au.currentTime>=E0){au.pause();au.currentTime=E0}else if(!au.paused&&au.currentTime<S0-.05)au.currentTime=S0;ui()};
     au.onplay=au.onpause=au.onended=ui;
     bar.oninput=()=>{au.currentTime=S0+(+bar.value);ui()};
