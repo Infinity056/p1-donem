@@ -1,4 +1,3 @@
-{
 'use strict';
 const M=window.Motor;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -156,11 +155,13 @@ function qev(ev,v=1){const st=S.quests[TODAY]||(S.quests[TODAY]={});const before
 for(const k of Object.keys(S.quests))if(dn(k)<dn()-3)delete S.quests[k];
 
 /* ================= iskelet ================= */
-const NAV=[['yol','Öğren',I.home],['konular','Konular',I.book],['kelimeler','Kelimeler',I.cards],['tekrar','Tekrar',I.redo],['plan','Plan',I.cal],['profil','Profil',I.user]];
+const NAV=[['yol','Öğren',I.home],['final','Final',I.flag],['yazma','Writing',IC.pen],['konular','Konular',I.book],['kelimeler','Kelimeler',I.cards],['tekrar','Tekrar',I.redo],['plan','Plan',I.cal],['profil','Profil',I.user]];
 function chrome(view){
   $('#brand').innerHTML=`${simit('n',40)}<span>P1 Masa<small>Boğaziçi YADYOK · Güz</small></span>`;
-  $('#nav').innerHTML=NAV.map(([k,t,ic])=>`<a href="#${k}" ${view===k||(k==='konular'&&view.startsWith('konu-'))?'aria-current="page"':''}><span class="ic">${ic}</span><span>${t}</span></a>`).join('')+`<a href="${GAME}"><span class="ic">${I.game}</span><span>Sınıf oyunu</span></a>`;
-  $('#tabbar').innerHTML=NAV.map(([k,t,ic])=>`<a href="#${k}" ${view===k||(k==='konular'&&view.startsWith('konu-'))?'aria-current="page"':''}>${ic}<span>${t}</span></a>`).join('');
+  $('#nav').innerHTML=NAV.map(([k,t,ic])=>`<a href="#${k}" ${k==='yazma'?'lang="en"':''} ${view===k||(k==='konular'&&view.startsWith('konu-'))?'aria-current="page"':''}><span class="ic">${ic}</span><span>${t}</span></a>`).join('')+`<a href="${GAME}"><span class="ic">${I.game}</span><span>Sınıf oyunu</span></a>`;
+  const TB=['yol','final','yazma','konular','kelimeler'],on=k=>view===k||(k==='konular'&&view.startsWith('konu-'));
+  $('#tabbar').innerHTML=NAV.filter(n=>TB.includes(n[0])).map(([k,t,ic])=>`<a href="#${k}" ${k==='yazma'?'lang="en"':''} ${on(k)?'aria-current="page"':''}>${ic}<span>${t}</span></a>`).join('')+`<button type="button" id="tbmore" ${TB.some(on)?'':'aria-current="page"'}>${IC.more}<span>Daha</span></button>`;
+  $('#tbmore').onclick=()=>sheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h2>Diğer bölümler</h2><button class="x" data-close aria-label="Kapat">${I.x}</button></div><div class="more-list">${NAV.filter(n=>!TB.includes(n[0])).map(([k,t,ic])=>`<a href="#${k}" data-close>${ic}<span>${t}</span></a>`).join('')}<a href="${GAME}">${I.game}<span>Sınıf oyunu</span></a></div>`);
   $('#top').innerHTML=`<a href="#yol" style="display:flex;align-items:center;gap:6px;text-decoration:none;font-weight:900;color:var(--blue)">${simit('n',34)}P1 Masa</a>${statsHTML()}`;
   $('#rail').innerHTML=railCards();
   wireRail($('#rail'));
@@ -174,7 +175,8 @@ function railCards(){
   const mist=Object.values(S.items).filter(it=>it.w&&it.b===0).length;
   return `<div class="card fin-card"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><small style="font-weight:900;opacity:.85">Final 1 · ${fmt(finalDate())}</small><div class="big">${Math.max(0,fd)}<span style="font-size:18px"> gün</span></div></div><div style="text-align:right"><b style="font-size:28px">%${Math.round(R.all*100)}</b><div style="font-size:13px;font-weight:800;opacity:.9">hazırsın</div></div></div>
    <div style="display:grid;gap:6px;margin-top:12px;font-size:14px;font-weight:800">Gramer<div class="bar sm"><i style="width:${R.g*100}%"></i></div>Kelime · ${R.learned}/${R.nCards}<div class="bar sm"><i style="width:${R.v*100}%"></i></div></div>
-   <button class="b3 w full sm" data-act="finalmix" style="margin-top:14px;--t:var(--coral)">Final karması · 20 soru</button></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><a class="b3 w sm" href="#final" style="--t:var(--coral)">Final kampı</a><a class="b3 w sm" href="#yazma/sinav" style="--t:var(--coral)">Writing provası</a></div>
+   <button class="b3 w full sm" data-act="finalmix" style="margin-top:8px;--t:var(--coral)">Final karması · 20 soru</button></div>
   ${mist?`<div class="card game-card"><div><b style="font-size:17px">${mist} hatan bekliyor</b><p class="mute" style="font-size:14px">Yanlış yaptıklarını düzeltmek en hızlı kazanç.</p></div><button class="b3 r sm" data-act="mistakes">Düzelt</button></div>`:''}
   <a class="card game-card" href="${GAME}" style="text-decoration:none;color:inherit"><div><b style="font-size:17px">Sınıf oyunu</b><p class="mute" style="font-size:14px">7 oyun modu, konunu seç, projeksiyona yansıt.</p></div><span class="b3 sm">Aç</span></a>`;
 }
@@ -189,11 +191,14 @@ function addXP(n){S.xp[TODAY]=(S.xp[TODAY]||0)+n;qev('xp',n)}
 
 /* ================= görünümler ================= */
 function render(){
-  const h=(location.hash||'#yol').slice(1)||'yol';
-  const v=h.startsWith('konu-')?h:(NAV.some(n=>n[0]===h)?h:'yol');
+  const h=decodeURIComponent((location.hash||'#yol').slice(1))||'yol';
+  const parts=h.split('/'),b=parts[0];
+  const v=b.startsWith('konu-')?b:(NAV.some(n=>n[0]===b)?b:'yol');
   chrome(v);
   topH();
-  const view=$('#view');
+  const view=$('#view');view.onclick=null;
+  if(v==='final'){vFinal(view,parts.slice(1));return}
+  if(v==='yazma'){vYazma(view,parts.slice(1));return}
   if(v==='yol')vPath(view);else if(v==='konular')vTopics(view);else if(v.startsWith('konu-'))vNotes(view,v.slice(5));
   else if(v==='kelimeler')vWords(view);else if(v==='tekrar')vReview(view);else if(v==='plan')vPlan(view);else if(v==='profil')vProfile(view);
 }
@@ -344,7 +349,7 @@ function vWords(view){
 function vReview(view){
   const its=Object.entries(S.items);const mist=its.filter(([,it])=>it.w&&it.b===0);const due=its.filter(([,it])=>it.d<=dn()&&it.b>0);
   const tops=D.topics.map(t=>{const tried=t.qs.filter(q=>item(q.id));const acc=tried.length?tried.reduce((s,q)=>s+item(q.id).c/(item(q.id).c+item(q.id).w),0)/tried.length:null;return [t,acc,tried.length]}).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
-  const label=id=>{if(id[0]==='v'){const c=D.cards[+id.slice(1)];return c?`${c.w} · ${c.t}`:id}const [,tid,j]=id.split(':');const q=D.topic[tid]&&D.topic[tid].qs[+j];return q?q.s.replace(M.G,'___')+(q.t==='mc'?' → '+q.o[q.a]:' → '+q.a[0]):id};
+  const label=id=>{if(/^[wt]:/.test(id))return wLabel(id);if(id[0]==='v'){const c=D.cards[+id.slice(1)];return c?`${c.w} · ${c.t}`:id}const [,tid,j]=id.split(':');const q=D.topic[tid]&&D.topic[tid].qs[+j];return q?q.s.replace(M.G,'___')+(q.t==='mc'?' → '+q.o[q.a]:' → '+q.a[0]):id};
   view.innerHTML=`<div class="vh"><h1>Tekrar</h1><p>Yanlış yaptığın her soru ve kelime burada birikir. Doğru bildikçe aralıklı tekrarla geri gelir: 1, 2, 4, 7 ve 15 gün sonra.</p></div>
   <div class="grid2"><div class="card" style="display:grid;gap:12px"><div class="row">${simit(mist.length?'think':'happy',64)}<div><b style="font-size:26px">${mist.length}</b><p class="mute">düzeltilecek hata</p></div></div><button class="b3 r full" id="rm" ${mist.length?'':'disabled'}>Hatalarımı düzelt</button></div>
   <div class="card" style="display:grid;gap:12px"><div class="row"><span style="color:var(--blue)">${I.redo}</span><div><b style="font-size:26px">${due.length}</b><p class="mute">tekrar zamanı gelen</p></div></div><button class="b3 full" id="rd" ${due.length?'':'disabled'}>Akıllı tekrar</button></div></div>
@@ -439,6 +444,7 @@ function startCustom(sel,title,nodeId){
   lesson(qs,{title,node:nodeId,kind:'r'});
 }
 function qFor(id){
+  if(/^[wt]:/.test(id))return wqFor(id);
   if(id[0]==='v'){const c=D.cards[+id.slice(1)];if(!c)return null;const t=M.pick(['en','tr','gap','spell','tf']);return M.vq(c,t)||M.vq(c,'en')}
   const [,tid,j]=id.split(':');const t=D.topic[tid];if(!t||!t.qs[+j])return null;const q=t.qs[+j];return M.gq(q,t,M.pick(['mc','mc','tf','type','order']))||M.gq(q,t,q.t==='in'?'type':'mc');
 }
@@ -591,4 +597,3 @@ function onboarding(){
 
 /* ================= başlat ================= */
 M.load('').then(d=>{D=d;buildPath();render()}).catch(err=>{$('#view').innerHTML=`<div class="card" style="margin-top:40px;text-align:center;display:grid;gap:12px;justify-items:center">${simit('sad',100)}<h2>Veriler yüklenemedi</h2><p class="mute">${esc(err.message)} · Sayfayı yenilemeyi dene.</p></div>`});
-}
