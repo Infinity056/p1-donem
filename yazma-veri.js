@@ -583,7 +583,7 @@ const PLAN = [
  ['w3','25 dk','İkinci paragraf: diğer tür','Cause/effect yazdıysan problem–solution yaz (ya da tersi).','#yazma/ps/yaz'],
  ['g1','20 dk','Paragraf içi gramer','Tuzak testi + writing dili alıştırması: SVA, modal + yalın fiil, because/because of, if … will.','#final/tuzak'],
  ['v1','15 dk','Paragraf kelimeleri','Eş anlamlılar (advantage → benefit) ve kelime türleri (success → successful). WWF hatasını bitir.','#final/kelime'],
- ['l1','15 dk','Listening provası','Örnek paragrafları dinle, ana fikir ve detay sorularını çöz. Not alarak dinle.','#final/dinle'],
+ ['l1','20 dk','Listening: iki gerçek kayıt','Bir BBC 6 Minute English bölümü ve bir British Council kaydı. Not alarak dinle, soruları çöz; yanlışları tekrar dinle.','#final/dinle'],
  ['r1','15 dk','Reading provası','Ana fikir, topic sentence, detay ve reference soruları.','#final/oku'],
  ['s1','—','Uyku','En az 7 saat. Yorgun beyin writing’de cümle kuramaz.','']
 ];
