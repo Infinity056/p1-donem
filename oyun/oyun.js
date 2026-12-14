@@ -10,7 +10,9 @@ const app=$('#app');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const LET=['A','B','C','D'];
-const qfmt=s=>esc(s).replace(/_{3,}/g,'<span class="gap">&nbsp;</span>');
+const SH=['<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="#fff" d="M12 3 22.5 20.5h-21z"/></svg>','<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="#fff" d="M12 1.5 22.5 12 12 22.5 1.5 12z"/></svg>','<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><circle fill="#fff" cx="12" cy="12" r="10"/></svg>','<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><rect fill="#fff" x="3" y="3" width="18" height="18" rx="2.5"/></svg>'];
+const mark=(t,k)=>t==='tf'?(k?'✕':'✓'):SH[k];
+const qfmt=s=>esc(s).replace(/_{3,}/g,'<span class="gap">&nbsp;</span>').replace(/⟪/g,'<u class="mk">').replace(/⟫/g,'</u>');
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2400)}
 function countUp(el,from,to,ms){if(!el)return;if(RM){el.textContent=to;return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
@@ -71,11 +73,33 @@ const MODES=[
 const MODE=Object.fromEntries(MODES.map(m=>[m.id,m]));
 const TEAMS=[['Mercan','#ff5f5a'],['Gök','#3d7bf5'],['Altın','#ffb81f'],['Nane','#14b39b']];
 const KIND={mc:'Çoktan seçmeli',tf:'Doğru / yanlış',type:'Yazarak cevap',order:'Cümle kur'};
+/* Final paketleri: Writing ve Reading bölümlerindeki yeni içerikten sorular */
+const PK=[
+ {id:'tuzak',t:'Gramer tuzakları',d:'Paragrafta en sık yapılan hatalar: hangisi doğru?',c:'#ff5f5a',g:'✗'},
+ {id:'kod',t:'Düzeltme kodu',d:'Altı çizili hatanın kodu ne? ART, SVA, WWF…',c:'#e05a7a',g:'SVA'},
+ {id:'yapi',t:'Paragraf yapısı',d:'Bu cümle topic sentence mı, ana fikir mi, örnek mi?',c:'#7b61e8',g:'¶'},
+ {id:'wdil',t:'Writing dili',d:'because / because of, kelime türü, bağlaçlar',c:'#14b39b',g:'Aa'},
+ {id:'oku',t:'MC2 Reading',d:'Kısa paragraf ve sınav tipi soru',c:'#3d7bf5',g:'R'}
+];
+const ROLE=['Topic sentence','Ana fikir','Açıklama / örnek','Concluding sentence'];
+function packPool(id){const Y=window.YAZ||{},O=window.OKU||[],out=[];const G={kind:'g'};
+  if(id==='tuzak')(Y.TRAPS||[]).forEach((x,k)=>{const o=shuffle([x[1],x[2]]);out.push({t:'mc',item:'pk:t'+k,p:'Hangisi doğru?',s:'',o,a:o.indexOf(x[2]),w:x[3],topic:'Gramer tuzağı',src:G})});
+  if(id==='kod'){const RX=/\{([^|}]*)\|([^|}]*)\|([^|}]*)\|([^}]*)\}/g;const all=[];
+    (Y.HATA||[]).forEach(h=>all.push(...[...h.x.matchAll(RX)].map(m=>m[2])));const codes=[...new Set(all)];
+    (Y.HATA||[]).forEach((h,hi)=>{const ms=[...h.x.matchAll(RX)];ms.forEach((m,mi)=>{let j=-1;const txt=h.x.replace(RX,(...a)=>{j++;return j===mi?'⟪'+a[1]+'⟫':a[1]});
+      const sen=txt.split(/(?<=[.!?])\s+/).find(x=>x.includes('⟪'))||txt;const o=shuffle([m[2],...shuffle(codes.filter(c=>c!==m[2])).slice(0,3)]);
+      out.push({t:'mc',item:'pk:k'+hi+'.'+mi,p:'Altı çizili hatanın kodu ne?',s:sen,o,a:o.indexOf(m[2]),w:m[4]+' Doğrusu: '+m[3],topic:'Düzeltme kodu',src:G})})})}
+  if(id==='yapi'){const by={T:[],M:[],D:[],C:[]};['cause','effect','ps','ad'].forEach(ty=>(((Y.MODELS||{})[ty])||[]).forEach((m,mi)=>m.s.forEach((x,si)=>{const r=x[0];if(by[r])by[r].push({t:'mc',item:'pk:y'+ty+mi+'.'+si,p:'Bu cümle paragrafın hangi parçası?',s:x.slice(2),o:ROLE.slice(),a:'TMDC'.indexOf(r),w:'Konu: '+m.t,topic:'Paragraf yapısı',src:G,fixed:1})})));
+    const L=Object.values(by).map(a=>shuffle(a));while(L.some(a=>a.length))L.forEach(a=>{if(a.length)out.push(a.shift())})}
+  if(id==='wdil')[...(Y.DRILLS||[]),...(Y.WFQ||[])].filter(q=>q.t==='mc').forEach(q=>out.push(Object.assign({},q,{item:'pk:'+q.id,topic:'Writing dili',src:G})));
+  if(id==='oku')O.forEach((x,n)=>x.qs.forEach(([pr,ref,op,key,why],j)=>{if(!op||typeof key!=='number'||ref<0||!x.text[ref])return;const o=op.split('|');
+    out.push({t:'mc',item:'pk:o'+n+'.'+j,p:x.title+' · paragraf '+(ref+1),s:pr,ctx:x.text[ref],o,a:key,w:why,topic:'MC2 Reading',src:G})}));
+  return out}
 
 /* ============================ YÖNETİCİ ============================ */
 const H={c:null,bi:0,pin:null,players:new Map(),qs:[],i:-1,phase:'setup',t0:0,timer:null,answers:new Map(),prevRank:new Map(),C:null,feed:[],teams:[]};
 let D=null;
-const DEFC={mode:'klasik',topics:[],weeks:[],books:[],types:['mc','tf','type','order'],n:15,time:20,teams:2,streak:true,power:true,shuffle:true};
+const DEFC={mode:'klasik',topics:[],weeks:[],books:[],packs:[],types:['mc','tf','type','order'],n:15,time:20,teams:2,streak:true,power:true,shuffle:true,gold:true};
 const LOGO=()=>`<div class="logo"><span class="av3">${A.svg('1.0.1.1.2.0.1',64)}${A.svg('5.9.2.3.0.5.1',72)}${A.svg('3.5.6.0.7.0.1',64)}</span><h1>P1 Arena</h1></div>`;
 
 function hostSetup(){
@@ -84,12 +108,13 @@ function hostSetup(){
   const byWeek=D.weeks.map(w=>[w,[...new Set(w.a.g)].filter(g=>D.topic[g])]);const seen=new Set();byWeek.forEach(x=>{x[1]=x[1].filter(g=>!seen.has(g)&&seen.add(g))});
   const draw=()=>{
     const nC=C.weeks.length?M.cardPool({weeks:C.weeks,books:C.books}).filter(c=>!c.skip).length:0;
-    const ok=C.topics.length||nC>=8;
+    C.packs=C.packs||[];const ok=C.topics.length||nC>=8||C.packs.length;
     app.innerHTML=`<div class="screen" style="align-content:start;padding-top:34px">${LOGO()}
     <div class="setup">
      <section class="panel" style="grid-column:1/-1"><h2>Oyun modu <small>${esc(MODE[C.mode].d)}</small></h2><div class="modes">${MODES.map(m=>`<button class="mode" data-mode="${m.id}" aria-pressed="${C.mode===m.id}" style="--mc:${m.c}"><span class="mi">${MI[m.id]}</span><b>${m.t}</b><span>${m.d}</span></button>`).join('')}</div></section>
+     <section class="panel" style="grid-column:1/-1"><h2>Final paketleri <small>Writing ve Reading’den yeni sorular · gramerle karışık da oynanır</small></h2><div class="modes packs">${PK.map(p=>`<button class="mode pack" data-pk="${p.id}" aria-pressed="${C.packs.includes(p.id)}" style="--mc:${p.c}"><span class="mi">${p.g}</span><b>${p.t}</b><span>${p.d}</span><em>${packPool(p.id).length} soru</em></button>`).join('')}</div></section>
      <section class="panel"><h2>Konular <small>${C.topics.length} gramer konusu · ${nC} kelime</small></h2>
-      <div class="chips" style="margin-bottom:10px"><button class="chip" data-pre="final">Final 1 (hafta 1–13)</button><button class="chip" data-pre="week">Bu hafta</button><button class="chip" data-pre="gram">Sadece gramer</button><button class="chip" data-pre="clear">Temizle</button></div>
+      <div class="chips" style="margin-bottom:10px"><button class="chip" data-pre="mix">Final karması (hepsi)</button><button class="chip" data-pre="final">Final 1 (hafta 1–13)</button><button class="chip" data-pre="week">Bu hafta</button><button class="chip" data-pre="gram">Sadece gramer</button><button class="chip" data-pre="clear">Temizle</button></div>
       <div class="scroll">${byWeek.filter(x=>x[1].length).map(([w,gs])=>`<div class="wkrow"><b>Hafta ${esc(w.n)}</b><div class="chips">${gs.map(g=>`<button class="chip" data-t="${g}" aria-pressed="${C.topics.includes(g)}">${esc(D.topic[g].t.split(' · ')[0])}</button>`).join('')}</div></div>`).join('')}</div>
       <h2 style="margin-top:16px;font-size:18px">Kelime haftaları</h2><div class="chips">${D.weeks.map(w=>{const n=M.weekNum(w.n);return `<button class="chip" data-w="${n}" aria-pressed="${C.weeks.includes(n)}">H${esc(w.n)}</button>`}).join('')}</div>
       <h2 style="margin-top:16px;font-size:18px">Kitaplar <small>boşsa hepsi</small></h2><div class="chips">${Object.entries(M.BOOK).map(([k,v])=>`<button class="chip" data-b="${k}" aria-pressed="${C.books.includes(k)}">${esc(v)}</button>`).join('')}</div></section>
@@ -98,24 +123,29 @@ function hostSetup(){
        <label class="field">Süre<select id="ct">${[10,15,20,30,45].map(n=>`<option value="${n}" ${C.time===n?'selected':''}>${n} sn</option>`).join('')}</select></label>
        ${C.mode==='takim'?`<label class="field">Takım<select id="ctm">${[2,3,4].map(n=>`<option ${C.teams===n?'selected':''}>${n}</option>`).join('')}</select></label>`:''}</div>
       <h2 style="margin-top:16px;font-size:18px">Soru tipleri</h2><div class="chips">${Object.entries(KIND).map(([k,v])=>`<button class="chip" data-ty="${k}" aria-pressed="${C.types.includes(k)}">${v}</button>`).join('')}</div>
-      <div style="margin-top:14px">${[['streak','Seri bonusu ve cezası','Üst üste doğru +100 kazandırır, üst üste yanlış −100 götürür'],['power','Güçler','Herkese 1 tane 2x puan, yarı yarıya ve kalkan'],['shuffle','Soruları karıştır','Kapalıysa konu sırasıyla']].map(([k,t,s])=>`<div class="toggle"><span>${t}<small>${s}</small></span><button class="sw" role="switch" data-sw="${k}" aria-checked="${C[k]}" aria-label="${t}"></button></div>`).join('')}</div></section>
+      <div style="margin-top:14px">${[['streak','Seri bonusu ve cezası','Üst üste doğru +100 kazandırır, üst üste yanlış −100 götürür'],['power','Güçler','Herkese 1 tane 2x puan, yarı yarıya ve kalkan'],['gold','Altın sorular','Her 5. soru 2 kat puan; geri sayımda duyurulur'],['shuffle','Soruları karıştır','Kapalıysa konu sırasıyla']].map(([k,t,s])=>`<div class="toggle"><span>${t}<small>${s}</small></span><button class="sw" role="switch" data-sw="${k}" aria-checked="${C[k]}" aria-label="${t}"></button></div>`).join('')}</div></section>
      <div class="go-bar"><p class="mute" style="max-width:60ch;font-size:16px">Bu ekranı projeksiyona yansıt. Oyuncular telefondan QR'ı okutup kendi karakterini yapar ve katılır.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="b3 ghost sm" href="../">Çalışma masası</a><button class="b3 ghost sm" id="asp">Oyuncu olarak katıl</button><button class="b3 o big" id="open" ${ok?'':'disabled'}>Oyunu aç</button></div></div>
     </div></div>`;
   };
   draw();
   app.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;const tog=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
-    if(d.mode)C.mode=d.mode;else if(d.t)tog(C.topics,d.t);else if(d.w)tog(C.weeks,+d.w);else if(d.b)tog(C.books,d.b);else if(d.ty){tog(C.types,d.ty);if(!C.types.length)C.types=['mc']}
+    if(d.mode)C.mode=d.mode;else if(d.pk){C.packs=C.packs||[];tog(C.packs,d.pk)}else if(d.t)tog(C.topics,d.t);else if(d.w)tog(C.weeks,+d.w);else if(d.b)tog(C.books,d.b);else if(d.ty){tog(C.types,d.ty);if(!C.types.length)C.types=['mc']}
     else if(d.sw)C[d.sw]=!C[d.sw];
-    else if(d.pre){if(d.pre==='final'){C.topics=tops.filter(t=>Math.min(...t.w)<=13).map(t=>t.id);C.weeks=weeks.filter(n=>n<=13)}if(d.pre==='week'){const t=new Date();let w=D.weeks[0];D.weeks.forEach(x=>{if(new Date(x.s+'T00:00')<=t)w=x});C.topics=w.a.g.filter(g=>D.topic[g]);C.weeks=[M.weekNum(w.n)]}if(d.pre==='gram'){C.topics=tops.map(t=>t.id);C.weeks=[]}if(d.pre==='clear'){C.topics=[];C.weeks=[];C.books=[]}}
+    else if(d.pre){if(d.pre==='mix'){C.topics=tops.filter(t=>Math.min(...t.w)<=13).map(t=>t.id);C.weeks=[8,9,10,11,12];C.packs=PK.map(p=>p.id)}if(d.pre==='final'){C.topics=tops.filter(t=>Math.min(...t.w)<=13).map(t=>t.id);C.weeks=weeks.filter(n=>n<=13)}if(d.pre==='week'){const t=new Date();let w=D.weeks[0];D.weeks.forEach(x=>{if(new Date(x.s+'T00:00')<=t)w=x});C.topics=w.a.g.filter(g=>D.topic[g]);C.weeks=[M.weekNum(w.n)]}if(d.pre==='gram'){C.topics=tops.map(t=>t.id);C.weeks=[]}if(d.pre==='clear'){C.topics=[];C.weeks=[];C.books=[];C.packs=[]}}
     else if(b.id==='asp'){app.onclick=null;playerJoin('');return}
     else if(b.id==='open'){snd.unlock();LS.set('p1arena-cfg',C);startRoom();return}
     else return;
     LS.set('p1arena-cfg',C);const sc=$('.scroll')?$('.scroll').scrollTop:0;const y=scrollY;draw();if($('.scroll'))$('.scroll').scrollTop=sc;scrollTo(0,y)};
   app.onchange=e=>{if(e.target.id==='cn')C.n=+e.target.value;if(e.target.id==='ct')C.time=+e.target.value;if(e.target.id==='ctm')C.teams=+e.target.value;LS.set('p1arena-cfg',C)};
 }
-function makeQs(){const C=H.C;let qs=M.build({topics:C.topics,weeks:C.weeks,books:C.books,n:C.n,types:C.types,game:true});
-  if(!C.shuffle)qs=qs.sort((a,b)=>String(a.item).localeCompare(String(b.item)));
-  return qs.map(q=>{if(q.t==='mc'&&q.o.length>4){const keep=[q.o[q.a],...shuffle(q.o.filter((_,i)=>i!==q.a)).slice(0,3)];const o=shuffle(keep);return Object.assign({},q,{o,a:o.indexOf(q.o[q.a])})}return q})}
+function makeQs(){const C=H.C;const packs=C.packs||[];
+  const gq=(C.topics.length||C.weeks.length)?M.build({topics:C.topics,weeks:C.weeks,books:C.books,n:C.n,types:C.types,game:true}):[];
+  const L=[gq,...packs.map(id=>shuffle(packPool(id)))].filter(l=>l.length);let qs=[];
+  while(qs.length<C.n&&L.some(l=>l.length))for(const l of L){if(l.length&&qs.length<C.n)qs.push(l.shift())}
+  if(C.shuffle)qs=shuffle(qs);else qs=qs.sort((a,b)=>String(a.item).localeCompare(String(b.item)));
+  qs=qs.map(q=>{if(q.t==='mc'&&!q.fixed&&q.o.length>4){const keep=[q.o[q.a],...shuffle(q.o.filter((_,i)=>i!==q.a)).slice(0,3)];const o=shuffle(keep);return Object.assign({},q,{o,a:o.indexOf(q.o[q.a])})}return Object.assign({},q)});
+  if(C.gold)qs.forEach((q,i)=>{if(i%5===4)q.gold=true});
+  return qs}
 function startRoom(){app.onclick=null;app.onchange=null;H.qs=makeQs();if(!H.qs.length){toast('Bu seçimle soru üretilemedi');hostSetup();return}openRoom(+(params.get('b')||0)||0)}
 function openRoom(bi){
   H.pin=H.pin||String(Math.floor(100000+Math.random()*900000));H.bi=bi;
@@ -176,7 +206,7 @@ function hostRecv(topic,m){
     else if(q.t==='order'){if(!Array.isArray(m.ord))return;a.ord=m.ord.slice(0,20).map(Number)}
     const p=String(m.p||'');if(H.C.power&&p&&pl.pw[p]&&p!=='ff'){pl.pw[p]=0;a.p=p}
     H.answers.set(pl.pid,a);send(pl,{type:'got'});
-    const el=$('#ansn b');if(el)el.textContent=H.answers.size;
+    const el=$('#ansn b');if(el)el.textContent=H.answers.size;const av=$('#ansav');if(av&&av.children.length<18)av.insertAdjacentHTML('beforeend',`<span title="${esc(pl.name)}">${A.svg(pl.av,40,{noShadow:1})}</span>`);snd.tap&&snd.tap();
     if(H.answers.size>=playingCount())setTimeout(reveal,500);
   }
 }
@@ -184,9 +214,9 @@ const canPlay=p=>!(H.C.mode==='sonkalan'&&p.out!=null)&&!(H.C.mode==='tirmanis'&
 const playingCount=()=>[...H.players.values()].filter(p=>p.online&&canPlay(p)).length||1;
 function welcome(pl){return {type:'welcome',name:pl.name,av:pl.av,score:pl.score,mode:H.C.mode,team:H.C.mode==='takim'?TEAMS[pl.team]:null,pw:H.C.power?pl.pw:null,lives:pl.lives}}
 function teamFor(){const cnt=Array(H.C.teams).fill(0);for(const p of H.players.values())if(p.team!=null)cnt[p.team]++;return cnt.indexOf(Math.min(...cnt))}
-const qTime=q=>H.C.time+(q.t==='type'||q.t==='order'?10:0);
+const qTime=q=>H.C.time+(q.t==='type'||q.t==='order'?10:0)+(q.ctx?15:0);
 function qMsg(pl){const q=H.qs[H.i];const T=qTime(q)*1000;const left=Math.max(0,T-(Date.now()-H.t0));
-  const base={type:'q',i:H.i,n:H.qs.length,kind:q.t,p:q.p,s:q.s||'',left,answered:H.answers.has(pl.pid),score:pl.score,pw:H.C.power?pl.pw:null,spect:!canPlay(pl),lives:pl.lives};
+  const base={type:'q',i:H.i,n:H.qs.length,kind:q.t,p:q.p,s:q.s||'',left,answered:H.answers.has(pl.pid),score:pl.score,pw:H.C.power?pl.pw:null,spect:!canPlay(pl),lives:pl.lives,gold:!!q.gold,ctx:q.ctx||''};
   if(q.t==='mc'||q.t==='tf')base.o=q.o;if(q.t==='order')base.toks=q.shown;if(q.t==='type')base.hint=q.hint&&q.hint.startsWith('Seçenekler')?q.hint:'';return base}
 
 async function beginGame(){
@@ -203,16 +233,16 @@ async function nextQ(){
   if(H.i>=H.qs.length)return finale();
   H.phase='count';broadcast({type:'ready',i:H.i,n:H.qs.length});
   const q=H.qs[H.i];if(q.t==='order')q.shown=shuffle(q.toks.map((t,i)=>({t,i})));
-  for(const n of [3,2,1]){app.innerHTML=`<div class="screen"><span class="tag">Soru ${H.i+1} / ${H.qs.length} · ${KIND[q.t]}</span><div class="cd"><div class="num">${n}</div></div></div>`;snd.count();await wait(RM?250:850)}
+  for(const n of [3,2,1]){app.innerHTML=`<div class="screen ${q.gold?'goldq':''}"><span class="tag">Soru ${H.i+1} / ${H.qs.length} · ${q.topic&&q.src&&q.src.kind==='g'&&/tuzak|kod|yapı|Writing|Reading/i.test(q.topic)?esc(q.topic):KIND[q.t]}</span>${q.gold?'<div class="goldban">★ Altın soru · 2 kat puan</div>':''}<div class="cd"><div class="num">${n}</div></div></div>`;snd.count();await wait(RM?250:850)}
   snd.go();H.phase='question';H.answers=new Map();
   const T=qTime(q),R=56,C=2*Math.PI*R;
   let body='';
-  if(q.t==='mc'||q.t==='tf')body=`<div class="tiles" id="tiles">${q.o.map((o,k)=>`<div class="tile t${k}" style="animation-delay:${150+k*90}ms"><span class="L">${q.t==='tf'?(k?'✕':'✓'):LET[k]}</span><span>${esc(o)}</span><span></span></div>`).join('')}</div>`;
+  if(q.t==='mc'||q.t==='tf')body=`<div class="tiles" id="tiles">${q.o.map((o,k)=>`<div class="tile t${k}" style="animation-delay:${150+k*90}ms"><span class="L">${mark(q.t,k)}</span><span>${esc(o)}</span><span></span></div>`).join('')}</div>`;
   else if(q.t==='order')body=`<div class="tokrow">${q.shown.map(x=>`<span>${esc(x.t)}</span>`).join('')}</div><p class="mute" style="text-align:center">Telefonundan kelimelere doğru sırayla dokun</p>`;
   else body=`<div class="typebig"><span>Cevabını telefonuna yaz</span>${q.hint&&q.hint.startsWith('Seçenekler')?`<span class="mute">${esc(q.hint)}</span>`:''}</div>`;
-  app.innerHTML=`<div class="qhost"><div class="qtop"><span class="tag">Soru <b>&nbsp;${H.i+1}&nbsp;</b> / ${H.qs.length} · ${KIND[q.t]}${q.topic?' · '+esc(q.topic.split(' · ')[0]):''}</span><button class="b3 ghost sm" id="skip">Süreyi bitir</button></div>
+  app.innerHTML=`<div class="qhost"><div class="qtop"><span class="tag ${q.gold?'goldtag':''}">${q.gold?'★ ':''}Soru <b>&nbsp;${H.i+1}&nbsp;</b> / ${H.qs.length} · ${KIND[q.t]}${q.topic?' · '+esc(q.topic.split(' · ')[0]):''}${q.gold?' · 2x':''}</span><button class="b3 ghost sm" id="skip">Süreyi bitir</button></div>
    <div class="qmid"><div class="timer" id="tm"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle id="tbar" cx="65" cy="65" r="${R}" fill="none" stroke="#ffc533" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" transform="rotate(-90 65 65)"/></svg><b id="tmn">${T}</b></div>
-    <div class="qtext"><small>${esc(q.p)}</small>${q.s?qfmt(q.s):(q.t==='order'?'Kelimeleri doğru sıraya diz':'')}</div><div class="ansn" id="ansn"><b>0</b><span>cevap</span></div></div>
+    <div class="qtext"><small>${esc(q.p)}</small>${q.ctx?`<div class="qctx">${esc(q.ctx)}</div>`:''}${q.s?qfmt(q.s):(q.t==='order'?'Kelimeleri doğru sıraya diz':'')}</div><div class="ansn" id="ansn"><b>0</b><span>/ ${playingCount()} cevap</span><div class="ansav" id="ansav"></div></div></div>
    ${body}<div class="pbar"><i id="pbar"></i></div></div>`;
   $('#skip').onclick=reveal;
   await wait(RM?0:450);H.t0=Date.now();broadcast(pl=>qMsg(pl));
@@ -232,9 +262,10 @@ async function reveal(){
   for(const pl of H.players.values()){
     const a=H.answers.get(pl.pid),ok=grade(q,a),sh=a&&a.p==='sh';pl.last=0;pl.pen=0;pl.prev=pl.score;pl.prevFloor=pl.floor;pl.prevDist=pl.dist;pl.lastOk=ok;pl.lastNone=!a;
     if(!canPlay(pl)){continue}
-    if(ok){pl.streak++;pl.miss=0;okList.push([pl,a.ms]);
+    pl.log=pl.log||[];pl.log.push({i:H.i,ok,none:!a});
+    if(ok){pl.streak++;pl.best=Math.max(pl.best||0,pl.streak);pl.miss=0;okList.push([pl,a.ms]);
       let g=md==='dogruluk'?1000:md==='hazine'?200:Math.round(1000*(1-a.ms/T/2));
-      if(H.C.streak&&md!=='hazine')g+=Math.min(pl.streak-1,5)*100;if(a.p==='x2')g*=2;pl.last=g;pl.score+=g;
+      if(H.C.streak&&md!=='hazine')g+=Math.min(pl.streak-1,5)*100;if(a.p==='x2')g*=2;if(q.gold)g*=2;pl.last=g;pl.score+=g;
       if(md==='tirmanis')pl.floor+=1;if(md==='yaris')pl.dist+=Math.round((60+40*(1-a.ms/T))*(a.p==='x2'?1.5:1));
     }else{if(!sh){pl.streak=0;pl.miss=(pl.miss||0)+1;if(H.C.streak&&['klasik','dogruluk','takim','hazine'].includes(md)&&pl.miss>=2){pl.pen=Math.min(pl.score,Math.min(pl.miss-1,5)*100);pl.score-=pl.pen}}
       if(md==='sonkalan'&&!sh){pl.lives--;if(pl.lives<=0){pl.out=H.i;H.fell.push(pl)}}}
@@ -244,7 +275,7 @@ async function reveal(){
   if(md==='yaris'){const goal=raceGoal();let ord=0;for(const p of [...H.players.values()].filter(p=>p.fin==null&&p.dist>=goal).sort((a,b)=>b.dist-a.dist)){p.fin=H.i*100+(ord++)}}
   if(md==='takim')H.teams=teamScores();
   const r=ranked();
-  r.forEach((pl,i)=>{const a=H.answers.get(pl.pid);send(pl,{type:'res',ok:pl.lastOk,none:!a,gained:pl.last,score:pl.score,rank:i+1,total:r.length,streak:pl.streak,miss:pl.miss||0,pen:pl.pen||0,correct:correctText(q),lives:pl.lives,out:pl.out!=null,burnt:pl.burnt,floor:pl.floor,dist:pl.dist,spect:!canPlay(pl)&&!H.fell.includes(pl),fell:H.fell.includes(pl)})});
+  r.forEach((pl,i)=>{const a=H.answers.get(pl.pid);send(pl,{type:'res',ok:pl.lastOk,none:!a,gained:pl.last,gold:!!q.gold,score:pl.score,rank:i+1,total:r.length,streak:pl.streak,miss:pl.miss||0,pen:pl.pen||0,correct:correctText(q),lives:pl.lives,out:pl.out!=null,burnt:pl.burnt,floor:pl.floor,dist:pl.dist,spect:!canPlay(pl)&&!H.fell.includes(pl),fell:H.fell.includes(pl)})});
   if(md==='hazine')for(const [pl] of okList){pl.chest={done:false};send(pl,{type:'chest'})}
   snd.reveal();
   const tiles=$('#tiles');
@@ -253,10 +284,12 @@ async function reveal(){
   await wait(RM?0:900);
   let res='';
   if(q.t==='mc'||q.t==='tf'){const counts=q.o.map(()=>0);for(const a of H.answers.values())if(a.k!=null)counts[a.k]++;const mx=Math.max(1,...counts);
-    res=`<div class="dist">${counts.map((n,k)=>{const c=['c0','c1','c2','c3'][k];return `<div class="dcol ${k===q.a?'yes':'no'}"><span style="font-size:26px">${n}</span><div class="bar" style="--h:${Math.max(8,n/mx*100)}%;--c:var(--${c});--d:var(--${c}d);animation-delay:${k*80}ms">${k===q.a?'✓':''}</div></div>`}).join('')}</div>`}
+    res=`<div class="dist">${counts.map((n,k)=>{const c=['c0','c1','c2','c3'][k];return `<div class="dcol ${k===q.a?'yes':'no'}"><span style="font-size:26px">${n}</span><div class="bar" style="--h:${Math.max(8,n/mx*100)}%;--c:var(--${c});--d:var(--${c}d);animation-delay:${k*80}ms">${k===q.a?'✓':''}</div><span class="dl" style="--c:var(--${c})">${mark(q.t,k)}</span></div>`}).join('')}</div>`}
   else if(q.t==='type'){const cnt=new Map();for(const a of H.answers.values()){const k=M.norm(a.txt);if(!k)continue;cnt.set(k,(cnt.get(k)||0)+1)}const arr=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,14);
     res=`<div class="answers-cloud">${arr.map(([t,n])=>`<span class="${M.checkType(t,q.ans)!=='no'?'ok':''}">${esc(t)} · ${n}</span>`).join('')||'<span>Cevap yok</span>'}</div>`}
   else{const okN=[...H.players.values()].filter(p=>p.lastOk).length;res=`<p style="font-size:26px">${okN} kişi doğru kurdu</p>`}
+  const played=[...H.players.values()].filter(p=>canPlay(p)||H.fell.includes(p));const pct=played.length?Math.round(okList.length/played.length*100):0;const fast=okList[0];
+  res=`<div class="rv-stats"><div class="rv-pct" style="--p:${pct}"><b>%${pct}</b><span>doğru</span></div>${fast?`<div class="rv-fast">${A.svg(fast[0].av,64,{noShadow:1})}<div><small>En hızlı doğru</small><b>${esc(fast[0].name)}</b><span>${(fast[1]/1000).toFixed(1)} sn${q.gold?' · ★ 2x':''}</span></div></div>`:''}</div>`+res;
   const fellH=H.fell.length?`<div class="arena">${H.fell.map(p=>`<div class="pl fall">${A.svg(p.av,70)}<span>${esc(p.name)}</span></div>`).join('')}</div><p class="mute">${md==='sonkalan'?'Canı bitenler izleyici oldu':'Lava yakalandılar'}</p>`:'';
   app.innerHTML=`<div class="qhost" style="grid-template-rows:auto auto minmax(0,1fr) auto"><div class="qtop"><span class="tag">Soru ${H.i+1} / ${H.qs.length}</span><button class="b3 o" id="tob">${md==='hazine'?'Sandıklar ve tablo':'Tablo'}</button></div>
    <div class="qtext" style="animation:none;font-size:clamp(22px,2.8vw,40px)"><small>${esc(q.p)}</small>${q.s?qfmt(q.s.replace(/_{3,}/,'['+correctText(q)+']')):''}<div style="color:var(--green-d);margin-top:10px">${esc(correctText(q))}</div>${q.w&&q.src&&q.src.kind==='g'?`<small style="margin-top:8px">${esc(q.w)}</small>`:''}</div>
@@ -311,7 +344,8 @@ function animTrack(){const goal=raceGoal();setTimeout(()=>$$('.racer').forEach((
 /* ---------- final: karakter kulesi ---------- */
 async function finale(){
   H.phase='end';clearInterval(H.timer);const r=ranked();const md=H.C.mode;
-  r.forEach((pl,i)=>send(pl,{type:'end',rank:i+1,total:r.length,score:pl.score,team:md==='takim'?TEAMS[pl.team]:null}));
+  r.forEach((pl,i)=>{const lg=pl.log||[];const okN=lg.filter(x=>x.ok).length;const miss=lg.filter(x=>!x.ok).slice(0,10).map(x=>{const q=H.qs[x.i];return {p:q.p,s:(q.s||'').slice(0,160),c:correctText(q),w:(q.w||'').slice(0,200),none:x.none}});
+    send(pl,{type:'end',rank:i+1,total:r.length,score:pl.score,team:md==='takim'?TEAMS[pl.team]:null,ok:okN,n:lg.length,best:pl.best||0,miss})});
   if(md==='takim'){const t=teamScores();app.innerHTML=`<div class="screen"><span class="tag">Takım sonucu</span><h1 style="font-size:clamp(40px,6vw,72px);color:${t[0].c}">${t[0].name} kazandı!</h1><div class="teambars">${t.map(x=>`<div class="tbar" style="--tc:${x.c}"><b style="color:${x.c}">${x.name}</b><div class="tr"><i style="width:${x.avg/Math.max(1,t[0].avg)*100}%"></i></div><b>${x.avg}</b></div>`).join('')}</div></div>`;snd.fanfare();fx.burst(160,.5,.4);await wait(RM?600:4200)}
   const n=r.length;const W=innerWidth,Hh=innerHeight;
   const size=n>24?78:n>12?92:110,step=Math.round(size*.74);
@@ -445,7 +479,7 @@ function playerMsg(m){
     if(m.fell){pscreen(`${A.svg(P.av,140)}<h1>${P.mode==='sonkalan'?'Canın bitti':'Lava yakalandın'}</h1><p>Doğrusu: <b>${esc(m.correct)}</b></p><p class="mute">Artık izleyicisin, oyunu ekrandan takip et.</p>`,'no');setScore(m.score);snd.no();return}
     if(m.spect){pscreen(`${A.svg(P.av,120)}<h2>İzleyicisin</h2><p>Doğrusu: <b>${esc(m.correct)}</b></p>`);return}
     pscreen(`<div class="result"><div class="preview" style="background:none;padding:0">${A.svg(P.av,130)}</div><h1 class="big">${m.ok?'Doğru!':m.none?'Süre doldu':'Yanlış'}</h1>
-     ${m.ok&&m.gained?`<span class="sc" style="font-size:26px;background:rgba(255,255,255,.2);border-radius:14px;padding:6px 16px">+${m.gained}</span>`:''}${!m.ok?`<p>Doğrusu: <b>${esc(m.correct)}</b></p>`:''}
+     ${m.ok&&m.gained?`<span class="sc" style="font-size:26px;background:rgba(255,255,255,.2);border-radius:14px;padding:6px 16px">+${m.gained}${m.gold?' ★':''}</span>`:''}${!m.ok?`<p>Doğrusu: <b>${esc(m.correct)}</b></p>`:''}
      ${m.ok&&m.streak>=2?`<p>🔥 ${m.streak} üst üste</p>`:''}${!m.ok&&m.miss>=2?`<p>❄ ${m.miss} bilememe serisi${m.pen?` · <b>−${m.pen}</b>`:''}</p><p class="mute" style="color:#fff">Bir doğruyla buz kırılır</p>`:''}${P.mode==='sonkalan'&&!m.ok?`<p>${m.lives} canın kaldı</p>`:''}<p class="mute" style="color:#fff;opacity:.85">${sub}</p></div>`,m.ok?'ok':'no');
     setScore(m.score);m.ok?snd.ok():snd.no();return}
   if(m.type==='chest'){pscreen(`<h1>Sandık seç!</h1><p class="mute">Birinde altın, birinde sürpriz var…</p><div class="chests">${[0,1,2].map(k=>`<button data-k="${k}"><svg width="80" height="70" viewBox="0 0 46 40"><rect x="4" y="14" width="38" height="22" rx="4" fill="#c9822e"/><path d="M4 18a9 9 0 0 1 9-9h20a9 9 0 0 1 9 9v2H4z" fill="#e39a3b"/><rect x="4" y="19" width="38" height="4" fill="#8f5a1c"/><rect x="19" y="16" width="8" height="11" rx="2" fill="#ffd34d"/></svg></button>`).join('')}</div>`);
@@ -453,7 +487,9 @@ function playerMsg(m){
   if(m.type==='chestres'){pscreen(`<svg width="120" height="104" viewBox="0 0 46 40"><rect x="4" y="18" width="38" height="18" rx="4" fill="#c9822e"/><path d="M6 6h34l2 8H4z" fill="#e39a3b"/><circle cx="23" cy="16" r="6" fill="#ffd34d"/></svg><h1>${esc(m.txt)}</h1>`);setScore(m.score);snd.coin();fx.burst(60,.5,.4);return}
   if(m.type==='robbed'){toast(`${m.by} senden ${m.amt} puan çaldı!`);setScore(m.score);return}
   if(m.type==='end'){clearInterval(qTimer);P.score=m.score;
-    pscreen(`${A.svg(P.av,170,{crown:m.rank===1})}<h1 style="font-size:56px">${m.rank}.</h1><p>${m.total} kişi arasında${m.team?` · ${esc(m.team[0])} takımı`:''}</p><p class="mute">Gözün ekranda: kule kuruluyor!</p>`);
+    pscreen(`${A.svg(P.av,150,{crown:m.rank===1})}<h1 style="font-size:56px">${m.rank}.</h1><p>${m.total} kişi arasında${m.team?` · ${esc(m.team[0])} takımı`:''}</p><p class="mute">Gözün ekranda: kule kuruluyor!</p>
+     ${m.n?`<div class="rep"><div class="rep-k"><div><b>%${Math.round(m.ok/m.n*100)}</b><span>doğruluk</span></div><div><b>${m.ok}/${m.n}</b><span>doğru</span></div><div><b>${m.best}</b><span>en uzun seri</span></div></div>
+     ${m.miss&&m.miss.length?`<h3>Kaçırdıkların</h3><ol class="rep-l">${m.miss.map(x=>`<li><small>${esc(x.p)}</small>${x.s?`<p>${qfmt(x.s)}</p>`:''}<b>✓ ${esc(x.c)}</b>${x.w?`<span>${esc(x.w)}</span>`:''}</li>`).join('')}</ol><p class="mute">Bunları sitede Tekrar ve Gramer tuzaklarında çalış.</p>`:'<h3>Hepsini bildin!</h3>'}</div>`:''}`);
     if(m.rank<=3){snd.fanfare();fx.burst(140,.5,.35)}return}
 }
 function showPQ(m){
@@ -461,12 +497,12 @@ function showPQ(m){
   if(m.spect){pscreen(`${A.svg(P.av,110)}<h2>İzleyicisin</h2><p class="mute">Soru ekranda, takipte kal.</p>`);return}
   if(m.answered){pscreen(`${DOTS}<h2>Cevabın alındı</h2>`);return}
   const pw=m.pw?`<div class="pw">${m.pw.x2?'<button data-pw="x2" aria-pressed="false">2x puan</button>':''}${m.pw.ff&&m.kind==='mc'&&m.o&&m.o.length>=3?'<button data-pw="ff">Yarı yarıya</button>':''}${m.pw.sh?'<button data-pw="sh" aria-pressed="false">Kalkan</button>':''}</div>`:'';
-  const head=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">Soru ${m.i+1}/${m.n}</span><span class="tag" id="ptm">${Math.ceil(m.left/1000)}</span></div><div class="pq"><small style="color:#5a6690;display:block">${esc(m.p)}</small>${m.s?qfmt(m.s):''}</div>`;
+  const head=`<div class="phead"><span class="tag ${m.gold?'goldtag':''}">${m.gold?'★ 2x · ':''}Soru ${m.i+1}/${m.n}</span><span class="peye">Soru tahtada</span><span class="tag ptm" id="ptm">${Math.ceil(m.left/1000)}</span></div>`;
   let body='';
-  if(m.kind==='mc'||m.kind==='tf')body=`<div class="ptiles">${m.o.map((o,k)=>`<button class="ptile t${k}" data-k="${k}"><span class="L">${m.kind==='tf'?(k?'✕':'✓'):LET[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
-  else if(m.kind==='type')body=`<form id="tf" style="display:grid;gap:10px"><input class="inp" id="tx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Cevabını yaz" style="font-size:22px;text-align:center;min-height:60px">${m.hint?`<p class="mute">${esc(m.hint)}</p>`:''}<button class="b3 g big">Gönder</button></form>`;
+  if(m.kind==='mc'||m.kind==='tf')body=`<div class="ptiles ${m.o.some(o=>o.length>34)?'one':''} n${m.o.length}">${m.o.map((o,k)=>`<button class="ptile t${k}" data-k="${k}"><span class="L">${mark(m.kind,k)}</span><span class="pt">${esc(o)}</span></button>`).join('')}</div>`;
+  else if(m.kind==='type')body=`<form id="tf" style="display:grid;gap:10px"><input class="inp" id="tx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tahtadaki soruya cevabını yaz" style="font-size:22px;text-align:center;min-height:60px">${m.hint?`<p class="mute">${esc(m.hint)}</p>`:''}<button class="b3 g big">Gönder</button></form>`;
   else body=`<div class="pline" id="pl"></div><div class="ptok" id="pt">${m.toks.map((x,k)=>`<button data-k="${k}">${esc(x.t)}</button>`).join('')}</div><div style="display:flex;gap:10px;justify-content:center"><button class="b3 ghost" id="clr">Temizle</button><button class="b3 g" id="osend" disabled>Gönder</button></div>`;
-  pscreen(head+pw+body);
+  pscreen(`<div class="pqw ${m.kind}">${head}${pw}${body}</div>`);
   const t0=Date.now(),left=m.left;qTimer=setInterval(()=>{const s=Math.max(0,Math.ceil((left-(Date.now()-t0))/1000));const e=$('#ptm');if(e)e.textContent=s;if(s<=0)clearInterval(qTimer)},250);
   const sendAns=x=>{up(Object.assign({type:'ans',i:m.i,p:P.usePw||''},x));if(P.usePw&&P.pw)P.pw[P.usePw]=0};
   $$('.pw button').forEach(b=>b.onclick=()=>{const p=b.dataset.pw;if(p==='ff'){up({type:'pw',i:m.i,p:'ff'});P.pw.ff=0;b.disabled=true;return}

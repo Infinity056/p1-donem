@@ -231,3 +231,53 @@ select,.inp{background:var(--bg2);border:2px solid var(--line);border-radius:12p
 .spot{position:absolute;left:-140px;width:280px;height:120vh;background:linear-gradient(to top,rgba(255,224,130,.35),rgba(255,224,130,.12) 45%,transparent);clip-path:polygon(28% 100%,72% 100%,100% 0,0 0);transform-origin:50% 100%;animation:spotin .5s ease-out;pointer-events:none;z-index:0}
 .spot::after{content:"";position:absolute;left:18%;right:18%;bottom:-10px;height:22px;border-radius:50%;background:rgba(255,224,130,.45);filter:blur(6px)}
 @keyframes spotin{from{opacity:0;transform:scaleX(.4)}}
+/* Final paketleri, altın soru, oyun sonu raporu */
+.packs .mode{position:relative}
+.pack .mi{font:900 20px/1 Nunito,sans-serif;color:#fff}
+.pack em{font-style:normal;font-size:13px;font-weight:900;color:var(--gold);margin-top:2px}
+.mk{text-decoration:none;border-bottom:.14em solid var(--c0,#ff5f5a);background:rgba(255,95,90,.14);padding:0 .12em;border-radius:4px}
+.goldq{background:radial-gradient(circle at 50% 45%,rgba(255,197,51,.28),transparent 60%)}
+.goldban{font-size:clamp(26px,4vw,48px);font-weight:900;color:#3d2b00;background:linear-gradient(180deg,#ffd75e,#ffb81f);padding:10px 26px;border-radius:18px;box-shadow:0 6px 0 #c98b00;animation:pop .6s ease-out}
+.tag.goldtag{background:#ffc533;color:#3d2b00}
+.qctx{margin:4px auto 14px;max-width:1050px;max-height:34vh;overflow:auto;text-align:left;font-size:clamp(16px,1.55vw,23px);font-weight:700;line-height:1.55;color:#2a3560;background:#f2f5ff;border-radius:16px;padding:14px 18px}
+.pctx{margin:8px 0 10px;max-height:32vh;overflow:auto;text-align:left;font-size:15px;font-weight:700;line-height:1.5;color:#2a3560;background:#f2f5ff;border-radius:12px;padding:10px 12px}
+.rep{width:100%;max-width:520px;margin:10px auto 0;display:grid;gap:12px;text-align:left}
+.rep-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rep-k div{background:rgba(255,255,255,.12);border-radius:14px;padding:10px;text-align:center;display:grid}
+.rep-k b{font-size:24px}.rep-k span{font-size:12.5px;color:var(--mute);font-weight:800}
+.rep h3{font-size:20px;margin-top:6px}
+.rep-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rep-l li{background:#fff;color:var(--bg);border-radius:14px;padding:10px 12px;display:grid;gap:4px;border-left:6px solid #ff5f5a}
+.rep-l small{color:#5a6690;font-weight:800;font-size:12.5px}.rep-l p{font-size:16px;font-weight:800;line-height:1.4}
+.rep-l b{color:#1f8a41;font-size:15.5px}.rep-l span{font-size:14px;color:#46506f;font-weight:700;line-height:1.4}
+/* telefonda sadece şıklar */
+.pqw{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 100px - env(safe-area-inset-top))}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.peye{font-size:13px;font-weight:900;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.peye::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(255,197,51,.2)}
+.ptm{min-width:52px;justify-content:center;font-size:20px}
+.pqw .pw{justify-content:center}
+.pqw.mc .ptiles,.pqw.tf .ptiles{flex:1;grid-auto-rows:1fr;min-height:0}
+.ptile{display:grid;grid-template-rows:1fr auto;place-items:center;gap:8px;padding:14px 10px 16px;min-height:0}
+.ptile .L{font-size:clamp(46px,14vw,72px);line-height:1;display:grid;place-items:center;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+.ptile .pt{font-size:17px;line-height:1.25;font-weight:900;text-align:center}
+.ptiles.one .ptile{grid-template-columns:56px minmax(0,1fr);grid-template-rows:none;justify-items:start;text-align:left;padding:12px 14px}
+.ptiles.one .ptile .L{font-size:40px}.ptiles.one .ptile .pt{text-align:left;font-size:16px}
+.ptile.t2 .L svg path,.ptile.t2 .L svg circle,.ptile.t2 .L svg rect{fill:#3d2a00}
+.tile .L{font-size:30px}.tile.t2 .L svg *{fill:#3d2a00}
+/* tahta: cevap verenler, sonuç istatistikleri */
+.ansn{display:grid;justify-items:center;gap:2px}.ansn span{font-size:14px}
+.ansav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:150px;margin-top:6px}
+.ansav span{animation:pop .45s cubic-bezier(.2,.9,.3,1.4) both}
+.dl{font-size:28px;margin-top:4px;opacity:.9}
+.dcol{grid-template-rows:auto minmax(0,1fr) auto}
+.rv-stats{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+.rv-pct{width:120px;height:120px;border-radius:50%;display:grid;place-content:center;text-align:center;background:conic-gradient(var(--green) calc(var(--p)*1%),rgba(255,255,255,.12) 0);position:relative}
+.rv-pct::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--bg)}
+.rv-pct b,.rv-pct span{position:relative}.rv-pct b{font-size:32px}.rv-pct span{font-size:14px;color:var(--mute)}
+.rv-fast{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:20px;padding:10px 18px 10px 10px;box-shadow:0 5px 0 rgba(0,0,0,.25);text-align:left;animation:pop .6s .3s both}
+.rv-fast small{display:block;color:var(--gold);font-size:13px}.rv-fast b{display:block;font-size:24px}.rv-fast span{color:var(--mute);font-size:15px}
+/* akşam Boğaz'ı silüeti */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:min(26vh,220px);pointer-events:none;z-index:0;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cg fill='%230e1838'%3E%3Cpath d='M0 150 Q120 110 240 135 T470 128 T700 140 T900 120 T1200 138 V200 H0Z'/%3E%3Crect x='300' y='40' width='10' height='110'/%3E%3Crect x='640' y='40' width='10' height='110'/%3E%3Crect x='150' y='126' width='750' height='6'/%3E%3Cpath d='M920 120 a45 45 0 0 1 90 0Z'/%3E%3Crect x='895' y='60' width='6' height='70'/%3E%3Crect x='1029' y='60' width='6' height='70'/%3E%3Cpath d='M895 60 l3 -14 l3 14Z M1029 60 l3 -14 l3 14Z'/%3E%3Crect x='905' y='118' width='120' height='16'/%3E%3C/g%3E%3Cpath d='M150 128 Q228 80 305 42 M305 42 Q475 135 645 42 M645 42 Q775 80 900 128' stroke='%230e1838' stroke-width='3' fill='none'/%3E%3Crect y='160' width='1200' height='40' fill='%23101c45'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#app,#corner{position:relative;z-index:1}#corner{position:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 32% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 22%,#fff,transparent),radial-gradient(1px 1px at 76% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 45% 35%,#fff,transparent),radial-gradient(1px 1px at 22% 40%,#fff,transparent)}
