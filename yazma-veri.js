@@ -579,7 +579,7 @@ const SCOPE = {
 
 const PLAN = [
  ['w1','25 dk','Writing kalıplarını oku','Cause/effect ve problem–solution kalıplarını yüksek sesle oku, en sevdiğin 3 topic sentence’ı ezberle.','#yazma/cause/kaliplar'],
- ['w2','30 dk','Sınav provası: bir paragraf yaz','Seza Hoca formatında rastgele konu, 30 dk sayaç, sonra kırmızı kalem kontrolü.','#yazma/sinav'],
+ ['w2','30 dk','Sınav provası: bir paragraf yaz','Final formatında rastgele konu, 30 dk sayaç, sonra kırmızı kalem kontrolü.','#yazma/sinav'],
  ['w3','25 dk','İkinci paragraf: diğer tür','Cause/effect yazdıysan problem–solution yaz (ya da tersi).','#yazma/ps/yaz'],
  ['g1','20 dk','Paragraf içi gramer','Tuzak testi + writing dili alıştırması: SVA, modal + yalın fiil, because/because of, if … will.','#final/tuzak'],
  ['v1','15 dk','Paragraf kelimeleri','Eş anlamlılar (advantage → benefit) ve kelime türleri (success → successful). WWF hatasını bitir.','#final/kelime'],
@@ -615,9 +615,9 @@ const WFQ = [
 ];
 DRILLS.push(...WFQ);
 
-/* ---------- Seza Hoca’nın konuları (mail: “Extra Paragraph Topics”, 12 Ara + WT4 / WT5 kâğıtları) ---------- */
+/* ---------- Sınav tipi konular ( WT4 / WT5 kâğıtları) ---------- */
 const HOCA_MODELS = {
-ad:{t:'Having a pet in an apartment', p:'Seza Hoca · Extra Paragraph Topics', hoca:true, s:[
+ad:{t:'Having a pet in an apartment', p:'Finalde çıkabilecek tipte konu', hoca:true, s:[
 'T:Having a pet in an apartment has both advantages and disadvantages.',
 'M:One advantage is that a pet is great company.',
 'D:People who live alone often feel lonely after work, but a cat or a small dog is always happy to see them.',
@@ -630,7 +630,7 @@ ad:{t:'Having a pet in an apartment', p:'Seza Hoca · Extra Paragraph Topics', h
 'M:Another problem is noise and neighbors.',
 'D:A dog that barks at night can disturb the neighbors, and some buildings do not even allow pets.',
 'C:In conclusion, a pet can bring love and responsibility into an apartment, but owners should think about space and neighbors before they decide.']},
-cause:{t:'Why people spend less time with their neighbors', p:'Seza Hoca · Extra Paragraph Topics', hoca:true, s:[
+cause:{t:'Why people spend less time with their neighbors', p:'Finalde çıkabilecek tipte konu', hoca:true, s:[
 'T:There are several reasons why people are spending less time with their neighbors today.',
 'M:First, many people have very busy lives.',
 'D:They work long hours and come home late, so they do not have time to visit the people next door.',
@@ -642,7 +642,7 @@ cause:{t:'Why people spend less time with their neighbors', p:'Seza Hoca · Extr
 'M:Finally, some people do not trust strangers.',
 'D:Since they hear about crimes on the news, they prefer to keep their doors closed.',
 'C:To conclude, busy schedules, technology, frequent moving and a lack of trust are the main reasons why neighbors are not as close as before.']},
-effect:{t:'Effects of ordering meals online too often', p:'Seza Hoca · Extra Paragraph Topics', hoca:true, s:[
+effect:{t:'Effects of ordering meals online too often', p:'Finalde çıkabilecek tipte konu', hoca:true, s:[
 'T:Ordering meals online too often can have several negative effects on people.',
 'M:One effect is that it can harm their health.',
 'D:Most delivery meals, such as burgers, pizza and fried chicken, are full of fat, salt and sugar.',
@@ -653,7 +653,7 @@ effect:{t:'Effects of ordering meals online too often', p:'Seza Hoca · Extra Pa
 'M:Finally, ordering food too often can make people lazy and lonely.',
 'D:They stop cooking, which is an important life skill, and they eat alone in front of a screen instead of sharing a meal with their family.',
 'C:In short, ordering meals online too often affects people’s health, money and social life negatively.']},
-ps:{t:'Waiting too long for public transport', p:'Seza Hoca · Extra Paragraph Topics', hoca:true, s:[
+ps:{t:'Waiting too long for public transport', p:'Finalde çıkabilecek tipte konu', hoca:true, s:[
 'T:Many people spend too much time waiting for buses and trains every day.',
 'D:If they wait for a long time, they may be late for work or school and feel stressed.',
 'T:Fortunately, there are several solutions to this problem.',
@@ -676,7 +676,7 @@ cause2:{t:'Factors that contribute to successful language learning', p:'Writing 
 'M:Finally, building confidence in speaking and writing is essential.',
 'D:Confident learners are not afraid of making mistakes, so they speak more often and, as a result, improve faster.',
 'C:To conclude, consistent effort, clear goals, real interest and self-confidence are the main factors that help people learn a language successfully.']},
-ps2:{t:'Bullying among teenagers in educational institutions', p:'Writing Task 5 · Seza Hoca’nın verdiği fikirlerle', hoca:true, s:[
+ps2:{t:'Bullying among teenagers in educational institutions', p:'Writing Task 5 tipi konu', hoca:true, s:[
 'T:Bullying among teenagers is a serious problem in many schools these days.',
 'D:If students are bullied, they may feel afraid, lose their self-confidence and even stop going to school.',
 'T:However, there are several effective solutions to this problem.',
@@ -694,15 +694,15 @@ ps2:{t:'Bullying among teenagers in educational institutions', p:'Writing Task 5
 MODELS.cause.splice(1,0,HOCA_MODELS.cause2);MODELS.ps.splice(1,0,HOCA_MODELS.ps2);
 
 IDEAS.unshift(
- ['ad','Having a pet in an apartment (Seza Hoca)',[['+ company, less loneliness','a cat waiting at home after work'],['+ teaches responsibility','children feed and walk the pet'],['− not enough space','big dogs cannot run'],['− noise and neighbors / building rules','barking at night, some buildings do not allow pets']]],
- ['cause','Why are people spending less time with their neighbors? (Seza Hoca)',[['busy lives / long working hours','leave at 7 a.m., return after 8 p.m.'],['technology','phones, online series, social media instead of chatting'],['moving house often','no time to build relationships'],['lack of trust','news about crime, doors stay closed']]],
- ['effect','Effects of ordering meals online too often (Seza Hoca)',[['health problems','fat, salt, sugar → weight gain'],['spending too much money','delivery and service fees'],['losing cooking skills / laziness','no need to cook'],['eating alone','in front of a screen, not with family']]],
- ['ps','People spend too much time waiting for public transport (Seza Hoca)',[['more buses in rush hours','shorter waiting time'],['real-time mobile apps','leave home just before the bus arrives'],['special bus lanes','no traffic → buses arrive on time'],['better timetables / more metro lines','trains every 3–5 minutes']]],
+ ['ad','Having a pet in an apartment',[['+ company, less loneliness','a cat waiting at home after work'],['+ teaches responsibility','children feed and walk the pet'],['− not enough space','big dogs cannot run'],['− noise and neighbors / building rules','barking at night, some buildings do not allow pets']]],
+ ['cause','Why are people spending less time with their neighbors?',[['busy lives / long working hours','leave at 7 a.m., return after 8 p.m.'],['technology','phones, online series, social media instead of chatting'],['moving house often','no time to build relationships'],['lack of trust','news about crime, doors stay closed']]],
+ ['effect','Effects of ordering meals online too often',[['health problems','fat, salt, sugar → weight gain'],['spending too much money','delivery and service fees'],['losing cooking skills / laziness','no need to cook'],['eating alone','in front of a screen, not with family']]],
+ ['ps','People spend too much time waiting for public transport',[['more buses in rush hours','shorter waiting time'],['real-time mobile apps','leave home just before the bus arrives'],['special bus lanes','no traffic → buses arrive on time'],['better timetables / more metro lines','trains every 3–5 minutes']]],
  ['cause','Factors that contribute to successful language learning (WT4)',[['consistent effort','30 minutes every day > 5 hours once a week'],['setting clear learning goals','20 new words a week, one film every weekend'],['interest in the target language','music, films, culture → practice outside class'],['building confidence in speaking and writing','not afraid of mistakes → speak more → improve faster']]],
  ['ps','Bullying among teenagers in educational institutions (WT5)',[['organize anti-bullying campaigns','posters, short films, seminars'],['provide psychological support','counselors for victims and bullies'],['teach empathy','role-plays in class'],['organize parent-teacher meetings','notice the problem early']]]
 );
 
-/* Sınav simülasyonu: Seza Hoca’nın kâğıt formatı (prompt + fikir maddeleri + “Write about half a page.”) */
+/* Sınav simülasyonu: P1 writing kâğıt formatı (prompt + fikir maddeleri + “Write about half a page.”) */
 const EXAM = [
  {ty:'cause',p:'Write a paragraph about the reasons why people are spending less time with their neighbors.',ideas:['busy working hours','technology and social media','moving house often'],job:'Explain why this happens. Develop each reason with specific details or realistic examples.'},
  {ty:'effect',p:'Write a paragraph about the effects of ordering meals online too often.',ideas:['health','money','cooking skills and family time'],job:'Show how ordering food online too often affects people. Develop each effect with details or examples.'},
@@ -718,7 +718,7 @@ const EXAM = [
  {ty:'ad',p:'Write a paragraph discussing the drawbacks of living in a dormitory.',ideas:['privacy','noise','rules'],job:'Discuss only the drawbacks.'}
 ];
 
-/* Seza Hoca’nın kâğıtlarda kullandığı düzeltme kodları (WT4 / WT5 geri bildirimleri) */
+/* Writing kâğıtlarında kullanılan düzeltme kodları (WT4 / WT5 geri bildirimleri) */
 const CODES = [
  ['ART','article eksik/yanlış','a / an / the eksik veya fazla: “the bully”, “a problem”'],
  ['VERB','fiil eksik','Cümlede fiil yok: “Bullying ^ a problem” → is'],
@@ -738,8 +738,8 @@ const CODES = [
 ];
 const HOCA_NOT = [
  'Sınav kâğıdı formatı: konu + “You can use the ideas below and/or your own ideas.” + fikir maddeleri + “Write about half a page.”',
- 'WT4 talimatı: “Show the connection between a cause and the result. Develop each cause with specific details or realistic examples.”',
- 'WT5 sık geri bildirim: S + V + O düzeni, yardımcı fiiller, modallar; kelime türü (WWF) ve kelime sırası (WWO).',
+ 'Cause/effect paragrafında: “Show the connection between a cause and the result. Develop each cause with specific details or realistic examples.”',
+ 'En sık düzeltmeler: S + V + O düzeni, yardımcı fiiller, modallar; kelime türü (WWF) ve kelime sırası (WWO).',
  'Verilen fikir maddelerini aynen kopyalama: cümleye çevir ve her birine açıklama/örnek ekle.'
 ];
 

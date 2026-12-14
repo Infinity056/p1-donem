@@ -485,7 +485,7 @@ const pin=params.get('pin');
 if(pin!=null){playerJoin(pin.replace(/\D/g,''))}
 else if(params.get('demo')==='kule'){/* tören önizlemesi: ?demo=kule[&n=12] */
   H.C=Object.assign({},DEFC,{mode:'klasik'});const N=Math.max(2,Math.min(30,+(params.get('n')||12)));
-  ['Elif','Kerem','Ayşe','Musa','Zeynep','Arda','Seza','Ece','Yazgan','Mert','Defne','Can','Nil','Ozan','Ada','Efe','İpek','Kaan','Lara','Deniz'].slice(0,N).forEach((nm,i)=>{const p=newPlayer('d'+i,nm);p.score=7000-i*430-Math.floor(Math.random()*200);H.players.set(p.pid,p)});
+  ['Elif','Kerem','Ayşe','Musa','Zeynep','Arda','Selin','Ece','Yazgan','Mert','Defne','Can','Nil','Ozan','Ada','Efe','İpek','Kaan','Lara','Deniz'].slice(0,N).forEach((nm,i)=>{const p=newPlayer('d'+i,nm);p.score=7000-i*430-Math.floor(Math.random()*200);H.players.set(p.pid,p)});
   app.innerHTML=`<div class="screen"><span class="tag">Önizleme</span><h1>Kule töreni</h1><p class="mute">${N} örnek oyuncu</p><button class="b3 g big" id="dgo">Töreni başlat</button></div>`;
   $('#dgo').onclick=()=>{snd.unlock();finale()};
 }
