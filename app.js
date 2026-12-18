@@ -220,7 +220,7 @@ function vPath(view){
       const cls=x.k==='c'?'chest'+(m?' gold':''):x.k==='r'?'trophy'+(m>=1?' gold':(m>0||isCur?'':' new')):(m>=.999?'gold':(m>0||isCur||dn(u.w.s)<=dn()?'':'new'));
       const icon=x.k==='g'?I.aa:x.k==='v'?I.wcard:x.k==='c'?(m?I.chestOpen:I.chest):x.k==='r'?I.trophy:I.star;
       const C=2*Math.PI*42;
-      const ring=(x.k==='g'||x.k==='v')?`<svg class="mring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-m)}" transform="rotate(-90 50 50)"/></svg>`:'';
+      const ring=(x.k==='g'||x.k==='v')?`<svg class="ring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-m)}" transform="rotate(-90 50 50)"/></svg>`:'';
       const side=off<=0?'left:calc(50% + 60px)':'right:calc(50% + 60px);text-align:right';
       html+=`<div class="node-w" style="transform:translateX(${off}px)">${isCur?`<span class="bubble">${m>0?'DEVAM':'BAŞLA'}</span>`:''}${ring}<button class="node ${cls}" data-node="${x.id}" aria-label="${esc(x.title)}">${icon}</button>
         <span class="nlabel" style="${side}"><b>${esc(x.title)}</b>${esc(x.sub)}${(x.k==='g'||x.k==='v')&&m>0?` · %${Math.round(m*100)}`:''}</span></div>`;
